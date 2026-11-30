@@ -296,12 +296,20 @@ with tab_picks:
             brief = res
             t1_picks = res.get("picks") or res.get("top_picks") or []
             t2_radar = res.get("radar_watchlist") or []
-            if t1_picks or t2_radar or res.get("dna_candidates"):
-                log_today_picks(t1_picks, t2_radar, dna_candidates=res.get("dna_candidates"))
+            if t1_picks or t2_radar or res.get("dna_candidates") or res.get("phase7_shortlist"):
+                log_today_picks(
+                    t1_picks,
+                    t2_radar,
+                    dna_candidates=res.get("dna_candidates"),
+                    phase7_shortlist=res.get("phase7_shortlist"),
+                    phase7_regime=res.get("phase7_regime"),
+                )
 
     picks = brief.get("picks") or brief.get("top_picks") or []
     radar = brief.get("radar_watchlist") or []
     dna_candidates = brief.get("dna_candidates") or []
+    phase7_shortlist = brief.get("phase7_shortlist") or []
+    phase7_regime = brief.get("phase7_regime") or {}
     rockets = brief.get("compounder_rockets") or []
     macro = brief.get("macro") or {
         "regime": brief.get("regime", "BULLISH"),
@@ -435,14 +443,44 @@ with tab_picks:
         st.dataframe(pd.DataFrame(radar_table), use_container_width=True, hide_index=True)
         st.info("💡 **Execution Guide**: Place a **GTT Buy-Stop** order overnight in your broker app (Zerodha, Kotak Neo, Groww) at the **Pivot Trigger** under **CNC / Delivery**. The order will **ONLY execute during live market hours (09:15 AM – 03:30 PM IST)** if the price breaks above the trigger.")
 
-    # 3B. Group C DNA / Episodic Pivots & Stage-2 Compounder Rockets (Tracks 6-13 Shortlist Lens)
-    if dna_candidates or rockets:
+    # 3B. Phase 7 Real Bhavcopy S2+R1, Group C DNA & Compounder Rockets (Tracks 6-15 Shortlist Lens)
+    if phase7_shortlist or dna_candidates or rockets:
+        p7_state = phase7_regime.get("regime_state", "BULL") if phase7_regime else "—"
         with st.expander(
-            f"🧬 Challenger DNA / Episodic Pivots ({len(dna_candidates)}) & 🚀 Compounder Rockets ({len(rockets)})",
+            f"🏛️ Phase 7 Bhavcopy S2+R1 ({len(phase7_shortlist)} • {p7_state}) | 🧬 Challenger DNA ({len(dna_candidates)}) & 🚀 Rockets ({len(rockets)})",
             expanded=False,
         ):
-            st.caption("Dedicated pools scanned across the full universe: Group C (`₹2–75 Cr/day` mid/smallcaps + Episodic Pivots) feeds Tracks 10–13; Compounder Rockets feed Tracks 6–8.")
-            dna_tab, rkt_tab = st.tabs(["🧬 Part-A DNA & Episodic Pivots", "🚀 Stage-2 Compounder Rockets"])
+            st.caption("Dedicated pools scanned across the full universe: Phase 7 `S2+R1` feeds Tracks 14–15 (`EX1`/`EX8`); Group C feeds Tracks 10–13; Compounder Rockets feed Tracks 6–8.")
+            p7_tab, dna_tab, rkt_tab = st.tabs(["🏛️ Phase 7 Bhavcopy S2+R1", "🧬 Part-A DNA & Episodic Pivots", "🚀 Stage-2 Compounder Rockets"])
+            with p7_tab:
+                if phase7_regime:
+                    st.caption(
+                        f"**G4/G7 Regime**: `{phase7_regime.get('regime_state', 'BULL')}` | "
+                        f"Breadth200: `{phase7_regime.get('breadth_200_pct', 50.0):.1f}%` | "
+                        f"Mid/Nifty 20D RoC: `{phase7_regime.get('mid_nifty_roc20_pct', 0.0):+.2f}%` | "
+                        f"Slots (`EX1`/`EX8`): `{phase7_regime.get('recommended_slots_ex1', 3)}/{phase7_regime.get('recommended_slots_ex8', 3)}`"
+                    )
+                if phase7_shortlist:
+                    df_p7 = pd.DataFrame([
+                        {
+                            "Ticker": d["ticker"].replace(".NS", ""),
+                            "Type": "⚡ EP" if d.get("is_s2_ep") else "🟢 Clean Brk",
+                            "S2 Bal Score": f"{float(d.get('s2_bal_score', 0.0)):.2f}",
+                            "Price": f"₹{float(d.get('current_price', 0.0)):,.2f}",
+                            "Pivot GTT": f"₹{float(d.get('pivot_buy_stop', 0.0)):,.2f}",
+                            "Deliv %": f"{float(d.get('deliv_pct', 0.0)):.1f}%",
+                            "Deliv 5D %": f"{float(d.get('deliv_5d', 0.0)):.1f}%",
+                            "Inst Foot": f"{float(d.get('inst_footprint', 1.0)):.2f}x",
+                            "Ticket Rel": f"{float(d.get('ticket_rel', 1.0)):.2f}x",
+                            "52W Pos": f"{float(d.get('pos_52w', 0.85)):.2f}",
+                            "Comp RS": f"{float(d.get('composite_rs', 0.0)):+.1f}%",
+                            "Turn (Cr)": f"₹{float(d.get('avg_value_cr', 0.0)):.1f}",
+                        }
+                        for d in phase7_shortlist
+                    ])
+                    st.dataframe(df_p7, use_container_width=True, hide_index=True)
+                else:
+                    st.info("No Phase 7 Bhavcopy S2+R1 setups matched in this scan.")
             with dna_tab:
                 if dna_candidates:
                     df_dna = pd.DataFrame([
@@ -576,12 +614,14 @@ with tab_paper:
     t11 = dual_summary.get("track_c_eda_2slot_10d", dual_summary.get("track_11", {}))
     t12 = dual_summary.get("track_c_dna_monthly", dual_summary.get("track_12", {}))
     t13 = dual_summary.get("track_c_dna_2slot_t1", dual_summary.get("track_13", {}))
+    t14 = dual_summary.get("phase7_ex1_20ema_3slot", dual_summary.get("track_14", {}))
+    t15 = dual_summary.get("phase7_ex8_hyb_tier_50ema", dual_summary.get("track_15", {}))
 
     with r_col1:
         st.info(
             f"### {dual_summary.get('winner', 'TIE (Evaluating)')}\n\n"
             f"Last auto-audited: **{dual_summary.get('updated_at')}** | "
-            "**22-Track A/B/C Tournament**: 9 Quant EDA (Tech B) + 9 Legacy Twins (Tech A, Muted) + 4 DNA/EP Challengers (Tech C, Muted)."
+            "**24-Track Tournament**: 9 Quant EDA (Tech B) + 9 Legacy Twins (Tech A, Muted) + 4 DNA/EP Challengers (Tech C, Muted) + 2 Phase 7 Bhavcopy Shadows (`EX1`/`EX8`, Muted)."
         )
 
     # 📖 Order & Table Guide for User Clarity
@@ -683,6 +723,19 @@ with tab_paper:
     _render_scorecard(sc11, "🔥 Track 11: EDA 2-Slot 10D", "EDA 2-Slot + Day-10 Rotation [62.9% CAGR | -37% DD]. Dynamic dead-money purge.", t11, muted=True)
     _render_scorecard(sc12, "🌊 Track 12: DNA Monthly", "Part-A DNA 4-Slot Swing [21.1% CAGR]. Day-21 stagnation + Daily 20-EMA trail.", t12, muted=True)
     _render_scorecard(sc13, "🎯 Track 13: DNA High-Win", "DNA 2-Slot T1+BE [59.3% WR | 26.5% CAGR]. Banks 50% at +5% + locks +0.6% BE.", t13, muted=True)
+
+    st.markdown("### 🏛️ Phase 7 Shadow Challengers: Real NSE Bhavcopy `S2+R1` + `G4/G7` Regime")
+    p7_reg = dual_summary.get("phase7_regime") or brief.get("phase7_regime") or {}
+    if p7_reg:
+        st.caption(
+            f"Active Regime Gate: **{p7_reg.get('regime_state', 'BULL')}** | "
+            f"Breadth200: `{p7_reg.get('breadth_200_pct', 50.0):.1f}%` | "
+            f"Mid/Nifty 20D RoC: `{p7_reg.get('mid_nifty_roc20_pct', 0.0):+.2f}%` | "
+            f"Allowed Slots (`EX1`/`EX8`): `{p7_reg.get('recommended_slots_ex1', 3)}/{p7_reg.get('recommended_slots_ex8', 3)}`"
+        )
+    sc14, sc15 = st.columns(2)
+    _render_scorecard(sc14, "🚀 Track 14 (EX1): S2+R1 G4 20-EMA", "Bhavcopy S2+R1 [42.8% 10Y CAGR]. G4 (3/0), Late-9 confirm, 2.5x ATR stop, Daily 20-EMA trail.", t14, muted=True)
+    _render_scorecard(sc15, "🛡️ Track 15 (EX8): Hyb Tier 50-EMA", "Bhavcopy S2+R1 [37.4% CAGR | -30.2% DD]. Hyb G4/G7 (3/2/0), 45/33/22 tiers, +25% 50-EMA runway.", t15, muted=True)
 
     st.divider()
 
@@ -813,12 +866,13 @@ with tab_paper:
         with st.expander("📦 Technique A: Legacy Shortlist Twin (RVOL + FIFO | Telegram Muted)", expanded=False):
             render_track_details(a_data, is_gtt=is_gtt, is_silent=True)
 
-    tab_trk6, tab_trk7, tab_trk8, tab_trk9, tab_trkc, tab_trk1, tab_trk2, tab_trk3, tab_trk4, tab_trk5 = st.tabs([
+    tab_trk6, tab_trk7, tab_trk8, tab_trk9, tab_trkc, tab_trkp7, tab_trk1, tab_trk2, tab_trk3, tab_trk4, tab_trk5 = st.tabs([
         "💎 Track 6: Apex 3-Slot (57.9%)",
         "🔥 Track 7: 2-Slot Conviction (53.5%)",
         "👑 Track 8: 1-Slot Apex Rocket (66.9%)",
         "🌊 Track 9: Active 1-2M Swing (25.6%)",
         "🧬 Group C: DNA & Day-10 (10–13)",
+        "🏛️ Phase 7: EX1 & EX8 Shadows (14–15)",
         "🥇 Track 1: Algo 4 (20-EMA Bounce)",
         "🚀 Track 2: Algo 1 (Morning Ignition)",
         "⚡ Track 3: Algo 5 (52W Breakaway Blast)",
@@ -844,6 +898,14 @@ with tab_paper:
         ]:
             with st.expander(c_title, expanded=(c_title.startswith("👑") or c_title.startswith("🔥"))):
                 render_track_details(c_d, is_gtt=True, is_silent=True)
+    with tab_trkp7:
+        st.markdown("#### 🏛️ Phase 7 Shadow Challengers: Official NSE Bhavcopy `S2+R1` + `G4/G7` Macro Regime")
+        for p7_title, p7_d in [
+            ("🚀 Track 14 (EX1): S2+R1 G4 20-EMA (3-Slot) [42.8% 10Y CAGR | PF 2.42]", t14),
+            ("🛡️ Track 15 (EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | -30.2% DD]", t15),
+        ]:
+            with st.expander(p7_title, expanded=True):
+                render_track_details(p7_d, is_gtt=True, is_silent=True)
     with tab_trk1:
         render_ab_pair(t1, t1_a, is_gtt=True, b_silent=False)
     with tab_trk2:

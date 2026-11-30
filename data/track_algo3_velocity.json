@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:59:50",
+  "updated_at": "2026-11-30 22:01:08",
   "track": {
     "name": "Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark]",
     "description": "GTT Pivot Breakout entry on Top High-RS leaders. Sells 50% at +5% T1, locks rest at breakeven, trails runner with +12% target, 72h Velocity Kill (< +1.5% after 3 days). Muted alerts.",
@@ -32,7 +32,9 @@
         "avg_value_cr": 566.9,
         "gap_pct": 0.53,
         "rs_pct_rank": 100.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "RUBICON.NS",
@@ -59,7 +61,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "NAVINFLUOR.NS",
@@ -86,7 +90,9 @@
         "avg_value_cr": 274.66,
         "gap_pct": 0.04,
         "rs_pct_rank": 98.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PRESTIGE.NS",
@@ -113,7 +119,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PNB.NS",
@@ -140,7 +148,9 @@
         "avg_value_cr": 586.2,
         "gap_pct": 0.31,
         "rs_pct_rank": 97.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "URBANCO.NS",
@@ -167,7 +177,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "DYNAMATECH.NS",
@@ -194,7 +206,9 @@
         "avg_value_cr": 24.0,
         "gap_pct": 0.41,
         "rs_pct_rank": 96.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "RKFORGE.NS",
@@ -221,7 +235,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IGIL.NS",
@@ -248,7 +264,9 @@
         "avg_value_cr": 65.87,
         "gap_pct": 1.5,
         "rs_pct_rank": 95.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "GLAND.NS",
@@ -275,7 +293,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "J&KBANK.NS",
@@ -302,7 +322,9 @@
         "avg_value_cr": 58.42,
         "gap_pct": 0.15,
         "rs_pct_rank": 96.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "WOCKPHARMA.NS",
@@ -329,7 +351,9 @@
         "avg_value_cr": 181.06,
         "gap_pct": 0.06,
         "rs_pct_rank": 94.9,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PHOENIXLTD.NS",
@@ -356,7 +380,9 @@
         "avg_value_cr": 144.96,
         "gap_pct": 0.5,
         "rs_pct_rank": 95.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "HDFCBANK.NS",
@@ -383,7 +409,9 @@
         "avg_value_cr": 3681.41,
         "gap_pct": NaN,
         "rs_pct_rank": 89.3,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "LODHA.NS",
@@ -410,7 +438,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "INDIGO.NS",
@@ -437,7 +467,9 @@
         "avg_value_cr": 567.14,
         "gap_pct": NaN,
         "rs_pct_rank": 94.1,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "KOTAKBANK.NS",
@@ -464,7 +496,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "UNIONBANK.NS",
@@ -491,7 +525,9 @@
         "avg_value_cr": 325.86,
         "gap_pct": NaN,
         "rs_pct_rank": 93.1,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "BEML.NS",
@@ -518,7 +554,9 @@
         "avg_value_cr": 222.0,
         "gap_pct": 0.09,
         "rs_pct_rank": 93.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PETRONET.NS",
@@ -545,7 +583,9 @@
         "avg_value_cr": 122.54,
         "gap_pct": 1.32,
         "rs_pct_rank": 91.6,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "MCX.NS",
@@ -572,7 +612,9 @@
         "avg_value_cr": 1054.16,
         "gap_pct": 1.15,
         "rs_pct_rank": 91.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "ICICIBANK.NS",
@@ -599,7 +641,9 @@
         "avg_value_cr": 2901.62,
         "gap_pct": NaN,
         "rs_pct_rank": 90.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "TRENT.NS",
@@ -626,7 +670,9 @@
         "avg_value_cr": 350.23,
         "gap_pct": NaN,
         "rs_pct_rank": 88.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "BOSCHLTD.NS",
@@ -653,7 +699,9 @@
         "avg_value_cr": 228.45,
         "gap_pct": 1.6,
         "rs_pct_rank": 88.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "OBEROIRLTY.NS",
@@ -680,7 +728,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "COFORGE.NS",
@@ -707,7 +757,9 @@
         "avg_value_cr": 1029.99,
         "gap_pct": 1.34,
         "rs_pct_rank": 87.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "GROWW.NS",
@@ -734,7 +786,9 @@
         "avg_value_cr": 1119.38,
         "gap_pct": 0.8,
         "rs_pct_rank": 87.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "BAJAJHLDNG.NS",
@@ -761,7 +815,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "LTTS.NS",
@@ -788,7 +844,9 @@
         "avg_value_cr": 56.72,
         "gap_pct": 0.07,
         "rs_pct_rank": 86.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "EIHOTEL.NS",
@@ -815,7 +873,9 @@
         "avg_value_cr": 25.22,
         "gap_pct": 0.37,
         "rs_pct_rank": 85.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IDFCFIRSTB.NS",
@@ -842,7 +902,9 @@
         "avg_value_cr": 214.61,
         "gap_pct": NaN,
         "rs_pct_rank": 85.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "CDSL.NS",
@@ -869,7 +931,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "KFINTECH.NS",
@@ -896,7 +960,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "VADILALIND.NS",
@@ -923,7 +989,9 @@
         "avg_value_cr": 6.29,
         "gap_pct": 1.24,
         "rs_pct_rank": 82.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "LGEINDIA.NS",
@@ -950,7 +1018,9 @@
         "avg_value_cr": 288.13,
         "gap_pct": NaN,
         "rs_pct_rank": 81.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "ULTRACEMCO.NS",
@@ -977,7 +1047,9 @@
         "avg_value_cr": 333.51,
         "gap_pct": NaN,
         "rs_pct_rank": 79.6,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "FEDERALBNK.NS",
@@ -1004,7 +1076,9 @@
         "avg_value_cr": 280.3,
         "gap_pct": 1.26,
         "rs_pct_rank": 80.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "GAIL.NS",
@@ -1031,7 +1105,9 @@
         "avg_value_cr": 221.69,
         "gap_pct": 0.01,
         "rs_pct_rank": 80.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "MANKIND.NS",
@@ -1058,7 +1134,9 @@
         "avg_value_cr": 145.99,
         "gap_pct": NaN,
         "rs_pct_rank": 84.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "TORNTPHARM.NS",
@@ -1085,7 +1163,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "HAL.NS",
@@ -1112,7 +1192,9 @@
         "avg_value_cr": 544.15,
         "gap_pct": 0.32,
         "rs_pct_rank": 74.9,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PARAS.NS",
@@ -1139,7 +1221,9 @@
         "avg_value_cr": 82.81,
         "gap_pct": 0.15,
         "rs_pct_rank": 69.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "GEOJITFSL.NS",
@@ -1166,7 +1250,9 @@
         "avg_value_cr": 18.66,
         "gap_pct": 0.65,
         "rs_pct_rank": 68.9,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "BEL.NS",
@@ -1193,7 +1279,9 @@
         "avg_value_cr": 439.36,
         "gap_pct": -0.49,
         "rs_pct_rank": 62.6,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IDEAFORGE.NS",
@@ -1220,7 +1308,9 @@
         "avg_value_cr": 32.85,
         "gap_pct": 1.84,
         "rs_pct_rank": 58.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "SOLARINDS.NS",
@@ -1247,7 +1337,9 @@
         "avg_value_cr": 286.52,
         "gap_pct": 0.0,
         "rs_pct_rank": 48.3,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       }
     ],
     "pending_confirmations": [],
@@ -1282,7 +1374,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 12158.5,
         "lowest_since_entry": 11488.0,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ACUTAAS.NS",
@@ -1314,7 +1407,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 4165.5,
         "lowest_since_entry": 3980.0,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "DLF.NS",
@@ -1346,7 +1440,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 816.0,
         "lowest_since_entry": 792.5499877929688,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ABDL.NS",
@@ -1378,7 +1473,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 871.75,
         "lowest_since_entry": 802.2000122070312,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "LAURUSLABS.NS",
@@ -1410,7 +1506,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 2573.699951171875,
         "lowest_since_entry": 2487.800048828125,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       }
     ],
     "closed_trades": [

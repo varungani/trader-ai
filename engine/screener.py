@@ -75,6 +75,7 @@ def pre_screen(
     """
     if not tickers:
         pre_screen.last_breadth_pct = 50.0
+        pre_screen.last_breadth_200_pct = 50.0
         return []
 
     logger.info(f"Pre-screening {len(tickers)} tickers (top_n={top_n})")
@@ -94,6 +95,13 @@ def pre_screen(
 
     from data.market_data import _get_cached_history, fetch_stock_history
 
+    bhav_map: dict[str, dict] = {}
+    try:
+        from data.bhavcopy_delivery import get_bhavcopy_features
+        bhav_map = get_bhavcopy_features(lookback_sessions=25)
+    except Exception as e:
+        logger.debug(f"Bhavcopy delivery enrich skipped: {e}")
+
     nifty_df = fetch_stock_history("^NSEI", period="1y", force_live=True)
     if nifty_df.empty:
         nifty_df = _get_cached_history("^NSEI", period="1y")
@@ -104,6 +112,7 @@ def pre_screen(
 
     rows = []
     breadth_above_50 = 0
+    breadth_above_200 = 0
     breadth_total = 0
     multi = isinstance(data.columns, pd.MultiIndex) if not data.empty else False
 
@@ -191,12 +200,20 @@ def pre_screen(
             dist_ema20 = ((price - ema20) / ema20 * 100.0) if ema20 > 0 else 0.0
 
             cur_open = float(df["Open"].iloc[-1]) if "Open" in df.columns else price
+            cur_high = float(high.iloc[-1]) if len(high) else price
+            cur_low = float(low.iloc[-1]) if len(low) else price
             prev_close = float(close.iloc[-2]) if len(close) >= 2 else price
+            ret_1d_pct = round(((price / prev_close) - 1.0) * 100.0, 2) if prev_close > 0 else 0.0
             gap_pct = round(((cur_open / prev_close) - 1.0) * 100.0, 2) if prev_close > 0 else 0.0
             is_bullish_bar = bool(price >= cur_open)
-            day_range = float(high.iloc[-1] - low.iloc[-1]) if len(high) else 1.0
-            close_loc = (price - float(low.iloc[-1])) / day_range if day_range > 0 else 0.5
+            day_range = cur_high - cur_low
+            close_loc = (price - cur_low) / day_range if day_range > 0 else 0.5
             clv = round(close_loc, 3)
+            upper_wick = round((cur_high - max(cur_open, price)) / day_range, 3) if day_range > 0 else 0.0
+
+            high_52w = float(high.tail(252).max()) if len(high) >= 20 else cur_high
+            low_52w = float(low.tail(252).min()) if len(low) >= 20 else cur_low
+            pos_52w = round((price - low_52w) / (high_52w - low_52w), 4) if high_52w > low_52w else 0.5
 
             # 14-day Normalized ATR % (Volatility fuel for high-beta moves)
             if len(close) >= 15 and len(high) >= 15 and len(low) >= 15:
@@ -204,13 +221,24 @@ def pre_screen(
                 l_n = low.reindex(h_n.index).fillna(h_n)
                 c_prev = close.reindex(h_n.index).shift(1).fillna(price)
                 tr_vals = pd.concat([h_n - l_n, (h_n - c_prev).abs(), (l_n - c_prev).abs()], axis=1).max(axis=1)
-                natr14 = round(float(tr_vals.tail(14).mean() / (price + 1e-9)) * 100.0, 2)
+                atr14 = round(float(tr_vals.tail(14).mean()), 2)
+                natr14 = round(float(atr14 / (price + 1e-9)) * 100.0, 2)
             else:
                 natr14 = round(vol_ann * 100.0 / (252 ** 0.5), 2)
+                atr14 = round(price * natr14 / 100.0, 2)
 
-            # Delivery Volume & Institutional Accumulation Fingerprint
+            # Delivery Volume & Official NSE Bhavcopy Institutional Footprint
             est_delivery_pct = min(95.0, max(25.0, round(35.0 + 35.0 * close_loc + 15.0 * min(1.0, rvol / 2.5), 1)))
-            is_delivery_confirmed = bool(est_delivery_pct >= 45.0 and close_loc >= 0.65)
+            bhav = bhav_map.get(ticker.upper().replace(".NS", ""), {})
+            has_real_deliv = bool(bhav.get("has_real_delivery", False))
+            deliv_pct = float(bhav.get("deliv_pct", est_delivery_pct))
+            deliv_5d = float(bhav.get("deliv_5d", deliv_pct))
+            dpt_rel = float(bhav.get("deliv_per_trade_rel", 1.0))
+            inst_footprint = float(bhav.get("inst_footprint", round(deliv_pct / 50.0, 3)))
+            ticket_rel = float(bhav.get("ticket_rel", 1.0))
+            deliv_surge = float(bhav.get("deliv_surge", 1.0))
+
+            is_delivery_confirmed = bool(deliv_pct >= 45.0 and close_loc >= 0.65)
             is_wick_shakeout = bool(rvol >= 1.6 and close_loc < 0.38)  # Intraday wick dump
 
             # Stan Weinstein Stage-2 & Market Breadth Tracking
@@ -222,6 +250,10 @@ def pre_screen(
             breadth_total += 1
             if price > ema50:
                 breadth_above_50 += 1
+            if price > ema200:
+                breadth_above_200 += 1
+
+            is_true_stage2 = bool(price > ema50 and ema50 > ema200)
 
             is_stage2 = bool(price >= ema50 and (ema50 >= ema150 * 0.98 if len(close) >= 120 else True) and ret_3m >= -0.02)
             is_downtrend_knife = bool(price < ema50 and ema50 < ema150 and ret_3m < -0.08)
@@ -345,11 +377,46 @@ def pre_screen(
                 + sec_bonus
             )
 
+            # Phase 7 Verified S2 Shortlist & R1 Balanced Institutional Ranking
+            is_s2_clean_brk = bool(
+                is_true_stage2
+                and pos_52w >= 0.85
+                and 2.0 <= avg_value_cr <= 75.0
+                and deliv_pct >= 50.0
+                and deliv_5d >= 52.0
+                and not (upper_wick >= 0.45 and gap_pct >= 3.0)
+                and 20.0 <= price <= 8000.0
+            )
+            is_s2_ep = bool(
+                ret_1d_pct >= 4.5
+                and clv >= 0.65
+                and rvol >= 2.5
+                and deliv_pct >= 40.0
+                and ticket_rel >= 1.15
+                and price > ema50
+                and pos_52w >= 0.70
+                and 2.0 <= avg_value_cr <= 100.0
+                and 20.0 <= price <= 8000.0
+            )
+            is_s2_shortlist = bool(is_s2_clean_brk or is_s2_ep)
+            s2_bal_score = round(
+                min(3.5, max(0.0, inst_footprint)) * 18.0
+                + min(80.0, max(30.0, deliv_5d)) * 0.7
+                + min(80.0, max(-20.0, composite_rs)) * 0.45
+                + min(1.0, max(0.0, pos_52w)) * 20.0
+                - min(10.0, max(1.0, natr14)) * 2.5
+                + (12.0 if is_s2_ep else 0.0),
+                2,
+            )
+
             rows.append(
                 {
                     "ticker": ticker,
                     "screen_score": round(screen_score, 1),
                     "price": round(price, 2),
+                    "cur_high": round(cur_high, 2),
+                    "cur_low": round(cur_low, 2),
+                    "ret_1d_pct": ret_1d_pct,
                     "ret_1m_pct": round(ret_1m * 100, 2),
                     "ret_3m_pct": round(ret_3m * 100, 2),
                     "ret_6m_pct": round(ret_6m * 100, 2),
@@ -358,13 +425,25 @@ def pre_screen(
                     "rvol": rvol,
                     "vol_asym_20": vol_asym_20,
                     "clv": clv,
+                    "upper_wick": upper_wick,
+                    "pos_52w": pos_52w,
+                    "atr14": atr14,
                     "natr14": natr14,
                     "gap_pct": gap_pct,
                     "is_episodic_pivot": bool(4.0 <= gap_pct <= 12.0 and rvol >= 3.0 and clv >= 0.70 and is_stage2 and 2.0 <= avg_value_cr <= 75.0),
+                    "ema50": round(ema50, 2),
+                    "ema200": round(ema200, 2),
                     "dist_ema200_pct": dist_ema200_pct,
                     "vcp_ratio": round(vcp_ratio, 2),
                     "setup_pattern": pattern_tag,
                     "est_delivery_pct": est_delivery_pct,
+                    "deliv_pct": deliv_pct,
+                    "deliv_5d": deliv_5d,
+                    "deliv_per_trade_rel": dpt_rel,
+                    "inst_footprint": inst_footprint,
+                    "ticket_rel": ticket_rel,
+                    "deliv_surge": deliv_surge,
+                    "has_real_delivery": has_real_deliv,
                     "pivot_buy_stop": pivot_buy_stop,
                     "max_buy_zone": max_buy_zone,
                     "target_price": velocity_target,
@@ -373,8 +452,13 @@ def pre_screen(
                     "stop_loss_pct": calculated_stop_pct,
                     "reward_risk_ratio": rr_ratio,
                     "is_stage2": is_stage2,
+                    "is_true_stage2": is_true_stage2,
                     "is_50d_breakout": is_50d_breakout,
                     "is_compounder_rocket": is_compounder_rocket,
+                    "is_s2_clean_brk": is_s2_clean_brk,
+                    "is_s2_ep": is_s2_ep,
+                    "is_s2_shortlist": is_s2_shortlist,
+                    "s2_bal_score": s2_bal_score,
                     "sector": sec_name,
                     "sector_status": sec_status,
                     "is_runner_candidate": bool(is_compounder_rocket or pattern_tag in ("MONSTER_BREAKOUT", "52W_HIGH_BREAKOUT", "PRE_IGNITION_COIL") or (pattern_tag == "VCP_BREAKOUT" and rvol >= 1.5)),
@@ -387,6 +471,7 @@ def pre_screen(
             logger.debug(f"Screen skip {ticker}: {e}")
 
     pre_screen.last_breadth_pct = round((breadth_above_50 / breadth_total) * 100.0, 1) if breadth_total > 0 else 50.0
+    pre_screen.last_breadth_200_pct = round((breadth_above_200 / breadth_total) * 100.0, 1) if breadth_total > 0 else 50.0
     if rows:
         rs_sorted = sorted(float(r.get("composite_rs", 0.0)) for r in rows)
         n_rows = len(rs_sorted)
@@ -424,3 +509,25 @@ def select_deep_score_universe(
         "all_screened": all_screened,
         "deep_score_tickers": list(dict.fromkeys(picked)),
     }
+
+
+def select_phase7_shortlist(screen_hits: list[dict], limit: int = 20) -> list[dict]:
+    """
+    Phase 7 Verified S2 + R1 Shortlist Selector:
+    - Keeps true Stage-2 clean breakouts (`is_s2_clean_brk`) and institutional Episodic Pivots (`is_s2_ep`).
+    - Ranks candidates descending by verified `R1` balanced institutional score (`s2_bal_score`).
+    """
+    qualified = [
+        h for h in (screen_hits or [])
+        if h.get("is_s2_shortlist") or h.get("is_s2_clean_brk") or h.get("is_s2_ep")
+    ]
+    qualified.sort(
+        key=lambda r: (
+            float(r.get("s2_bal_score", 0.0)),
+            float(r.get("inst_footprint", 0.0)),
+            float(r.get("composite_rs", 0.0)),
+        ),
+        reverse=True,
+    )
+    return qualified[:limit]
+

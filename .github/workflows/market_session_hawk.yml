@@ -2,10 +2,11 @@ name: Market Session Continuous Hawk Runner
 
 on:
   schedule:
-    # Relay 1 (Morning Hawk Session): 09:10 AM IST (03:40 UTC) to 12:30 PM IST
-    - cron: '40 3 * * 1-5'
-    # Relay 2 (Afternoon Hawk Session): 12:30 PM IST (07:00 UTC) to 03:35 PM IST
-    - cron: '0 7 * * 1-5'
+    # Off-peak jittered crons (avoid :00/:05/:30/:40 GitHub queue spikes)
+    # Relay 1 (Morning Hawk Session): 08:49 AM IST (03:19 UTC, 26m warm buffer) to 12:30 PM IST
+    - cron: '19 3 * * 1-5'
+    # Relay 2 (Afternoon Hawk Session): 12:37 PM IST (07:07 UTC, post-12:30 handoff) to 03:35 PM IST
+    - cron: '7 7 * * 1-5'
   workflow_dispatch:
     inputs:
       fast_interval:
@@ -33,7 +34,7 @@ jobs:
   market-session-hawk:
     name: Continuous Hawk Surveillance (20s Polling)
     runs-on: ubuntu-latest
-    timeout-minutes: 215 # 3h 35m hard ceiling per relay
+    timeout-minutes: 245 # 4h05m ceiling to cover 08:49 -> 12:30 IST + pre-open warmup
 
     steps:
       - name: Pre-flight NSE Window Gate (Prevent Delayed 7 PM Runs)
@@ -44,8 +45,8 @@ jobs:
           IST_DOW=$(TZ='Asia/Kolkata' date +%u)
           echo "Current IST time: $IST_HHMM (Day $IST_DOW)"
           if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
-            if [ "$IST_DOW" -gt 5 ] || [ "$((10#$IST_HHMM))" -lt 905 ] || [ "$((10#$IST_HHMM))" -gt 1545 ]; then
-              echo "Delayed or outside NSE window (09:05-15:45 IST). Aborting Hawk before startup."
+            if [ "$IST_DOW" -gt 5 ] || [ "$((10#$IST_HHMM))" -lt 840 ] || [ "$((10#$IST_HHMM))" -gt 1545 ]; then
+              echo "Delayed or outside NSE window (08:40-15:45 IST). Aborting Hawk before startup."
               echo "should_run=false" >> $GITHUB_OUTPUT
               exit 0
             fi

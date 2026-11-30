@@ -2,8 +2,8 @@ name: Apex Daily Scan & Post-Market Archive
 
 on:
   schedule:
-    # Runs once daily at 10:05 UTC (3:35 PM IST) Monday to Friday (Indian Market Close)
-    - cron: '5 10 * * 1-5'
+    # Off-peak jittered cron: 10:13 UTC (3:43 PM IST) Mon-Fri after close settlement
+    - cron: '13 10 * * 1-5'
   workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions UI
 
 concurrency:

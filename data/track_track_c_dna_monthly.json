@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:59:50",
+  "updated_at": "2026-11-30 22:01:08",
   "track": {
     "name": "Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent]",
     "description": "[Tech C - Part-A DNA Monthly Swing | Muted] \u20b92-75 Cr/day high-RS swing leaders with Dip/Runaway GTT hygiene, Day-21 stagnation filter, and Daily 20-EMA trailing stop.",
@@ -32,7 +32,9 @@
         "avg_value_cr": 41.22,
         "gap_pct": -1.44,
         "rs_pct_rank": 98.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "ASAHIINDIA.NS",
@@ -59,7 +61,9 @@
         "avg_value_cr": 33.16,
         "gap_pct": NaN,
         "rs_pct_rank": 98.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "LUMAXTECH.NS",
@@ -86,7 +90,9 @@
         "avg_value_cr": 55.74,
         "gap_pct": NaN,
         "rs_pct_rank": 98.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "SUBEXLTD.NS",
@@ -113,7 +119,9 @@
         "avg_value_cr": 13.06,
         "gap_pct": 1.78,
         "rs_pct_rank": 98.3,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IGIL.NS",
@@ -140,7 +148,9 @@
         "avg_value_cr": 65.87,
         "gap_pct": 1.5,
         "rs_pct_rank": 95.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "MEDANTA.NS",
@@ -167,7 +177,9 @@
         "avg_value_cr": 47.92,
         "gap_pct": NaN,
         "rs_pct_rank": 92.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "YATHARTH.NS",
@@ -194,7 +206,9 @@
         "avg_value_cr": 32.67,
         "gap_pct": 0.08,
         "rs_pct_rank": 91.3,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       }
     ],
     "pending_confirmations": [],
@@ -229,7 +243,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 871.75,
         "lowest_since_entry": 828.17,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ACE.NS",
@@ -261,7 +276,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 1343.4000244140625,
         "lowest_since_entry": 1330.300048828125,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       }
     ],
     "closed_trades": [

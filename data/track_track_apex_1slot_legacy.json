@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:59:50",
+  "updated_at": "2026-11-30 22:01:08",
   "track": {
     "name": "Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent]",
     "description": "[Technique A - Legacy RVOL/FIFO Shortlist | Muted] Single-stock 100% conviction allocation (\u20b9100,000 all-in) into the #1 ranked Apex Rocket in India. Multi-stage base pyramiding on floating gains with Weekly 10W EMA trailing. Audited +66.91% 5Y CAGR, 8.25 Profit Factor.",
@@ -32,7 +32,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "CUB.NS",
@@ -59,7 +61,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "NH.NS",
@@ -86,7 +90,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "CENTRALBK.NS",
@@ -113,7 +119,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "FEDERALBNK.NS",
@@ -140,7 +148,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "VIJAYA.NS",
@@ -167,7 +177,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "J&KBANK.NS",
@@ -194,7 +206,9 @@
         "avg_value_cr": 58.42,
         "gap_pct": 0.15,
         "rs_pct_rank": 96.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "LGEINDIA.NS",
@@ -221,7 +235,9 @@
         "avg_value_cr": 288.13,
         "gap_pct": NaN,
         "rs_pct_rank": 81.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "GEOJITFSL.NS",
@@ -248,7 +264,9 @@
         "avg_value_cr": 18.66,
         "gap_pct": 0.65,
         "rs_pct_rank": 68.9,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "COFORGE.NS",
@@ -275,7 +293,9 @@
         "avg_value_cr": 1029.99,
         "gap_pct": 1.34,
         "rs_pct_rank": 87.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       }
     ],
     "pending_confirmations": [],
@@ -310,7 +330,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 351.8999938964844,
         "lowest_since_entry": 330.20001220703125,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       }
     ],
     "closed_trades": [],

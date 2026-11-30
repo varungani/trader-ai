@@ -215,3 +215,72 @@ def get_macro_context_for_llm() -> str:
         lines.append(f"- {obs}")
     
     return "\n".join(lines)
+
+
+def compute_phase7_regime(
+    breadth_50_pct: float = 50.0,
+    breadth_200_pct: float = 50.0,
+    breadth_50_10d_chg: float = 0.0,
+) -> dict:
+    """
+    Phase 7 Empirical Regime Detector (10Y EQ+BE Verified):
+      - G4 (`Not_DeepBear`): Midcap100 (^NSMIDCP) >= 200-EMA AND Universe Breadth200 >= 40%.
+      - G7 (`No_Stealth_Warn`): Mid/NIFTY ratio not breaking below 50-EMA with 20D slope < -1.5%,
+        and Breadth50 not (< 45% with 10D drop < -3%).
+      - State mapping: BULL (G4 & G7), CAUTION_CHOP (G4 & ~G7), DEEP_BEAR (~G4 -> 0 slots Cash).
+    """
+    mid_close = 0.0
+    mid_ema200 = 0.0
+    mid_above_200 = True
+    mn_ratio_below_50 = False
+    mn_roc20 = 0.0
+
+    try:
+        mid_df = fetch_index_data("^NSMIDCP", period="2y")
+        nifty_df = fetch_index_data("^NSEI", period="2y")
+        if not mid_df.empty and "Close" in mid_df.columns and len(mid_df) >= 50:
+            m_c = mid_df["Close"].dropna()
+            mid_close = float(m_c.iloc[-1])
+            mid_ema200 = float(m_c.ewm(span=200, adjust=False).mean().iloc[-1])
+            mid_above_200 = bool(mid_close >= mid_ema200)
+
+            if not nifty_df.empty and "Close" in nifty_df.columns and len(nifty_df) >= 50:
+                n_c = nifty_df["Close"].dropna()
+                common_idx = m_c.index.intersection(n_c.index)
+                if len(common_idx) >= 50:
+                    ratio = (m_c.loc[common_idx] / n_c.loc[common_idx].replace(0, pd.NA)).dropna()
+                    if len(ratio) >= 25:
+                        mn_ema50 = float(ratio.ewm(span=50, adjust=False).mean().iloc[-1])
+                        mn_roc20 = float((ratio.iloc[-1] / ratio.iloc[-21] - 1.0) * 100.0) if len(ratio) >= 21 else 0.0
+                        mn_ratio_below_50 = bool(float(ratio.iloc[-1]) < mn_ema50 and mn_roc20 < -1.5)
+    except Exception as e:
+        logger.debug(f"Phase 7 regime index fetch fallback: {e}")
+
+    breadth_crack = bool(breadth_50_pct < 45.0 and breadth_50_10d_chg < -3.0)
+    g4_not_deep_bear = bool(mid_above_200 and breadth_200_pct >= 40.0)
+    g7_no_stealth_warn = bool(not (mn_ratio_below_50 or breadth_crack))
+
+    if g4_not_deep_bear and g7_no_stealth_warn:
+        state = "BULL"
+        rec_slots_ex1, rec_slots_ex8 = 3, 3
+    elif g4_not_deep_bear:
+        state = "CAUTION_CHOP"
+        rec_slots_ex1, rec_slots_ex8 = 3, 2
+    else:
+        state = "DEEP_BEAR"
+        rec_slots_ex1, rec_slots_ex8 = 0, 0
+
+    return {
+        "regime_state": state,
+        "g4_not_deep_bear": g4_not_deep_bear,
+        "g7_no_stealth_warn": g7_no_stealth_warn,
+        "midcap100_above_200ema": mid_above_200,
+        "midcap100_close": round(mid_close, 2),
+        "midcap100_ema200": round(mid_ema200, 2),
+        "mid_nifty_roc20_pct": round(mn_roc20, 2),
+        "stealth_warn_mid_ratio": mn_ratio_below_50,
+        "breadth_50_pct": round(breadth_50_pct, 1),
+        "breadth_200_pct": round(breadth_200_pct, 1),
+        "recommended_slots_ex1": rec_slots_ex1,
+        "recommended_slots_ex8": rec_slots_ex8,
+    }

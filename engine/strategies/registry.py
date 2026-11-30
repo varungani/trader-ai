@@ -20,6 +20,8 @@ from engine.strategies.implementations import (
     EDA2SlotDeadCutStrategy,
     DNAMonthlySwingStrategy,
     DNA2SlotHighWinStrategy,
+    Phase7EX1Strategy,
+    Phase7EX8Strategy,
 )
 
 
@@ -68,6 +70,13 @@ class StrategyRegistry:
             DNA2SlotHighWinStrategy,
         ):
             reg.register(challenger_cls(legacy_mode=False))
+
+        # Phase 7 Shadow Challengers: Official NSE Bhavcopy S2+R1 + G4/G7 Regime (Tracks 14 - 15, Muted)
+        for phase7_cls in (
+            Phase7EX1Strategy,
+            Phase7EX8Strategy,
+        ):
+            reg.register(phase7_cls(legacy_mode=False))
 
         return reg
 

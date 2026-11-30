@@ -14,9 +14,9 @@ from datetime import date, datetime, time as dtime
 from typing import Dict, Any, List, Optional, Callable
 
 from engine.domain.models import PortfolioAccount, GTTOrder, Position
-from engine.strategies.base import BaseStrategy
+from engine.strategies.base import BaseStrategy, can_trigger_breakout
 from data.market_data import fetch_live_quote, fetch_stock_history, _get_cached_history
-from data.market_calendar import get_next_trading_day, get_ist_now, get_market_status
+from data.market_calendar import get_next_trading_day, get_ist_now, get_market_status, count_trading_days
 
 logger = logging.getLogger(__name__)
 
@@ -1104,3 +1104,360 @@ class DNA2SlotHighWinStrategy(Conviction2SlotStrategy):
     dead_money_days: int = 10
     dead_money_min_pnl: float = 2.0
     enable_t1_harvest: bool = True
+
+
+# ==============================================================================
+# PHASE 7 SHADOW CHALLENGER TRACKS (S2+R1 BHAVCOPY SHORTLIST + G4/G7 REGIME)
+# ==============================================================================
+
+class BasePhase7DeliveryStrategy(BaseStrategy):
+    """
+    Phase 7 Empirical Shadow Strategy Base (S2 + R1 Real NSE Bhavcopy Shortlist):
+      - Shortlist: True Stage-2 Clean Breakouts + Episodic Pivots sorted by R1 `s2_bal_score`.
+      - Entry (`late_9`): Confirms near daily close (>= 15:10 IST) when high >= pivot,
+        close >= pivot, CLV >= 0.60, and daily move <= +9.0%.
+      - Risk: Initial floor `fill_price - 2.5 * atr14` (7% fallback), realized equity compounding.
+      - Bear Defense: Exits on Daily 10-EMA close breach if G4 (`Not_DeepBear`) flips False after 3 days.
+    """
+    is_silent: bool = True
+    shortlist_mode: str = "phase7"
+    regime_mode: str = "G4"
+    tier_weights: Optional[tuple[float, ...]] = None
+    trail_mode: str = "e20"
+    max_slots: int = 3
+    slot_capital: float = 33333.33
+    stop_loss_pct: float = 0.07
+    target_pct: float = 999.0
+    slippage_pct: float = 0.0020
+    enable_velocity_kill: bool = False
+    max_holding_days: int = 999
+    min_entry_clv: float = 0.60
+    max_late_day_chg_pct: float = 9.0
+
+    def __init__(self, legacy_mode: bool = False):
+        super().__init__(legacy_mode=legacy_mode)
+        self.shortlist_mode = "phase7"
+        self.is_silent = True
+        self.min_breadth_gate = 0.0
+        self.stale_expiry_days = 1
+        self.min_entry_clv = 0.60
+        self.slippage_pct = 0.0020
+
+    def get_slot_allocation(self, rank_idx: int, active_slots: int, total_capital: float) -> float:
+        if self.tier_weights:
+            weight = self.tier_weights[min(active_slots, len(self.tier_weights) - 1)]
+            return round(total_capital * weight, 2)
+        return round(total_capital / max(1, self.max_slots), 2)
+
+    @staticmethod
+    def _resolve_phase7_regime(force_market_open: bool = False) -> Dict[str, Any]:
+        """Resolve G4/G7 macro regime via pre_screen breadth or cached latest_scan.json."""
+        if force_market_open:
+            return {"regime_state": "BULL", "g4_not_deep_bear": True, "g7_no_stealth_warn": True}
+        try:
+            import json as _json
+            import os as _os
+            from engine.screener import pre_screen
+            from analysis.macro import compute_phase7_regime
+
+            b50 = getattr(pre_screen, "last_breadth_pct", None)
+            b200 = getattr(pre_screen, "last_breadth_200_pct", None)
+            if b50 is None or b200 is None:
+                scan_file = _os.path.join(
+                    _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))),
+                    "data", "latest_scan.json",
+                )
+                if _os.path.exists(scan_file):
+                    with open(scan_file, "r", encoding="utf-8") as f:
+                        scan = _json.load(f)
+                    if b50 is None:
+                        b50 = scan.get("market_breadth_pct", 50.0)
+                    if b200 is None:
+                        b200 = scan.get("market_breadth_200_pct", 50.0)
+            return compute_phase7_regime(
+                breadth_50_pct=float(b50 if b50 is not None else 50.0),
+                breadth_200_pct=float(b200 if b200 is not None else 50.0),
+            )
+        except Exception:
+            return {"regime_state": "BULL", "g4_not_deep_bear": True, "g7_no_stealth_warn": True}
+
+    def _effective_max_slots(self, regime: Dict[str, Any]) -> int:
+        g4_ok = bool(regime.get("g4_not_deep_bear", True))
+        g7_ok = bool(regime.get("g7_no_stealth_warn", True))
+        if not g4_ok:
+            return 0
+        if self.regime_mode == "HYB_320":
+            return self.max_slots if g7_ok else max(1, self.max_slots - 1)
+        return self.max_slots
+
+    def log_picks(
+        self,
+        account: PortfolioAccount,
+        tier1_picks: List[Dict[str, Any]],
+        tier2_radar: List[Dict[str, Any]],
+        today_str: str,
+        is_td: bool,
+        now_time: dtime,
+    ) -> None:
+        all_candidates = tier1_picks + tier2_radar
+        s2_pool = [
+            r for r in all_candidates
+            if r.get("is_s2_shortlist") or r.get("is_s2_clean_brk") or r.get("is_s2_ep")
+        ]
+        src_pool = sorted(
+            s2_pool if s2_pool else all_candidates,
+            key=lambda x: (
+                float(x.get("s2_bal_score", 0.0)),
+                float(x.get("inst_footprint", 0.0)),
+                float(x.get("composite_rs", 0.0)),
+            ),
+            reverse=True,
+        )
+        chosen = self._prepare_shortlist_pool(
+            account,
+            src_pool,
+            fallback_pool=all_candidates,
+            legacy_limit=15,
+            preserve_order=True,
+        )
+        for rank_idx, a in enumerate(chosen):
+            cur_px = float(a.get("current_price") or a.get("price") or 0.0)
+            cur_high = float(a.get("cur_high") or 0.0)
+            if cur_high > 0:
+                pivot_trigger = round(round((cur_high * 1.002) / 0.05) * 0.05, 2)
+            else:
+                pivot_trigger = float(a.get("pivot_buy_stop") or round(cur_px * 1.002, 2))
+            atr14 = float(a.get("atr14") or 0.0)
+            stop_px = (
+                round(pivot_trigger - 2.5 * atr14, 2)
+                if atr14 > 0
+                else round(pivot_trigger * (1.0 - self.stop_loss_pct), 2)
+            )
+            alloc_amt = self.get_slot_allocation(rank_idx, rank_idx, account.get_effective_capital())
+            shares = int(alloc_amt // pivot_trigger) if pivot_trigger > 0 else 0
+            order = self._build_gtt_order(
+                a, today_str, pivot_trigger, round(pivot_trigger * 10.0, 2), stop_px,
+                round(pivot_trigger * 1.25, 2), shares,
+                default_pattern="PHASE7_S2_BREAKOUT", default_readiness="LATE9_CONFIRM",
+                status="PENDING_LATE9_CONFIRM",
+            )
+            order.atr14 = atr14
+            order.s2_bal_score = float(a.get("s2_bal_score") or 0.0)
+            account.pending_triggers.append(order)
+
+    def audit_pending(
+        self,
+        account: PortfolioAccount,
+        today_str: str,
+        today: date,
+        force_market_open: bool = False,
+        alert_callback: Optional[Callable[..., Any]] = None,
+    ) -> None:
+        now = get_ist_now()
+        can_eval_late = force_market_open or (now.time() >= dtime(15, 10))
+        regime = self._resolve_phase7_regime(force_market_open=force_market_open)
+        active_max_slots = self._effective_max_slots(regime)
+
+        still_pending: List[GTTOrder] = []
+        ordered_pending = sorted(
+            account.pending_triggers,
+            key=lambda x: (float(getattr(x, "s2_bal_score", 0.0)), float(getattr(x, "composite_rs", 0.0))),
+            reverse=True,
+        )
+
+        for pending in ordered_pending:
+            ticker = pending.ticker
+            trigger_px = float(pending.pivot_trigger)
+            scan_px = float(pending.scan_price or trigger_px)
+            shortlist_d = pending.shortlist_date or pending.log_date or today_str
+
+            if self.stale_expiry_days > 0 and not force_market_open and shortlist_d:
+                try:
+                    if count_trading_days(shortlist_d, today) > self.stale_expiry_days:
+                        continue
+                except Exception:
+                    pass
+
+            can_exec, fill_ts = can_trigger_breakout(shortlist_d, force_market_open)
+            if not (can_exec and can_eval_late):
+                pending.status = "AWAITING_LATE9_SESSION"
+                still_pending.append(pending)
+                continue
+
+            if active_max_slots <= 0 or len(account.positions) >= active_max_slots:
+                pending.status = "REGIME_CASH_SHIELD" if active_max_slots <= 0 else "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+
+            quote = fetch_live_quote(ticker)
+            cur_px = float(quote.get("price") or 0.0)
+            high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
+            low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
+            if cur_px <= 0:
+                df = _get_cached_history(ticker, "5d")
+                if not df.empty:
+                    df.columns = [str(c).title() for c in df.columns]
+                    cur_px = float(df["Close"].iloc[-1])
+                    high_px = float(df["High"].iloc[-1])
+                    low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
+
+            if cur_px <= 0 or high_px < trigger_px or cur_px < trigger_px:
+                still_pending.append(pending)
+                continue
+
+            clv_d = (cur_px - low_px) / (high_px - low_px) if high_px > low_px else 0.65
+            day_chg_pct = ((cur_px / scan_px) - 1.0) * 100.0 if scan_px > 0 else 0.0
+            if clv_d < self.min_entry_clv or day_chg_pct > self.max_late_day_chg_pct:
+                pending.status = "FAILED_LATE9_QUALITY"
+                still_pending.append(pending)
+                continue
+
+            fill_price = round(cur_px * (1.0 + self.slippage_pct), 2)
+            cash_free = account.get_free_cash()
+            active_cnt = len(account.positions)
+            eff_capital = account.get_effective_capital()
+            slot_budget = min(self.get_slot_allocation(active_cnt, active_cnt, eff_capital), cash_free)
+            shares = int(slot_budget // fill_price)
+            if shares <= 0 or slot_budget < 2000.0:
+                pending.status = "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+
+            atr14 = float(getattr(pending, "atr14", 0.0) or 0.0)
+            stop_px = (
+                round(fill_price - 2.5 * atr14, 2)
+                if atr14 > 0
+                else round(fill_price * (1.0 - self.stop_loss_pct), 2)
+            )
+            account.positions.append(
+                Position(
+                    ticker=ticker,
+                    name=pending.name,
+                    shortlist_date=shortlist_d,
+                    fill_date=fill_ts,
+                    entry_date=fill_ts[:10],
+                    entry_price=fill_price,
+                    current_price=cur_px,
+                    target_price=round(fill_price * 10.0, 2),
+                    stop_loss=stop_px,
+                    breakeven_lock=round(fill_price * 1.25, 2),
+                    shares=shares,
+                    allocated_rupees=round(shares * fill_price, 2),
+                    pattern=pending.pattern or "PHASE7_S2_LATE9",
+                    sector=pending.sector or "General",
+                    status="TRIGGERED_ACTIVE",
+                    days_held=0,
+                )
+            )
+
+        account.pending_triggers = still_pending
+
+    def audit_open_positions(
+        self,
+        account: PortfolioAccount,
+        today_str: str,
+        today: date,
+        alert_callback: Optional[Callable[..., Any]] = None,
+    ) -> None:
+        regime = self._resolve_phase7_regime(force_market_open=False)
+        is_deep_bear = not bool(regime.get("g4_not_deep_bear", True))
+        near_close = (get_ist_now().time() >= dtime(15, 15)) or (today < get_ist_now().date())
+
+        still_open: List[Position] = []
+        for pos in account.positions:
+            ticker = pos.ticker
+            quote = fetch_live_quote(ticker)
+            cur_px = float(quote.get("price") or 0.0)
+            high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
+            low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
+            if cur_px <= 0:
+                df = _get_cached_history(ticker, "5d")
+                if not df.empty:
+                    df.columns = [str(c).title() for c in df.columns]
+                    cur_px = float(df["Close"].iloc[-1])
+                    high_px = float(df["High"].iloc[-1])
+                    low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
+                else:
+                    cur_px = pos.entry_price
+                    high_px = pos.entry_price
+                    low_px = pos.entry_price
+
+            pos.update_quote(cur_px, high_px, low_px, today)
+            gain = (cur_px / pos.entry_price - 1.0) if pos.entry_price > 0 else 0.0
+            if gain >= 0.25:
+                pos.runway_unlocked = True
+
+            do_exit = False
+            exit_reason = ""
+            if near_close:
+                if cur_px <= pos.stop_loss:
+                    do_exit = True
+                    exit_reason = "ATR_STOP_LOSS_HIT (2.5x ATR)"
+                else:
+                    df_hist = _get_live_history_series(ticker, "6mo", cur_px, today)
+                    if not df_hist.empty and "Close" in df_hist.columns:
+                        close_s = df_hist["Close"]
+                        if is_deep_bear and pos.days_held >= 3 and len(close_s) >= 10:
+                            ema10 = float(close_s.ewm(span=10, adjust=False).mean().iloc[-1])
+                            if cur_px < ema10:
+                                do_exit = True
+                                exit_reason = "BEAR_DEFENSE_10EMA_EXIT (G4 Deep Bear)"
+                        if not do_exit and self.trail_mode == "runway_e50_25":
+                            if pos.runway_unlocked and len(close_s) >= 50:
+                                ema50 = float(close_s.ewm(span=50, adjust=False).mean().iloc[-1])
+                                if cur_px < ema50:
+                                    do_exit = True
+                                    exit_reason = "RUNWAY_50EMA_TRAIL (+25% Unlocked)"
+                            elif not pos.runway_unlocked and pos.days_held >= 5 and len(close_s) >= 20:
+                                ema20 = float(close_s.ewm(span=20, adjust=False).mean().iloc[-1])
+                                if cur_px < ema20:
+                                    do_exit = True
+                                    exit_reason = "DAILY_20EMA_TRAIL"
+                        elif not do_exit and self.trail_mode == "e20":
+                            if pos.days_held >= 5 and len(close_s) >= 20:
+                                ema20 = float(close_s.ewm(span=20, adjust=False).mean().iloc[-1])
+                                if cur_px < ema20:
+                                    do_exit = True
+                                    exit_reason = "DAILY_20EMA_TRAIL"
+
+            if do_exit:
+                exit_px = round(cur_px * (1.0 - self.slippage_pct), 2)
+                closed_d = pos.close(exit_px, exit_reason, exit_date=today_str)
+                account.closed_trades.append(closed_d)
+            else:
+                still_open.append(pos)
+
+        account.positions = still_open
+
+
+class Phase7EX1Strategy(BasePhase7DeliveryStrategy):
+    """
+    Track 14 (Phase 7 EX1): S2+R1 Bhavcopy Shortlist + G4 Regime + Late-9 Confirm + Daily 20-EMA [42.8% CAGR | Silent]
+    """
+    track_id: int = 25
+    key: str = "phase7_ex1_20ema_3slot"
+    name: str = "Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent]"
+    description: str = (
+        "[Phase 7 EX1 - Real Bhavcopy S2+R1 | Muted] G4 Macro Gate (3/0 slots), Late-9 Breakout Confirm "
+        "(CLV>=0.60, <=+9% chg), 2.5x ATR Stop & Daily 20-EMA Trail (10-EMA Bear Defense)."
+    )
+    regime_mode: str = "G4"
+    tier_weights: Optional[tuple[float, ...]] = None
+    trail_mode: str = "e20"
+
+
+class Phase7EX8Strategy(BasePhase7DeliveryStrategy):
+    """
+    Track 15 (Phase 7 EX8): S2+R1 Bhavcopy + G4/G7 Hybrid (3/2/0) + Tiered (45/33/22) + 50-EMA Runway [Silent]
+    """
+    track_id: int = 26
+    key: str = "phase7_ex8_hyb_tier_50ema"
+    name: str = "Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent]"
+    description: str = (
+        "[Phase 7 EX8 - Highest Risk-Adjusted Phase 7 | Muted] Hybrid G4+G7 Regime (3/2/0 slots), "
+        "45/33/22% Conviction Tiers, Late-9 Confirm & 20-EMA -> 50-EMA Runway Unlock at +25%."
+    )
+    regime_mode: str = "HYB_320"
+    tier_weights: Optional[tuple[float, ...]] = (0.45, 0.33, 0.22)
+    trail_mode: str = "runway_e50_25"
+

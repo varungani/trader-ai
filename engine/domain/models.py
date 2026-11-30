@@ -47,6 +47,8 @@ class GTTOrder:
     gap_pct: float = 0.0
     rs_pct_rank: float = 50.0
     max_gap_pct: float = 0.025
+    atr14: float = 0.0
+    s2_bal_score: float = 0.0
 
     def __post_init__(self):
         if not self.name:
@@ -107,6 +109,7 @@ class Position:
     highest_since_entry: float = 0.0
     lowest_since_entry: float = 0.0
     pyramid_stage: int = 0
+    runway_unlocked: bool = False
 
     def __post_init__(self):
         if not self.name:

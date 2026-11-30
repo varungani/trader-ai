@@ -23,11 +23,11 @@ from config import (
     ALLOCATION_PROFILES,
     TICKER_TO_SECTOR,
 )
-from engine.screener import pre_screen
+from engine.screener import pre_screen, select_phase7_shortlist
 from engine.scorer import score_stock
 from engine.recommender import build_recommendation
 from engine.balancer import position_size
-from analysis.macro import compute_macro_score
+from analysis.macro import compute_macro_score, compute_phase7_regime
 from analysis.sector_rs import get_top_leading_sectors, compute_sector_rs
 
 logger = logging.getLogger(__name__)
@@ -81,6 +81,7 @@ def _hit_to_radar_candidate(h: dict, market_breadth_pct: float) -> dict:
         "sector": h.get("sector") or TICKER_TO_SECTOR.get(t, "General"),
         "sector_status": h.get("sector_status", "NEUTRAL"),
         "current_price": px,
+        "cur_high": float(h.get("cur_high") or px),
         "stop_loss": stop_px,
         "stop_loss_pct": 7.0,
         "target_price": target_px,
@@ -88,6 +89,22 @@ def _hit_to_radar_candidate(h: dict, market_breadth_pct: float) -> dict:
         "pivot_buy_stop": pivot_px,
         "max_buy_zone": float(h.get("max_buy_zone") or round(pivot_px * 1.025, 2)),
         "range_position": h.get("range_position", 0.85),
+        "atr14": float(h.get("atr14", round(px * 0.03, 2))),
+        "pos_52w": float(h.get("pos_52w", h.get("range_position", 0.85))),
+        "ret_1d_pct": float(h.get("ret_1d_pct", 0.0)),
+        "upper_wick": float(h.get("upper_wick", 0.0)),
+        "ema50": float(h.get("ema50", px)),
+        "ema200": float(h.get("ema200", px)),
+        "is_true_stage2": bool(h.get("is_true_stage2", False)),
+        "deliv_pct": float(h.get("deliv_pct", h.get("est_delivery_pct", 50.0))),
+        "deliv_5d": float(h.get("deliv_5d", h.get("est_delivery_pct", 50.0))),
+        "inst_footprint": float(h.get("inst_footprint", 1.0)),
+        "ticket_rel": float(h.get("ticket_rel", 1.0)),
+        "deliv_surge": float(h.get("deliv_surge", 1.0)),
+        "has_real_delivery": bool(h.get("has_real_delivery", False)),
+        "is_s2_clean_brk": bool(h.get("is_s2_clean_brk", False)),
+        "is_s2_ep": bool(h.get("is_s2_ep", False)),
+        "s2_bal_score": float(h.get("s2_bal_score", 0.0)),
         "tier": "TIER_2_RADAR",
     }
 
@@ -129,6 +146,8 @@ def run_apex_scan(
         return_all=True,
     )
     market_breadth_pct = float(getattr(pre_screen, "last_breadth_pct", 50.0))
+    market_breadth_200_pct = float(getattr(pre_screen, "last_breadth_200_pct", 50.0))
+    phase7_regime = compute_phase7_regime(market_breadth_pct, market_breadth_200_pct)
 
     # Build explicit Rocket Shortlist sorted by verified 59.4% CAGR Composite RS (0.5·1M + 0.3·3M + 0.2·6M)
     rocket_hits = [
@@ -151,6 +170,9 @@ def run_apex_scan(
             "regime": regime,
             "regime_desc": regime_desc,
             "market_breadth_pct": market_breadth_pct,
+            "market_breadth_200_pct": market_breadth_200_pct,
+            "phase7_regime": phase7_regime,
+            "phase7_shortlist": [],
             "picks": [],
             "radar_watchlist": [],
             "compounder_rockets": [],
@@ -337,6 +359,10 @@ def run_apex_scan(
         reverse=True,
     )
     dna_candidates = [_hit_to_radar_candidate(h, market_breadth_pct) for h in dna_raw[:20]]
+    phase7_shortlist = [
+        _hit_to_radar_candidate(h, market_breadth_pct)
+        for h in select_phase7_shortlist(all_screen_hits, limit=20)
+    ]
 
     cash_remaining = round(capital - total_deployed, 2)
 
@@ -348,6 +374,9 @@ def run_apex_scan(
         "nifty_cleared": nifty_cleared,
         "regime_desc": regime_desc,
         "market_breadth_pct": market_breadth_pct,
+        "market_breadth_200_pct": market_breadth_200_pct,
+        "phase7_regime": phase7_regime,
+        "phase7_shortlist": phase7_shortlist,     # Phase 7 Verified S2 + R1 Delivery Shortlist
         "capital": capital,
         "total_deployed": round(total_deployed, 2),
         "cash_remaining": cash_remaining,
@@ -382,8 +411,14 @@ if __name__ == "__main__":
     if args.queue_picks:
         try:
             from engine.dual_tracker import log_today_picks
-            log_today_picks(res.get("picks", []), res.get("radar_watchlist", []), dna_candidates=res.get("dna_candidates"))
-            print("✅ Queued picks, radar & DNA challengers across all 22 tournament tracks.")
+            log_today_picks(
+                res.get("picks", []),
+                res.get("radar_watchlist", []),
+                dna_candidates=res.get("dna_candidates"),
+                phase7_shortlist=res.get("phase7_shortlist"),
+                phase7_regime=res.get("phase7_regime"),
+            )
+            print("✅ Queued picks, radar, DNA & Phase 7 S2+R1 challengers across all 24 tournament tracks.")
         except Exception as q_err:
             print(f"Warning: could not queue picks into dual tracker: {q_err}")
 

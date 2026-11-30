@@ -88,7 +88,7 @@ class BaseStrategy(ABC):
             self.min_breadth_gate = 0.0
             self.min_entry_clv = 0.0
         else:
-            if self.shortlist_mode not in ("dna", "eda_10d"):
+            if self.shortlist_mode not in ("dna", "eda_10d", "phase7"):
                 self.shortlist_mode = "eda"
             self.prioritize_by_composite_rs = True
             self.stale_expiry_days = 5
@@ -192,6 +192,8 @@ class BaseStrategy(ABC):
             gap_pct=float(item.get("gap_pct", 0.0)),
             rs_pct_rank=float(item.get("rs_pct_rank", 50.0)),
             max_gap_pct=0.12 if item.get("is_episodic_pivot") else 0.025,
+            atr14=float(item.get("atr14", 0.0)),
+            s2_bal_score=float(item.get("s2_bal_score", 0.0)),
         )
 
     def get_slot_allocation(self, rank_idx: int, active_slots: int, total_capital: float) -> float:

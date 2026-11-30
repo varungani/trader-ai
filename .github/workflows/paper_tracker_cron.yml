@@ -2,11 +2,11 @@ name: 30-Min Backup Paper Tracker
 
 on:
   schedule:
-    # Lightweight 30-min fallback inside NSE window (09:30-15:30 IST, Mon-Fri)
-    # Reduces GitHub Actions cron queue congestion while Hawk polls every 20s
-    - cron: "30 3 * * 1-5"
-    - cron: "0,30 4-9 * * 1-5"
-    - cron: "0 10 * * 1-5"
+    # Off-peak jittered backup slots inside NSE window (09:17 - 15:28 IST, Mon-Fri)
+    # Includes 15:13 & 15:28 IST late-session checkpoints for Phase 7 late-9 confirm & EMA exits
+    - cron: "47 3-8 * * 1-5"
+    - cron: "43 9 * * 1-5"
+    - cron: "58 9 * * 1-5"
   workflow_dispatch: # Allows manual 1-click trigger from GitHub Actions
 
 # Cancel stale queued cron runs instead of piling up a backlog that fires hours after close

@@ -44,7 +44,7 @@ class TournamentService:
         """Loads accounts from dictionary structure while preserving top-level metadata."""
         self.updated_at = data.get("updated_at", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
         self.created_at = data.get("created_at", self.updated_at)
-        for meta_key in ("alerted_buy_signals", "daily_recap_sent_date"):
+        for meta_key in ("alerted_buy_signals", "daily_recap_sent_date", "phase7_regime"):
             if meta_key in data and data[meta_key] is not None:
                 self.extra_meta[meta_key] = data[meta_key]
         for strat in self.registry.all():
@@ -117,6 +117,8 @@ class TournamentService:
         tier1_picks: list[dict],
         tier2_radar: list[dict],
         dna_candidates: Optional[list[dict]] = None,
+        phase7_shortlist: Optional[list[dict]] = None,
+        phase7_regime: Optional[dict] = None,
     ) -> None:
         """Route shortlisted radar & picks to all registered strategies."""
         now = get_ist_now()
@@ -124,15 +126,34 @@ class TournamentService:
         is_td, _ = is_trading_day(now.date())
         now_time = now.time()
 
+        if phase7_regime:
+            self.extra_meta["phase7_regime"] = phase7_regime
+
         dna_radar = list(dna_candidates or []) + [
             r for r in tier2_radar
             if r.get("ticker") not in {d.get("ticker") for d in (dna_candidates or [])}
         ]
+        p7_pool = list(phase7_shortlist or [])
+        if not p7_pool:
+            p7_pool = [
+                r for r in dna_radar
+                if r.get("is_s2_shortlist") or r.get("is_s2_clean_brk") or r.get("is_s2_ep")
+            ]
+
         for strat in self.registry.all():
             account = self.accounts.get(strat.key)
             if account:
-                t2_input = dna_radar if (dna_candidates and getattr(strat, "shortlist_mode", "") == "dna") else tier2_radar
-                strat.log_picks(account, tier1_picks, t2_input, today_str, is_td, now_time)
+                smode = getattr(strat, "shortlist_mode", "")
+                if smode == "phase7":
+                    t1_input = [] if p7_pool else tier1_picks
+                    t2_input = p7_pool if p7_pool else tier2_radar
+                elif dna_candidates and smode == "dna":
+                    t1_input = tier1_picks
+                    t2_input = dna_radar
+                else:
+                    t1_input = tier1_picks
+                    t2_input = tier2_radar
+                strat.log_picks(account, t1_input, t2_input, today_str, is_td, now_time)
 
     def audit_all(self, force_market_open: bool = False, alert_callback: Optional[Callable[..., Any]] = None) -> None:
         """Run audit across all registered strategies."""
@@ -255,4 +276,8 @@ class TournamentService:
             "track_11": track_stats.get("track_c_eda_2slot_10d", {}),
             "track_12": track_stats.get("track_c_dna_monthly", {}),
             "track_13": track_stats.get("track_c_dna_2slot_t1", {}),
+            # Phase 7 Bhavcopy S2+R1 Shadow Track Aliases (Tracks 14 - 15)
+            "track_14": track_stats.get("phase7_ex1_20ema_3slot", {}),
+            "track_15": track_stats.get("phase7_ex8_hyb_tier_50ema", {}),
+            "phase7_regime": self.extra_meta.get("phase7_regime", {}),
         }

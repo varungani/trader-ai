@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:59:50",
+  "updated_at": "2026-11-30 22:01:08",
   "track": {
     "name": "Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent]",
     "description": "[Tech C - High Win-Rate Challenger | Muted] Banks 50% shares at +5% T1 & locks rest at +0.6% breakeven on Part-A DNA + EP setups (59.3% audited Win Rate vs 25-39% uncapped).",
@@ -32,7 +32,9 @@
         "avg_value_cr": 33.16,
         "gap_pct": NaN,
         "rs_pct_rank": 98.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "LUMAXTECH.NS",
@@ -59,7 +61,9 @@
         "avg_value_cr": 55.74,
         "gap_pct": NaN,
         "rs_pct_rank": 98.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "SUBEXLTD.NS",
@@ -86,7 +90,9 @@
         "avg_value_cr": 13.06,
         "gap_pct": 1.78,
         "rs_pct_rank": 98.3,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "ACE.NS",
@@ -113,7 +119,9 @@
         "avg_value_cr": 69.35,
         "gap_pct": 0.0,
         "rs_pct_rank": 97.9,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IGIL.NS",
@@ -140,7 +148,9 @@
         "avg_value_cr": 65.87,
         "gap_pct": 1.5,
         "rs_pct_rank": 95.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       }
     ],
     "pending_confirmations": [],
@@ -175,7 +185,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 871.75,
         "lowest_since_entry": 828.17,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       }
     ],
     "closed_trades": [],

@@ -352,9 +352,11 @@ class TelegramNotifier:
         t11 = summary.get("track_c_eda_2slot_10d", summary.get("track_11", {}))
         t12 = summary.get("track_c_dna_monthly", summary.get("track_12", {}))
         t13 = summary.get("track_c_dna_2slot_t1", summary.get("track_13", {}))
+        t14 = summary.get("phase7_ex1_20ema_3slot", summary.get("track_14", {}))
+        t15 = summary.get("phase7_ex8_hyb_tier_50ema", summary.get("track_15", {}))
 
         msg = (
-            f"📊 *[NSE MARKET CLOSE: 9-WAY PERFORMANCE RECAP (22-TRACK A/B/C)]*\n"
+            f"📊 *[NSE MARKET CLOSE: 9-WAY PERFORMANCE RECAP (24-TRACK A/B/C+P7)]*\n"
             f"━━━━━━━━━━━━━━━━━━━\n"
             f"🏆 *Leader:* {summary.get('winner', 'Evaluating')}\n\n"
             + _line("💎", "Track 6 (Apex 3-Slot)", t6, t6_a)
@@ -371,8 +373,11 @@ class TelegramNotifier:
             + _line("11.", "EDA 2-Slot +10d Cut", t11, None, detail=False)
             + _line("12.", "DNA Monthly Swing", t12, None, detail=False)
             + _line("13.", "DNA 2-Slot High-Win", t13, None, detail=False)
+            + "\n🏛️ *Phase 7 Shadows (Bhavcopy S2+R1, Muted):*\n"
+            + _line("14.", "EX1 S2+R1 G4 20-EMA", t14, None, detail=False)
+            + _line("15.", "EX8 Hyb Tier 50-EMA", t15, None, detail=False)
             + f"━━━━━━━━━━━━━━━━━━━\n"
-            f"✨ _Session closed. All 22 A/B/C tracks synced cleanly._"
+            f"✨ _Session closed. All 24 tournament tracks synced cleanly._"
         )
         return self.send_message(msg)
 

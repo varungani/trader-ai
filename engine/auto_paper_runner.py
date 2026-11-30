@@ -281,7 +281,12 @@ def run_hawk_surveillance(
 
                     # Feed any fresh breakout setups into Track B radar for continuous 20s tracking
                     if fresh_radar:
-                        log_today_picks(tier1_picks=[], tier2_radar=fresh_radar)
+                        log_today_picks(
+                            tier1_picks=[],
+                            tier2_radar=fresh_radar,
+                            phase7_shortlist=scan_res.get("phase7_shortlist"),
+                            phase7_regime=scan_res.get("phase7_regime"),
+                        )
                         tracker["alerted_buy_signals"] = alerted_signals
                         _save_tracker(tracker)
                         logger.info(f"Registered {len(fresh_radar)} fresh ignition picks into live tracking radar.")

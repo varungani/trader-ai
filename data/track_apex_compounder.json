@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:59:50",
+  "updated_at": "2026-11-30 22:01:08",
   "track": {
     "name": "Track 6: Apex 3-Slot Compounder [57.9% CAGR]",
     "description": "3 Conviction Slots (40% in #1 RS leader, 30% in #2 & #3). Weekly 10W EMA trailing stop, Base-on-Base Pyramiding (+35% size add-on when gain >= +25%), -7% initial hard stop. Uncapped winners. Audited +57.90% 5Y CAGR, zero losing years.",
@@ -32,7 +32,9 @@
         "avg_value_cr": 566.9,
         "gap_pct": 0.53,
         "rs_pct_rank": 100.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "NAVINFLUOR.NS",
@@ -59,7 +61,9 @@
         "avg_value_cr": 274.66,
         "gap_pct": 0.04,
         "rs_pct_rank": 98.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PRESTIGE.NS",
@@ -86,7 +90,9 @@
         "avg_value_cr": 190.45,
         "gap_pct": 0.68,
         "rs_pct_rank": 98.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PNB.NS",
@@ -113,7 +119,9 @@
         "avg_value_cr": 586.2,
         "gap_pct": 0.31,
         "rs_pct_rank": 97.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "URBANCO.NS",
@@ -140,7 +148,9 @@
         "avg_value_cr": 234.26,
         "gap_pct": 0.19,
         "rs_pct_rank": 97.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "DYNAMATECH.NS",
@@ -167,7 +177,9 @@
         "avg_value_cr": 24.0,
         "gap_pct": 0.41,
         "rs_pct_rank": 96.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "RKFORGE.NS",
@@ -194,7 +206,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IGIL.NS",
@@ -221,7 +235,9 @@
         "avg_value_cr": 65.87,
         "gap_pct": 1.5,
         "rs_pct_rank": 95.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "ANGELONE.NS",
@@ -248,7 +264,9 @@
         "avg_value_cr": 482.01,
         "gap_pct": 0.68,
         "rs_pct_rank": 96.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "GLAND.NS",
@@ -275,7 +293,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "J&KBANK.NS",
@@ -302,7 +322,9 @@
         "avg_value_cr": 65.63,
         "gap_pct": -0.5,
         "rs_pct_rank": 96.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PHOENIXLTD.NS",
@@ -329,7 +351,9 @@
         "avg_value_cr": 144.96,
         "gap_pct": 0.5,
         "rs_pct_rank": 95.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "DLF.NS",
@@ -356,7 +380,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "KOTAKBANK.NS",
@@ -383,7 +409,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "UNIONBANK.NS",
@@ -410,7 +438,9 @@
         "avg_value_cr": 325.86,
         "gap_pct": NaN,
         "rs_pct_rank": 93.1,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "BEML.NS",
@@ -437,7 +467,9 @@
         "avg_value_cr": 222.0,
         "gap_pct": 0.09,
         "rs_pct_rank": 93.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "MCX.NS",
@@ -464,7 +496,9 @@
         "avg_value_cr": 1054.16,
         "gap_pct": 1.15,
         "rs_pct_rank": 91.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "BOSCHLTD.NS",
@@ -491,7 +525,9 @@
         "avg_value_cr": 228.45,
         "gap_pct": 1.6,
         "rs_pct_rank": 88.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "COFORGE.NS",
@@ -518,7 +554,9 @@
         "avg_value_cr": 1029.99,
         "gap_pct": 1.34,
         "rs_pct_rank": 87.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       }
     ],
     "pending_confirmations": [],
@@ -553,7 +591,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 12158.5,
         "lowest_since_entry": 11488.0,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ACUTAAS.NS",
@@ -585,7 +624,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 4165.5,
         "lowest_since_entry": 3980.0,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ABDL.NS",
@@ -617,7 +657,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 871.75,
         "lowest_since_entry": 802.2000122070312,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       }
     ],
     "closed_trades": [],

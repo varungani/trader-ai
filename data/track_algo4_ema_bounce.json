@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 10:59:50",
+  "updated_at": "2026-11-30 22:01:08",
   "track": {
     "name": "Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader]",
     "description": "Tests 20-day EMA on drying volume and triggers on break of prior high with RVOL >= 1.5x. Sells 50% at +5% T1, trails stop to breakeven (+0.6%), target +12%. Audited +75.0% 5Y CAGR, 67.6% Win Rate, -8.5% DD.",
@@ -32,7 +32,9 @@
         "avg_value_cr": 190.45,
         "gap_pct": 0.68,
         "rs_pct_rank": 98.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "PNB.NS",
@@ -59,7 +61,9 @@
         "avg_value_cr": 586.2,
         "gap_pct": 0.31,
         "rs_pct_rank": 97.7,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "HDFCBANK.NS",
@@ -86,7 +90,9 @@
         "avg_value_cr": 3871.11,
         "gap_pct": 1.02,
         "rs_pct_rank": 94.4,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "INDIGO.NS",
@@ -113,7 +119,9 @@
         "avg_value_cr": 567.14,
         "gap_pct": NaN,
         "rs_pct_rank": 94.1,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "KOTAKBANK.NS",
@@ -140,7 +148,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "UNIONBANK.NS",
@@ -167,7 +177,9 @@
         "avg_value_cr": 325.86,
         "gap_pct": NaN,
         "rs_pct_rank": 93.1,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "URBANCO.NS",
@@ -194,7 +206,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "POONAWALLA.NS",
@@ -221,7 +235,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "TRENT.NS",
@@ -248,7 +264,9 @@
         "avg_value_cr": 350.23,
         "gap_pct": NaN,
         "rs_pct_rank": 88.5,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "IDFCFIRSTB.NS",
@@ -275,7 +293,9 @@
         "avg_value_cr": 214.61,
         "gap_pct": NaN,
         "rs_pct_rank": 85.2,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "MANKIND.NS",
@@ -302,7 +322,9 @@
         "avg_value_cr": 145.99,
         "gap_pct": NaN,
         "rs_pct_rank": 84.8,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "CDSL.NS",
@@ -329,7 +351,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "OBEROIRLTY.NS",
@@ -356,7 +380,9 @@
         "avg_value_cr": 20.0,
         "gap_pct": 0.0,
         "rs_pct_rank": 50.0,
-        "max_gap_pct": 0.025
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       }
     ],
     "pending_confirmations": [],
@@ -391,7 +417,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 12158.5,
         "lowest_since_entry": 11488.0,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ACUTAAS.NS",
@@ -423,7 +450,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 4165.5,
         "lowest_since_entry": 3980.0,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "DLF.NS",
@@ -455,7 +483,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 816.0,
         "lowest_since_entry": 792.5499877929688,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "ABDL.NS",
@@ -487,7 +516,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 871.75,
         "lowest_since_entry": 802.2000122070312,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       },
       {
         "ticker": "RKFORGE.NS",
@@ -519,7 +549,8 @@
         "gap_pct": 0.0,
         "highest_since_entry": 793.18,
         "lowest_since_entry": 782.75,
-        "pyramid_stage": 0
+        "pyramid_stage": 0,
+        "runway_unlocked": false
       }
     ],
     "closed_trades": [
