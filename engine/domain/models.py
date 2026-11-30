@@ -207,6 +207,33 @@ class Position:
 
         return None
 
+    def check_stop_breach(
+        self,
+        low_px: float,
+        cur_px: float,
+        open_px: float = 0.0,
+        slippage_pct: float = 0.0025,
+        ignore_session_low: bool = False,
+        base_stop_label: str = "STOP_LOSS_HIT (-4% Base Floor)",
+    ) -> Tuple[bool, str, float]:
+        """
+        Check whether active stop loss or breakeven lock was breached, honoring:
+          - Gap-down open below stop on overnight holds (fills at min(stop_loss, open_px)).
+          - On same bar where T1 just locked BE (ignore_session_low=True), ignores earlier pre-T1 lows.
+        """
+        eff_low = cur_px if (self.days_held == 0 or ignore_session_low) else (low_px if low_px > 0 else cur_px)
+        reason = "BREAKEVEN_LOCK_HIT (Zero Loss)" if self.is_breakeven_locked else base_stop_label
+
+        # Overnight gap-down at open fills at open price, never optimistically at higher stop
+        if not ignore_session_low and self.days_held >= 1 and open_px > 0 and open_px <= self.stop_loss:
+            fill_ref = min(self.stop_loss, open_px)
+            return True, reason, round(fill_ref * (1.0 - slippage_pct), 2)
+
+        if eff_low <= self.stop_loss or cur_px <= self.stop_loss:
+            return True, reason, round(self.stop_loss * (1.0 - slippage_pct), 2)
+
+        return False, "", 0.0
+
     def evaluate_exit(
         self,
         high_px: float,
@@ -217,21 +244,27 @@ class Position:
         velocity_kill_days: int = 3,
         velocity_kill_min_pnl: float = 1.5,
         max_holding_days: int = 7,
+        open_px: float = 0.0,
+        ignore_session_low: bool = False,
     ) -> Tuple[bool, str, float]:
         """
         Conservative Stop-First Intrabar Exit Evaluation.
         On Day 0 (days_held == 0), price extremes occurring before entry are ignored.
-        On Day >= 1 (held overnight), full session low_px and high_px apply.
+        On Day >= 1 (held overnight), full session low_px and high_px apply unless T1 just locked BE.
         Returns: (is_closed, exit_reason, exit_price)
         """
-        eff_low = cur_px if self.days_held == 0 else (low_px if low_px > 0 else cur_px)
         eff_high = cur_px if self.days_held == 0 else (high_px if high_px > 0 else cur_px)
 
         # 1. Stop Loss Hit / Breakeven Lock Hit (Conservative Stop-First Ordering)
-        if eff_low <= self.stop_loss or cur_px <= self.stop_loss:
-            reason = "BREAKEVEN_LOCK_HIT (Zero Loss)" if self.is_breakeven_locked else "STOP_LOSS_HIT (-4% Base Floor)"
-            exit_px = round(self.stop_loss * (1.0 - slippage_pct), 2)
-            return True, reason, exit_px
+        sl_hit, sl_reason, sl_exit_px = self.check_stop_breach(
+            low_px=low_px,
+            cur_px=cur_px,
+            open_px=open_px,
+            slippage_pct=slippage_pct,
+            ignore_session_low=ignore_session_low,
+        )
+        if sl_hit:
+            return True, sl_reason, sl_exit_px
 
         # 2. Target Hit (+12% Velocity)
         if eff_high >= self.target_price or cur_px >= self.target_price:

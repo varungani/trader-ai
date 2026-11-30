@@ -426,6 +426,7 @@ class BaseStrategy(ABC):
             ticker = pos.ticker
             quote = fetch_live_quote(ticker)
             cur_px = float(quote.get("price") or 0.0)
+            open_px = float(quote.get("open") or 0.0)
             high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
             low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
             if cur_px <= 0:
@@ -433,6 +434,7 @@ class BaseStrategy(ABC):
                 if not df.empty:
                     df.columns = [str(c).title() for c in df.columns]
                     cur_px = float(df["Close"].iloc[-1])
+                    open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
                     high_px = float(df["High"].iloc[-1])
                     low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
                 else:
@@ -442,31 +444,42 @@ class BaseStrategy(ABC):
 
             pos.update_quote(cur_px, high_px, low_px, today)
 
-            # Check T1 Partial Profit Harvest (+5.0% gain)
-            harvest_meta = pos.process_t1_harvest(
-                high_px=high_px,
-                cur_px=cur_px,
-                slippage_pct=self.slippage_pct,
-                breakeven_lock_pct=self.breakeven_lock_pct,
-            )
-            if harvest_meta and alert_callback and not self.is_silent:
-                alert_callback(
-                    "t1_harvest",
-                    strategy_track=self.name,
-                    **harvest_meta,
-                )
-
-            # Evaluate Conservative Stop-First Exits
-            is_closed, exit_reason, exit_px = pos.evaluate_exit(
-                high_px=high_px,
+            # Check pre-existing SL / gap-down BEFORE T1 harvest so earlier lows don't false-hit newly raised BE lock
+            is_closed, exit_reason, exit_px = pos.check_stop_breach(
                 low_px=low_px,
                 cur_px=cur_px,
+                open_px=open_px,
                 slippage_pct=self.slippage_pct,
-                enable_velocity_kill=self.enable_velocity_kill,
-                velocity_kill_days=self.velocity_kill_days,
-                velocity_kill_min_pnl=self.velocity_kill_min_pnl,
-                max_holding_days=self.max_holding_days,
             )
+            if not is_closed:
+                was_t1 = pos.t1_harvested
+                harvest_meta = pos.process_t1_harvest(
+                    high_px=high_px,
+                    cur_px=cur_px,
+                    slippage_pct=self.slippage_pct,
+                    breakeven_lock_pct=self.breakeven_lock_pct,
+                )
+                if harvest_meta and alert_callback and not self.is_silent:
+                    alert_callback(
+                        "t1_harvest",
+                        strategy_track=self.name,
+                        **harvest_meta,
+                    )
+                t1_just_locked = (not was_t1) and pos.t1_harvested
+
+                # Evaluate Conservative Stop-First Exits (ignoring pre-T1 session low on T1 trigger bar)
+                is_closed, exit_reason, exit_px = pos.evaluate_exit(
+                    high_px=high_px,
+                    low_px=low_px,
+                    cur_px=cur_px,
+                    slippage_pct=self.slippage_pct,
+                    enable_velocity_kill=self.enable_velocity_kill,
+                    velocity_kill_days=self.velocity_kill_days,
+                    velocity_kill_min_pnl=self.velocity_kill_min_pnl,
+                    max_holding_days=self.max_holding_days,
+                    open_px=open_px,
+                    ignore_session_low=t1_just_locked,
+                )
 
             if is_closed:
                 closed_d = pos.close(exit_px, exit_reason, exit_date=today_str)

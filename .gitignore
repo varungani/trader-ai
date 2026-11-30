@@ -13,6 +13,7 @@ portfolio/portfolio.json
 portfolio/paper_week.json
 data/cache/*.pkl
 data/cache/*.csv
+data/research_lake/
 logs/
 *.log
 scratch/

@@ -662,6 +662,7 @@ class BaseApexCompounderStrategy(BaseStrategy):
             ticker = pos.ticker
             quote = fetch_live_quote(ticker)
             cur_px = float(quote.get("price") or 0.0)
+            open_px = float(quote.get("open") or 0.0)
             high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
             low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
             if cur_px <= 0:
@@ -669,6 +670,7 @@ class BaseApexCompounderStrategy(BaseStrategy):
                 if not df.empty:
                     df.columns = [str(c).title() for c in df.columns]
                     cur_px = float(df["Close"].iloc[-1])
+                    open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
                     high_px = float(df["High"].iloc[-1])
                     low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
                 else:
@@ -679,8 +681,19 @@ class BaseApexCompounderStrategy(BaseStrategy):
             pos.update_quote(cur_px, high_px, low_px, today)
             gain_pct = (cur_px / pos.entry_price - 1.0) if pos.entry_price > 0 else 0.0
 
+            # Pre-check existing stop / gap-down BEFORE T1 harvest so earlier lows don't false-hit newly set BE
+            is_closed, exit_reason, exit_px = pos.check_stop_breach(
+                low_px=low_px,
+                cur_px=cur_px,
+                open_px=open_px,
+                slippage_pct=self.slippage_pct,
+                base_stop_label="HARD_STOP_LOSS_HIT (-7% Floor)",
+            )
+            t1_just_locked = False
+
             # 0. Optional T1 +5% Partial Harvest & Breakeven Lock (High-Win Variant Track 13)
-            if self.enable_t1_harvest:
+            if not is_closed and self.enable_t1_harvest:
+                was_t1 = pos.t1_harvested
                 harvest_meta = pos.process_t1_harvest(
                     high_px=high_px,
                     cur_px=cur_px,
@@ -689,9 +702,10 @@ class BaseApexCompounderStrategy(BaseStrategy):
                 )
                 if harvest_meta and alert_callback and not self.is_silent:
                     alert_callback("t1_harvest", strategy_track=self.name, **harvest_meta)
+                t1_just_locked = (not was_t1) and pos.t1_harvested
 
             # 1. Base-on-Base Pyramiding (+35% size add-on once gain >= +25%)
-            if getattr(pos, "pyramid_stage", 0) == 0 and pos.days_held >= 15 and gain_pct >= 0.25:
+            if not is_closed and getattr(pos, "pyramid_stage", 0) == 0 and pos.days_held >= 15 and gain_pct >= 0.25:
                 df_hist = _get_live_history_series(ticker, "6mo", cur_px, today)
                 if not df_hist.empty and len(df_hist) >= 20:
                     h20 = float(df_hist["High"].iloc[-21:-1].max())
@@ -720,20 +734,20 @@ class BaseApexCompounderStrategy(BaseStrategy):
                                     strategy_track=self.name,
                                 )
 
-            # 2. Hard Stop Loss Evaluation (-7% floor)
-            eff_low = cur_px if pos.days_held == 0 else (low_px if low_px > 0 else cur_px)
-            is_closed = False
-            exit_reason = ""
-            exit_px = 0.0
-
+            # 2. Hard Stop Loss Evaluation (-7% floor / updated BE lock)
             now_ist = get_ist_now()
             is_close_check = (now_ist.time() >= dtime(15, 15)) or (today < now_ist.date())
 
-            if eff_low <= pos.stop_loss or cur_px <= pos.stop_loss:
-                is_closed = True
-                exit_reason = "BREAKEVEN_LOCK_HIT (Zero Loss)" if pos.is_breakeven_locked else "HARD_STOP_LOSS_HIT (-7% Floor)"
-                exit_px = round(pos.stop_loss * (1.0 - self.slippage_pct), 2)
-            elif (
+            if not is_closed:
+                is_closed, exit_reason, exit_px = pos.check_stop_breach(
+                    low_px=low_px,
+                    cur_px=cur_px,
+                    open_px=open_px,
+                    slippage_pct=self.slippage_pct,
+                    ignore_session_low=t1_just_locked,
+                    base_stop_label="HARD_STOP_LOSS_HIT (-7% Floor)",
+                )
+            if not is_closed and (
                 self.dead_money_days > 0
                 and pos.days_held >= self.dead_money_days
                 and (gain_pct * 100.0) < self.dead_money_min_pnl
@@ -921,6 +935,7 @@ class SuperchargedMonthlySwingStrategy(BaseStrategy):
             ticker = pos.ticker
             quote = fetch_live_quote(ticker)
             cur_px = float(quote.get("price") or 0.0)
+            open_px = float(quote.get("open") or 0.0)
             high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
             low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
             if cur_px <= 0:
@@ -928,6 +943,7 @@ class SuperchargedMonthlySwingStrategy(BaseStrategy):
                 if not df.empty:
                     df.columns = [str(c).title() for c in df.columns]
                     cur_px = float(df["Close"].iloc[-1])
+                    open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
                     high_px = float(df["High"].iloc[-1])
                     low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
                 else:
@@ -938,23 +954,21 @@ class SuperchargedMonthlySwingStrategy(BaseStrategy):
             pos.update_quote(cur_px, high_px, low_px, today)
             gain_pct = (cur_px / pos.entry_price - 1.0) * 100.0 if pos.entry_price > 0 else 0.0
 
-            is_closed = False
-            exit_reason = ""
-            exit_px = 0.0
-
-            # 1. Hard Stop
-            eff_low = cur_px if pos.days_held == 0 else (low_px if low_px > 0 else cur_px)
-            if eff_low <= pos.stop_loss or cur_px <= pos.stop_loss:
-                is_closed = True
-                exit_reason = "HARD_STOP_LOSS_HIT (-7% Floor)"
-                exit_px = round(pos.stop_loss * (1.0 - self.slippage_pct), 2)
+            # 1. Hard Stop (including overnight gap-down fill realism)
+            is_closed, exit_reason, exit_px = pos.check_stop_breach(
+                low_px=low_px,
+                cur_px=cur_px,
+                open_px=open_px,
+                slippage_pct=self.slippage_pct,
+                base_stop_label="HARD_STOP_LOSS_HIT (-7% Floor)",
+            )
             # 2. Day 21 Stagnation Cutoff (< +3% gain)
-            elif pos.days_held >= 21 and gain_pct < 3.0:
+            if not is_closed and pos.days_held >= 21 and gain_pct < 3.0:
                 is_closed = True
                 exit_reason = "DAY21_STAGNATION_CUTOFF (Dead Money < +3%)"
                 exit_px = round(cur_px * (1.0 - self.slippage_pct), 2)
             # 3. Daily 20-EMA Trail (evaluated near daily close >= 15:15 IST to avoid morning shakeouts)
-            elif pos.days_held >= 5 and gain_pct >= 3.0 and (get_ist_now().time() >= dtime(15, 15) or today < get_ist_now().date()):
+            elif not is_closed and pos.days_held >= 5 and gain_pct >= 3.0 and (get_ist_now().time() >= dtime(15, 15) or today < get_ist_now().date()):
                 df_hist = _get_live_history_series(ticker, "6mo", cur_px, today)
                 if not df_hist.empty and len(df_hist) >= 25:
                     ema20 = float(df_hist["Close"].ewm(span=20, adjust=False).mean().iloc[-1])

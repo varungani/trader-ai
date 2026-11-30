@@ -221,3 +221,67 @@ def test_gap_above_chase_ceiling_aborts_trade(tmp_path, monkeypatch):
     assert len(aborted) == 1
     assert aborted[0]["status"] == "ABORTED_EXTENDED_GAP"
     assert "chasing" in aborted[0]["reason"].lower()
+
+
+def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp_path, monkeypatch):
+    """
+    Reproduces LUMAXTECH (2026-11-30): Open/Low ₹2,327.80 (> old SL ₹2,296.77),
+    rallies to High ₹2,537.80 (triggers +5% T1 & locks BE at ₹2,406.82), closes ₹2,499.30.
+    Earlier day_low must NOT false-trigger newly set BE lock on the exact same bar.
+    Conversely, an overnight gap-down open below stop MUST fill near open_px, never higher stop.
+    """
+    import engine.dual_tracker as dt
+    test_tracker_file = str(tmp_path / "dual_tracker.json")
+    monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
+
+    tracker = dt._default_tracker_state()
+    tracker["option_2"]["open_trades"] = [
+        {
+            "ticker": "LUMAXTECH.NS",
+            "name": "LUMAXTECH",
+            "shortlist_date": "2026-11-25",
+            "fill_date": "2026-11-26 09:20",
+            "entry_date": "2026-11-26",
+            "entry_price": 2392.47,
+            "current_price": 2327.80,
+            "target_price": 2679.57,
+            "stop_loss": 2296.77,
+            "breakeven_lock": 2512.09,
+            "shares": 4,
+            "orig_shares": 4,
+            "allocated_rupees": 9569.88,
+            "status": "CONFIRMED_ACTIVE",
+            "days_held": 2,
+        }
+    ]
+    tracker["option_2"]["pending_confirmations"] = []
+    dt._save_tracker(tracker)
+
+    monkeypatch.setattr(
+        dt,
+        "fetch_live_quote",
+        lambda t: {"open": 2327.80, "price": 2499.30, "day_high": 2537.80, "day_low": 2327.80},
+    )
+    dt.audit_and_update_dual_tracker(force_market_open=True)
+
+    updated = dt._load_tracker()
+    assert len(updated["option_2"]["closed_trades"]) == 0
+    assert len(updated["option_2"]["open_trades"]) == 1
+    open_pos = updated["option_2"]["open_trades"][0]
+    assert open_pos["t1_harvested"] is True
+    assert open_pos["shares"] == 2
+    assert open_pos["is_breakeven_locked"] is True
+
+    # Next bar gap-down open (₹2,200.00) strictly below BE stop (₹2,406.82) must fill near open, not BE
+    monkeypatch.setattr(
+        dt,
+        "fetch_live_quote",
+        lambda t: {"open": 2200.0, "price": 2210.0, "day_high": 2225.0, "day_low": 2190.0},
+    )
+    dt.audit_and_update_dual_tracker(force_market_open=True)
+
+    updated2 = dt._load_tracker()
+    assert len(updated2["option_2"]["open_trades"]) == 0
+    closed = updated2["option_2"]["closed_trades"]
+    assert len(closed) == 1
+    assert closed[0]["exit_price"] == round(2200.0 * (1.0 - 0.0025), 2)
