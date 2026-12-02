@@ -20,12 +20,30 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - name: Pre-flight Post-Close Gate (Prevent Mid-Day Corruptions from Late Crons)
+        id: close_gate
+        shell: bash
+        run: |
+          IST_HHMM=$(TZ='Asia/Kolkata' date +%H%M)
+          IST_DOW=$(TZ='Asia/Kolkata' date +%u)
+          echo "Current IST time: $IST_HHMM (Day $IST_DOW)"
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            if [ "$IST_DOW" -gt 5 ] || [ "$((10#$IST_HHMM))" -lt 1530 ]; then
+              echo "Delayed cron running before 15:30 IST close. Aborting to protect live intraday state."
+              echo "should_run=false" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> $GITHUB_OUTPUT
+
       - name: Checkout Repository
+        if: steps.close_gate.outputs.should_run == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
       - name: Set up Python 3.11
+        if: steps.close_gate.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -34,6 +52,7 @@ jobs:
 
       - name: Check NSE Trading Day
         id: day_check
+        if: steps.close_gate.outputs.should_run == 'true'
         run: |
           IS_TD=$(python -c "from data.market_calendar import is_trading_day; ok, r = is_trading_day(); print('true' if ok else 'false')")
           echo "is_trading_day=$IS_TD" >> $GITHUB_OUTPUT
@@ -42,17 +61,17 @@ jobs:
           fi
 
       - name: Install Dependencies
-        if: steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         run: pip install --no-cache-dir -r requirements.txt
 
       - name: Verify Dashboard & Strategy Integrity
-        if: steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         run: |
           python -c "import app; print('Streamlit app syntax verified.')"
           python -c "import config; print('Config verified.')"
 
       - name: Catch Up EOD Open Positions & Recap (If Hawk Afternoon Delayed)
-        if: steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         env:
           TELEGRAM_ENABLED: ${{ secrets.TELEGRAM_ENABLED }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -61,7 +80,7 @@ jobs:
           python engine/auto_paper_runner.py --eod-catchup
 
       - name: Run Apex High-Velocity Scanner & Queue Next-Day Picks
-        if: steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           KOTAK_CONSUMER_KEY: ${{ secrets.KOTAK_CONSUMER_KEY }}
@@ -70,12 +89,12 @@ jobs:
           cat daily_scan_output.txt
 
       - name: Archive Evening Tournament Snapshot (No Post-Close Re-Triggers)
-        if: steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         run: |
           python -c "from engine.analytics import archive_evening_snapshot; res = archive_evening_snapshot(perform_audit=False); print('Evening snapshot archived:', res.get('status'))"
 
       - name: Commit and Push Updated Tracker & Analytics Data
-        if: always() && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action [TraderAI]"
@@ -89,7 +108,7 @@ jobs:
           fi
 
       - name: Upload Daily Scan Artifact
-        if: steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.close_gate.outputs.should_run == 'true' && (steps.day_check.outputs.is_trading_day == 'true' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: daily-apex-picks

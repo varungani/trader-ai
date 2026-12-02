@@ -22,10 +22,10 @@ on:
         required: false
         default: ''
 
-# Cancel stuck earlier relay if delayed past handoff window
+# Only manual/external workflow_dispatch supersedes an active Hawk; delayed crons must not kill it
 concurrency:
   group: market-session-hawk
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
 permissions:
   contents: write
