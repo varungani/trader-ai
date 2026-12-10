@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10 07:00:12",
+  "updated_at": "2026-12-10 10:00:11",
   "track": {
     "name": "Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent]",
     "description": "[Technique A - Legacy RVOL/FIFO Shortlist | Muted] Single-stock 100% conviction allocation (\u20b9100,000 all-in) into the #1 ranked Apex Rocket in India. Multi-stage base pyramiding on floating gains with Weekly 10W EMA trailing. Audited +66.91% 5Y CAGR, 8.25 Profit Factor.",
@@ -423,7 +423,7 @@
         "fill_date": "2026-11-25 10:42",
         "entry_date": "2026-11-25",
         "entry_price": 338.59,
-        "current_price": 355.8500061035156,
+        "current_price": 357.54998779296875,
         "target_price": 338590.0,
         "stop_loss": 314.89,
         "breakeven_lock": 355.52,
@@ -431,8 +431,8 @@
         "shares": 295,
         "orig_shares": 295,
         "allocated_rupees": 99884.05,
-        "pnl_pct": 5.1,
-        "pnl_rupees": 5091.7,
+        "pnl_pct": 5.6,
+        "pnl_rupees": 5593.2,
         "pattern": "INSTITUTIONAL_BLAST",
         "sector": "General",
         "status": "TRIGGERED_ACTIVE",
@@ -444,7 +444,7 @@
         "realized_pnl_inr": 0.0,
         "alert_be_lock_sent": false,
         "gap_pct": 0.0,
-        "highest_since_entry": 364.70001220703125,
+        "highest_since_entry": 369.0,
         "lowest_since_entry": 330.20001220703125,
         "pyramid_stage": 0,
         "runway_unlocked": false
