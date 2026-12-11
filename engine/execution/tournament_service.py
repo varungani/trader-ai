@@ -89,17 +89,11 @@ class TournamentService:
         with open(primary_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, default=str)
 
-        # Conflict-free individual state file sync (all 9 primary + 9 legacy twins)
+        # Conflict-free individual state file sync (10 Elite Compounders)
         legacy_filename_map = {
-            "option_3": "track_algo1_ignition.json",
-            "option_2": "track_algo2_vcp.json",
-            "track_c": "track_algo3_velocity.json",
-            "track_algo4": "track_algo4_ema_bounce.json",
-            "track_algo5": "track_algo5_rs_blast.json",
             "track_apex_compounder": "track_apex_compounder.json",
             "track_conviction_2slot": "track_conviction_2slot.json",
             "track_apex_1slot": "track_apex_1slot.json",
-            "track_monthly_swing": "track_monthly_swing.json",
         }
         base_dir = os.path.dirname(primary_file)
         for strat in self.registry.all():
@@ -243,44 +237,21 @@ class TournamentService:
             "updated_at": self.updated_at,
             "winner": winner,
             "tracks": track_stats,
-            # Backward-compatible keys
-            "option_2": track_stats.get("option_2", {}),
-            "option_3": track_stats.get("option_3", {}),
-            "track_c": track_stats.get("track_c", {}),
-            "track_algo4": track_stats.get("track_algo4", {}),
-            "track_algo5": track_stats.get("track_algo5", {}),
             "track_apex_compounder": track_stats.get("track_apex_compounder", {}),
             "track_conviction_2slot": track_stats.get("track_conviction_2slot", {}),
             "track_apex_1slot": track_stats.get("track_apex_1slot", {}),
-            "track_monthly_swing": track_stats.get("track_monthly_swing", {}),
-            # Numbered track aliases (Group B: Quant EDA Shortlist)
-            "track_1": track_stats.get("track_algo4", {}),
-            "track_2": track_stats.get("option_3", {}),
-            "track_3": track_stats.get("track_algo5", {}),
-            "track_4": track_stats.get("option_2", {}),
-            "track_5": track_stats.get("track_c", {}),
+            # Numbered track aliases (Group B: Quant EDA Compounders)
             "track_6": track_stats.get("track_apex_compounder", {}),
             "track_7": track_stats.get("track_conviction_2slot", {}),
             "track_8": track_stats.get("track_apex_1slot", {}),
-            "track_9": track_stats.get("track_monthly_swing", {}),
             # Numbered track aliases (Group A: Legacy Shortlist Twins)
-            "track_1_legacy": track_stats.get("track_algo4_legacy", {}),
-            "track_2_legacy": track_stats.get("option_3_legacy", {}),
-            "track_3_legacy": track_stats.get("track_algo5_legacy", {}),
-            "track_4_legacy": track_stats.get("option_2_legacy", {}),
-            "track_5_legacy": track_stats.get("track_c_legacy", {}),
             "track_6_legacy": track_stats.get("track_apex_compounder_legacy", {}),
             "track_7_legacy": track_stats.get("track_conviction_2slot_legacy", {}),
             "track_8_legacy": track_stats.get("track_apex_1slot_legacy", {}),
-            "track_9_legacy": track_stats.get("track_monthly_swing_legacy", {}),
-            # Group C Challenger Track Aliases (Tracks 10 - 13)
+            # Group C & Quick-7.5% Elite Compounders
             "track_10": track_stats.get("track_c_dna_1slot", {}),
             "track_11": track_stats.get("track_c_eda_2slot_10d", {}),
-            "track_12": track_stats.get("track_c_dna_monthly", {}),
             "track_13": track_stats.get("track_c_dna_2slot_t1", {}),
-            # Phase 7 Bhavcopy S2+R1 Shadow Track Aliases (Tracks 14 - 15)
-            "track_14": track_stats.get("phase7_ex1_20ema_3slot", {}),
-            "track_15": track_stats.get("phase7_ex8_hyb_tier_50ema", {}),
             "track_16": track_stats.get("quick_7pct_2slot", {}),
             "phase7_regime": self.extra_meta.get("phase7_regime", {}),
         }

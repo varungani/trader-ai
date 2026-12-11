@@ -69,8 +69,8 @@ def test_intrabar_exit_ordering_stop_first_conservative(tmp_path, monkeypatch):
     monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
 
     tracker = dt._default_tracker_state()
-    # Active trade: Entry ₹100.00, Target ₹112.00 (+12%), Stop ₹96.00 (-4%)
-    tracker["option_3"]["open_trades"] = [
+    # Active trade: Entry ₹100.00, Target ₹107.50 (+7.5%), Stop ₹95.00 (-5%)
+    tracker["quick_7pct_2slot"]["open_trades"] = [
         {
             "ticker": "CONFLICT.NS",
             "name": "CONFLICT",
@@ -79,29 +79,29 @@ def test_intrabar_exit_ordering_stop_first_conservative(tmp_path, monkeypatch):
             "entry_date": "2026-11-16",
             "entry_price": 100.0,
             "current_price": 100.0,
-            "target_price": 112.0,
-            "stop_loss": 96.0,
+            "target_price": 107.5,
+            "stop_loss": 95.0,
             "breakeven_lock": 105.0,
-            "shares": 200,
-            "allocated_rupees": 20000.0,
+            "shares": 100,
+            "allocated_rupees": 10000.0,
             "status": "TRIGGERED_ACTIVE",
             "days_held": 1,
         }
     ]
-    tracker["option_3"]["pending_triggers"] = []
+    tracker["quick_7pct_2slot"]["pending_triggers"] = []
     dt._save_tracker(tracker)
 
-    # Volatile bar touches BOTH target (high=115.0) and stop (low=95.0)
+    # Volatile bar touches BOTH target (high=115.0) and stop (low=94.0)
     monkeypatch.setattr(
         dt,
         "fetch_live_quote",
-        lambda t: {"price": 100.0, "day_high": 115.0, "day_low": 95.0, "high": 115.0, "low": 95.0},
+        lambda t: {"price": 100.0, "day_high": 115.0, "day_low": 94.0, "high": 115.0, "low": 94.0},
     )
 
     dt.audit_and_update_dual_tracker(force_market_open=True)
 
     updated = dt._load_tracker()
-    closed = updated["option_3"]["closed_trades"]
+    closed = updated["quick_7pct_2slot"]["closed_trades"]
     assert len(closed) == 1
     # MUST be a stop exit (either base STOP_LOSS or BREAKEVEN_LOCK), NEVER TARGET_HIT
     assert ("STOP_LOSS" in closed[0]["exit_reason"] or "BREAKEVEN_LOCK" in closed[0]["exit_reason"])
@@ -124,28 +124,17 @@ def test_spec_to_table_consistency():
     with open(tracker_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    target_pct = TOURNAMENT_CONFIG["target_pct"]
-    stop_pct = TOURNAMENT_CONFIG["stop_loss_pct"]
-    slot_cap = TOURNAMENT_CONFIG["slot_capital"]
-
-    for trk_key in ["option_2", "option_3", "track_c"]:
-        trk = data.get(trk_key, {})
+    for trk_key, trk in data.items():
+        if not isinstance(trk, dict) or "open_trades" not in trk:
+            continue
+        m_slots = max(1, int(trk.get("max_slots") or 2))
+        cap = float(trk.get("capital") or TOURNAMENT_CONFIG["total_capital"])
+        realized = sum(float(c.get("net_pnl_inr", 0.0)) for c in trk.get("closed_trades", []))
+        eff_cap = max(cap, cap + realized)
         for t in trk.get("open_trades", []):
-            ep = float(t["entry_price"])
-            tp = float(t["target_price"])
-            sl = float(t["stop_loss"])
+            assert int(t.get("shares", 0)) > 0, f"Zero-share position found on {trk_key}: {t['ticker']}"
             alloc = float(t.get("allocated_rupees", 0.0))
-
-            # Target should be within 1.5% of entry * (1 + target_pct)
-            expected_tp = ep * (1.0 + target_pct)
-            assert abs(tp - expected_tp) / expected_tp < 0.05, f"Target {tp} diverged from {expected_tp} on {t['ticker']}"
-
-            # Stop should be within 1.5% of entry * (1 - stop_pct)
-            expected_sl = ep * (1.0 - stop_pct)
-            assert abs(sl - expected_sl) / expected_sl < 0.05, f"Stop {sl} diverged from {expected_sl} on {t['ticker']}"
-
-            # Allocated capital per trade must respect slot capital (₹20,000)
-            assert alloc <= slot_cap * 1.02, f"Allocation ₹{alloc} exceeded slot cap on {t['ticker']}"
+            assert alloc <= eff_cap * 1.02, f"Allocation ₹{alloc} exceeded effective cap on {trk_key}:{t['ticker']}"
 
 
 def test_gtt_fill_rules_worse_or_equal_never_better(tmp_path, monkeypatch):
@@ -158,30 +147,35 @@ def test_gtt_fill_rules_worse_or_equal_never_better(tmp_path, monkeypatch):
     monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
 
     tracker = dt._default_tracker_state()
-    tracker["option_3"]["open_trades"] = []
-    tracker["option_3"]["pending_triggers"] = [
+    tracker["track_conviction_2slot"]["open_trades"] = []
+    tracker["track_conviction_2slot"]["pending_triggers"] = [
         {
             "ticker": "BREAKOUT.NS",
             "name": "BREAKOUT",
             "shortlist_date": "2026-11-16",
             "pivot_trigger": 500.0,
-            "shares": 40,
+            "shares": 20,
             "target_price": 560.0,
-            "stop_loss": 480.0,
+            "stop_loss": 465.0,
             "breakeven_lock": 525.0,
+            "clv": 0.9,
             "status": "PENDING_BREAKOUT_TRIGGER",
         }
     ]
     dt._save_tracker(tracker)
 
-    # Market ticks through pivot (high=505.0)
+    # Market ticks through pivot (high=505.0) with healthy breadth
     monkeypatch.setattr(dt, "fetch_live_quote", lambda t: {"price": 502.0, "day_high": 505.0, "open": 498.0})
+    strat_7 = dt._DEFAULT_TOURNAMENT if hasattr(dt, "_DEFAULT_TOURNAMENT") else None
+    from engine.strategies.registry import default_registry
+    s7 = default_registry.get("track_conviction_2slot")
+    monkeypatch.setattr(s7, "_resolve_live_breadth", lambda orders: 55.0)
 
     dt.audit_and_update_dual_tracker(force_market_open=True)
 
     updated = dt._load_tracker()
-    assert len(updated["option_3"]["open_trades"]) == 1
-    trade = updated["option_3"]["open_trades"][0]
+    assert len(updated["track_conviction_2slot"]["open_trades"]) == 1
+    trade = updated["track_conviction_2slot"]["open_trades"][0]
 
     # Fill price must be >= pivot_trigger (500.0 * 1.0025 = 501.25)
     assert trade["entry_price"] >= 500.0
@@ -190,37 +184,39 @@ def test_gtt_fill_rules_worse_or_equal_never_better(tmp_path, monkeypatch):
 
 def test_gap_above_chase_ceiling_aborts_trade(tmp_path, monkeypatch):
     """
-    Assert that if a stock opens > +2.5% above scan price on Track A,
-    it aborts with ABORTED_EXTENDED_GAP to prevent chasing local tops.
+    Assert that if a stock opens > +2.5% above trigger price on Compounder track,
+    it aborts with FOMO_GAP_ABORTED to prevent chasing local tops.
     """
     import engine.dual_tracker as dt
     test_tracker_file = str(tmp_path / "dual_tracker.json")
     monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
 
     tracker = dt._default_tracker_state()
-    tracker["option_2"]["pending_confirmations"] = [
+    tracker["track_conviction_2slot"]["pending_triggers"] = [
         {
             "ticker": "GAP_CHASE.NS",
             "name": "GAP_CHASE",
             "shortlist_date": "2026-11-16",
-            "scheduled_date": "2026-11-17",
-            "scan_price": 100.0,
-            "status": "AWAITING_920_OPEN",
+            "pivot_trigger": 100.0,
+            "shares": 100,
+            "clv": 0.9,
+            "status": "PENDING_BREAKOUT_TRIGGER",
         }
     ]
     dt._save_tracker(tracker)
 
     # Gapped up 4.0% at open (₹104.0 > ₹102.50 ceiling)
-    monkeypatch.setattr(dt, "fetch_live_quote", lambda t: {"open": 104.0, "price": 104.0})
+    monkeypatch.setattr(dt, "fetch_live_quote", lambda t: {"open": 104.0, "price": 104.0, "day_high": 105.0})
+    from engine.strategies.registry import default_registry
+    monkeypatch.setattr(default_registry.get("track_conviction_2slot"), "_resolve_live_breadth", lambda orders: 55.0)
 
     dt.audit_and_update_dual_tracker(force_market_open=True)
 
     updated = dt._load_tracker()
-    assert len(updated["option_2"]["open_trades"]) == 0
-    aborted = updated["option_2"]["aborted_trades"]
+    assert len(updated["track_conviction_2slot"]["open_trades"]) == 0
+    aborted = updated["track_conviction_2slot"]["aborted_trades"]
     assert len(aborted) == 1
-    assert aborted[0]["status"] == "ABORTED_EXTENDED_GAP"
-    assert "chasing" in aborted[0]["reason"].lower()
+    assert aborted[0]["status"] == "FOMO_GAP_ABORTED"
 
 
 def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp_path, monkeypatch):
@@ -230,13 +226,16 @@ def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp
     Earlier day_low must NOT false-trigger newly set BE lock on the exact same bar.
     Conversely, an overnight gap-down open below stop MUST fill near open_px, never higher stop.
     """
+    import pandas as pd
     import engine.dual_tracker as dt
+    import engine.strategies.implementations as impl_mod
     test_tracker_file = str(tmp_path / "dual_tracker.json")
     monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
     monkeypatch.setattr("engine.domain.models.count_trading_days", lambda s, e: 2)
+    monkeypatch.setattr(impl_mod, "_get_live_history_series", lambda t, p, px, td: pd.DataFrame())
 
     tracker = dt._default_tracker_state()
-    tracker["option_2"]["open_trades"] = [
+    tracker["track_c_dna_2slot_t1"]["open_trades"] = [
         {
             "ticker": "LUMAXTECH.NS",
             "name": "LUMAXTECH",
@@ -255,7 +254,7 @@ def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp
             "days_held": 2,
         }
     ]
-    tracker["option_2"]["pending_confirmations"] = []
+    tracker["track_c_dna_2slot_t1"]["pending_triggers"] = []
     dt._save_tracker(tracker)
 
     monkeypatch.setattr(
@@ -266,14 +265,14 @@ def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp
     dt.audit_and_update_dual_tracker(force_market_open=True)
 
     updated = dt._load_tracker()
-    assert len(updated["option_2"]["closed_trades"]) == 0
-    assert len(updated["option_2"]["open_trades"]) == 1
-    open_pos = updated["option_2"]["open_trades"][0]
+    assert len(updated["track_c_dna_2slot_t1"]["closed_trades"]) == 0
+    assert len(updated["track_c_dna_2slot_t1"]["open_trades"]) == 1
+    open_pos = updated["track_c_dna_2slot_t1"]["open_trades"][0]
     assert open_pos["t1_harvested"] is True
     assert open_pos["shares"] == 2
     assert open_pos["is_breakeven_locked"] is True
 
-    # Next bar gap-down open (₹2,200.00) strictly below BE stop (₹2,406.82) must fill near open, not BE
+    # Next bar gap-down open (₹2,200.00) strictly below BE stop must fill near open, not BE
     monkeypatch.setattr(
         dt,
         "fetch_live_quote",
@@ -282,7 +281,7 @@ def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp
     dt.audit_and_update_dual_tracker(force_market_open=True)
 
     updated2 = dt._load_tracker()
-    assert len(updated2["option_2"]["open_trades"]) == 0
-    closed = updated2["option_2"]["closed_trades"]
+    assert len(updated2["track_c_dna_2slot_t1"]["open_trades"]) == 0
+    closed = updated2["track_c_dna_2slot_t1"]["closed_trades"]
     assert len(closed) == 1
     assert closed[0]["exit_price"] == round(2200.0 * (1.0 - 0.0025), 2)

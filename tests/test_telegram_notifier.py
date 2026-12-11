@@ -169,26 +169,24 @@ def test_telegram_notifier_notify_live_buy_signal(configured_notifier):
 def test_telegram_notifier_notify_daily_recap_includes_all_9_tracks(configured_notifier):
     sample_summary = {
         "winner": "Track 6 Leading",
-        "track_algo4": {"total_pnl_inr": -447.0, "total_pnl_pct": -0.45, "open_count": 4, "closed_count": 1, "pending_count": 22, "win_rate": 0.0},
-        "option_3": {"total_pnl_inr": -447.0, "total_pnl_pct": -0.45, "open_count": 4, "closed_count": 1, "pending_count": 30, "win_rate": 0.0},
-        "track_algo5": {"total_pnl_inr": -919.0, "total_pnl_pct": -0.92, "open_count": 2, "closed_count": 1, "pending_count": 1, "win_rate": 0.0},
-        "option_2": {"total_pnl_inr": 274.96, "total_pnl_pct": 0.27},
-        "track_c": {"total_pnl_inr": -447.0, "total_pnl_pct": -0.45},
-        "track_apex_compounder": {"total_pnl_inr": 1324.64, "total_pnl_pct": 1.32, "open_count": 3, "closed_count": 0, "pending_count": 22, "win_rate": 0.0},
-        "track_conviction_2slot": {"total_pnl_inr": 1140.02, "total_pnl_pct": 1.14, "open_count": 2, "closed_count": 0, "pending_count": 15, "win_rate": 0.0},
-        "track_apex_1slot": {"total_pnl_inr": 489.70, "total_pnl_pct": 0.49, "open_count": 1, "closed_count": 0, "pending_count": 7, "win_rate": 0.0},
-        "track_monthly_swing": {"total_pnl_inr": 486.75, "total_pnl_pct": 0.49, "open_count": 4, "closed_count": 0, "pending_count": 29, "win_rate": 0.0},
+        "track_apex_compounder": {"total_pnl_inr": 1324.64, "total_pnl_pct": 6.62, "open_count": 2, "closed_count": 0, "pending_count": 18, "win_rate": 0.0},
+        "track_conviction_2slot": {"total_pnl_inr": 1140.02, "total_pnl_pct": 5.70, "open_count": 1, "closed_count": 0, "pending_count": 15, "win_rate": 0.0},
+        "track_apex_1slot": {"total_pnl_inr": 957.61, "total_pnl_pct": 4.79, "open_count": 1, "closed_count": 0, "pending_count": 20, "win_rate": 0.0},
+        "track_c_dna_1slot": {"total_pnl_inr": 1013.93, "total_pnl_pct": 5.07},
+        "track_c_eda_2slot_10d": {"total_pnl_inr": 43.69, "total_pnl_pct": 0.22},
+        "track_c_dna_2slot_t1": {"total_pnl_inr": 465.79, "total_pnl_pct": 2.33},
+        "quick_7pct_2slot": {"total_pnl_inr": 0.0, "total_pnl_pct": 0.0},
     }
     with patch.object(configured_notifier, "send_message", return_value=True) as mock_send:
         success = configured_notifier.notify_daily_recap(sample_summary)
         assert success is True
         sent_text = mock_send.call_args[0][0]
-        assert "PARALLEL PAPER TOURNAMENT (25-TRACK)" in sent_text
-        for label in ["Track 6", "Track 7", "Track 8", "Track 9", "Track 1", "Track 5", "Quick +7.5% Rotate"]:
+        assert "ELITE COMPOUNDERS (10-TRACK)" in sent_text
+        for label in ["Track 6", "Track 7", "Track 8", "DNA 1-Slot EP+10d", "Quick +7.5% Rotate"]:
             assert label in sent_text
 
         # Verify A/B Legacy comparison renders when legacy summaries exist
-        sample_summary["track_6_legacy"] = {"total_pnl_inr": 250.0, "total_pnl_pct": 0.25}
+        sample_summary["track_6_legacy"] = {"total_pnl_inr": 1143.50, "total_pnl_pct": 5.72}
         configured_notifier.notify_daily_recap(sample_summary)
         sent_ab = mock_send.call_args[0][0]
         assert "Legacy A:" in sent_ab

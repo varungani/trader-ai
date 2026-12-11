@@ -317,18 +317,12 @@ class TelegramNotifier:
         self,
         summary: dict,
     ) -> bool:
-        """Dispatches an end-of-day trading recap to Telegram across all 9 tournament tracks."""
-        t1 = summary.get("track_algo4", summary.get("track_1", {}))
-        t2 = summary.get("option_3", summary.get("track_2", {}))
-        t3 = summary.get("track_algo5", summary.get("track_3", {}))
-        t4 = summary.get("option_2", summary.get("track_4", {}))
-        t5 = summary.get("track_c", summary.get("track_5", {}))
+        """Dispatches an end-of-day trading recap to Telegram across the 10 active Compounder tracks."""
         t6 = summary.get("track_apex_compounder", summary.get("track_6", {}))
         t7 = summary.get("track_conviction_2slot", summary.get("track_7", {}))
         t8 = summary.get("track_apex_1slot", summary.get("track_8", {}))
-        t9 = summary.get("track_monthly_swing", summary.get("track_9", {}))
 
-        def _line(badge: str, label: str, b_d: dict, a_d: dict, detail: bool = True) -> str:
+        def _line(badge: str, label: str, b_d: dict, a_d: dict | None, detail: bool = True) -> str:
             b_pnl = b_d.get("total_pnl_inr", 0.0)
             b_pct = b_d.get("total_pnl_pct", 0.0)
             a_pnl = a_d.get("total_pnl_inr", 0.0) if a_d else None
@@ -338,48 +332,29 @@ class TelegramNotifier:
                 s += f"   • Open: {b_d.get('open_count', 0)} | Closed: {b_d.get('closed_count', 0)} | Pend: {b_d.get('pending_count', 0)} | WR: {b_d.get('win_rate', 0.0):.1f}%\n"
             return s
 
-        t1_a = summary.get("track_1_legacy", {})
-        t2_a = summary.get("track_2_legacy", {})
-        t3_a = summary.get("track_3_legacy", {})
-        t4_a = summary.get("track_4_legacy", {})
-        t5_a = summary.get("track_5_legacy", {})
         t6_a = summary.get("track_6_legacy", {})
         t7_a = summary.get("track_7_legacy", {})
         t8_a = summary.get("track_8_legacy", {})
-        t9_a = summary.get("track_9_legacy", {})
 
         t10 = summary.get("track_c_dna_1slot", summary.get("track_10", {}))
         t11 = summary.get("track_c_eda_2slot_10d", summary.get("track_11", {}))
-        t12 = summary.get("track_c_dna_monthly", summary.get("track_12", {}))
         t13 = summary.get("track_c_dna_2slot_t1", summary.get("track_13", {}))
-        t14 = summary.get("phase7_ex1_20ema_3slot", summary.get("track_14", {}))
-        t15 = summary.get("phase7_ex8_hyb_tier_50ema", summary.get("track_15", {}))
         t16 = summary.get("quick_7pct_2slot", summary.get("track_16", {}))
 
         msg = (
-            f"📊 *[NSE MARKET CLOSE: PARALLEL PAPER TOURNAMENT (25-TRACK)]*\n"
+            f"📊 *[NSE MARKET CLOSE: ELITE COMPOUNDERS (10-TRACK)]*\n"
             f"━━━━━━━━━━━━━━━━━━━\n"
             f"🏆 *Leader:* {summary.get('winner', 'Evaluating')}\n\n"
             + _line("💎", "Track 6 (Apex 3-Slot)", t6, t6_a)
             + _line("🔥", "Track 7 (2-Slot Conviction)", t7, t7_a)
             + _line("👑", "Track 8 (1-Slot Rocket)", t8, t8_a)
-            + _line("🌊", "Track 9 (Active Swing)", t9, t9_a)
-            + _line("🥇", "Track 1 (Algo 4: 20-EMA)", t1, t1_a)
-            + _line("🚀", "Track 2 (Algo 1: Ignition)", t2, t2_a)
-            + _line("⚡", "Track 3 (Algo 5: 52W Blast)", t3, t3_a)
-            + _line("🛡️", "Track 4 (Algo 2: VCP Bench)", t4, t4_a, detail=False)
-            + _line("🎯", "Track 5 (Algo 3: Sniper Bench)", t5, t5_a, detail=False)
-            + "\n🧬 *Group C Challengers (Muted):*\n"
+            + "\n🧬 *Elite Challengers & Quick +7.5% (Muted):*\n"
             + _line("10.", "DNA 1-Slot EP+10d", t10, None, detail=False)
             + _line("11.", "EDA 2-Slot +10d Cut", t11, None, detail=False)
-            + _line("12.", "DNA Monthly Swing", t12, None, detail=False)
             + _line("13.", "DNA 2-Slot High-Win", t13, None, detail=False)
-            + "\n🏛️ *Phase 7 Shadows & Quick-7.5% (Muted):*\n"
-            + _line("14.", "EX1 S2+R1 G4 20-EMA", t14, None, detail=False)
-            + _line("15.", "EX8 Hyb Tier 50-EMA", t15, None, detail=False)
             + _line("16.", "Quick +7.5% Rotate", t16, None, detail=False)
             + f"━━━━━━━━━━━━━━━━━━━\n"
-            f"✨ _Session closed. All 25 tournament tracks synced cleanly._"
+            f"✨ _Session closed. All 10 elite compounder tracks synced cleanly._"
         )
         return self.send_message(msg)
 

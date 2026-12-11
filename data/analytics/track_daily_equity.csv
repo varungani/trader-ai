@@ -1,296 +1,113 @@
 date,track_id,track_key,track_name,available_cash,capital_deployed,floating_mtm_inr,realized_pnl_inr,total_net_pnl_inr,total_net_pnl_pct,roc_on_deployed_pct,open_positions_count,pending_triggers_count,closed_trades_count,win_rate,profit_factor
-2026-11-23,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,23,0,0.0,1.0
-2026-11-23,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,33,0,0.0,1.0
-2026-11-23,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,5,0,0.0,1.0
-2026-11-23,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,9,0,0.0,1.0
-2026-11-23,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,28,0,0.0,1.0
 2026-11-23,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,21,0,0.0,1.0
 2026-11-23,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,14,0,0.0,1.0
 2026-11-23,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,7,0,0.0,1.0
-2026-11-23,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,28,0,0.0,1.0
-2026-11-24,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,29,0,0.0,1.0
-2026-11-24,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,37,0,0.0,1.0
-2026-11-24,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,5,0,0.0,1.0
-2026-11-24,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,12,0,0.0,1.0
-2026-11-24,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,34,0,0.0,1.0
 2026-11-24,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,27,0,0.0,1.0
 2026-11-24,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,18,0,0.0,1.0
 2026-11-24,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,9,0,0.0,1.0
-2026-11-24,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,36,0,0.0,1.0
-2026-11-25,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,20,0,0.0,1.0
-2026-11-25,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,20,0,0.0,1.0
-2026-11-25,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,2,0,0.0,1.0
-2026-11-25,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,20,0,0.0,1.0
-2026-11-25,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,20,0,0.0,1.0
 2026-11-25,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,12,0,0.0,1.0
 2026-11-25,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,12,0,0.0,1.0
 2026-11-25,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,12,0,0.0,1.0
-2026-11-25,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,16,0,0.0,1.0
-2026-11-25,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
-2026-11-25,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
-2026-11-25,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
-2026-11-25,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
-2026-11-25,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
 2026-11-25,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
 2026-11-25,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
 2026-11-25,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
-2026-11-25,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0.0,1.0
-2026-11-26,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],2924.39,17075.61,-43.01,0.0,-43.01,-0.22,-0.25,5,7,0,0.0,1.0
-2026-11-26,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],2924.39,17075.61,-43.01,0.0,-43.01,-0.22,-0.25,5,13,0,0.0,1.0
-2026-11-26,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,10,0,0.0,1.0
-2026-11-26,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],2144.69,17855.31,-9.19,0.0,-9.19,-0.05,-0.05,5,9,0,0.0,1.0
-2026-11-26,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],2924.39,17075.61,-43.01,0.0,-43.01,-0.22,-0.25,5,20,0,0.0,1.0
 2026-11-26,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,-32.74,0.0,-32.74,-0.16,-0.18,3,7,0,0.0,1.0
 2026-11-26,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,-1.8,0.0,-1.8,-0.01,-0.01,2,8,0,0.0,1.0
 2026-11-26,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,-211.82,0.0,-211.82,-1.06,-1.13,1,8,0,0.0,1.0
-2026-11-26,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,28.32,0.0,28.32,0.14,0.15,4,9,0,0.0,1.0
-2026-11-26,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],384.11,19437.02,28.31,-178.87,-150.56,-0.75,-0.77,5,30,1,0.0,0.0
-2026-11-26,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],384.11,19437.02,28.31,-178.87,-150.56,-0.75,-0.77,5,46,1,0.0,0.0
-2026-11-26,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],13825.16,5877.19,130.37,-297.64,-167.28,-0.84,-2.85,2,7,2,0.0,0.2
-2026-11-26,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],4494.44,15390.55,-142.05,-115.01,-257.06,-1.29,-1.67,4,7,2,50.0,0.37
-2026-11-26,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],384.11,19437.02,28.31,-178.87,-150.56,-0.75,-0.77,5,34,1,0.0,0.0
 2026-11-26,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,-96.69,0.0,-96.69,-0.48,-0.49,3,31,0,0.0,1.0
 2026-11-26,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,-101.47,0.0,-101.47,-0.51,-0.51,2,21,0,0.0,1.0
 2026-11-26,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,-347.51,0.0,-347.51,-1.74,-1.74,1,10,0,0.0,1.0
-2026-11-26,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,-258.15,0.0,-258.15,-1.29,-1.32,4,41,0,0.0,1.0
 2026-11-26,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,1,0,0.0,1.0
 2026-11-26,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,3,0,0.0,1.0
-2026-11-26,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,3,0,0.0,1.0
 2026-11-26,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,1,0,0.0,1.0
-2026-11-27,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],6453.7,13374.45,86.11,-171.85,-85.74,-0.43,-0.64,4,12,1,0.0,0.0
-2026-11-27,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],6453.7,13374.45,86.11,-171.85,-85.74,-0.43,-0.64,4,21,1,0.0,0.0
-2026-11-27,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],948.81,19051.19,4.31,0.0,4.31,0.02,0.02,5,14,0,0.0,1.0
-2026-11-27,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],2144.69,17855.31,21.3,0.0,21.3,0.11,0.12,5,12,0,0.0,1.0
-2026-11-27,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],6453.7,13374.45,86.11,-171.85,-85.74,-0.43,-0.64,4,35,1,0.0,0.0
 2026-11-27,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,45.24,0.0,45.24,0.23,0.24,3,11,0,0.0,1.0
 2026-11-27,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,-70.36,0.0,-70.36,-0.35,-0.37,2,12,0,0.0,1.0
 2026-11-27,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,-325.42,0.0,-325.42,-1.63,-1.73,1,12,0,0.0,1.0
-2026-11-27,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,85.67,0.0,85.67,0.43,0.44,4,18,0,0.0,1.0
-2026-11-27,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],384.11,19437.02,-10.33,-178.87,-189.21,-0.95,-0.97,5,35,1,0.0,0.0
-2026-11-27,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],384.11,19437.02,-10.33,-178.87,-189.21,-0.95,-0.97,5,57,1,0.0,0.0
-2026-11-27,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],472.7,19226.98,-107.56,-300.32,-407.88,-2.04,-2.12,5,6,3,33.3,0.19
-2026-11-27,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],4119.64,15594.06,-127.19,-286.3,-413.49,-2.07,-2.65,4,11,3,33.3,0.19
-2026-11-27,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],384.11,19437.02,-10.33,-178.87,-189.21,-0.95,-0.97,5,39,1,0.0,0.0
 2026-11-27,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,-140.55,0.0,-140.55,-0.7,-0.71,3,35,0,0.0,1.0
 2026-11-27,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,-53.0,0.0,-53.0,-0.26,-0.27,2,23,0,0.0,1.0
 2026-11-27,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,-49.56,0.0,-49.56,-0.25,-0.25,1,10,0,0.0,1.0
-2026-11-27,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,-395.76,0.0,-395.76,-1.98,-2.02,4,47,0,0.0,1.0
 2026-11-27,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,235.92,0.0,235.92,1.18,1.19,1,3,0,0.0,1.0
 2026-11-27,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,161.97,0.0,161.97,0.81,0.89,2,5,0,0.0,1.0
-2026-11-27,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],10061.18,9938.82,80.88,0.0,80.88,0.4,0.81,2,6,0,0.0,1.0
 2026-11-27,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],10061.96,9938.04,117.96,0.0,117.96,0.59,1.19,1,3,0,0.0,1.0
-2026-11-30,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],4544.96,15366.95,208.82,-88.08,120.73,0.6,0.79,5,13,1,0.0,0.49
-2026-11-30,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],4778.16,15133.75,261.67,-88.08,173.58,0.87,1.15,5,33,1,0.0,0.49
-2026-11-30,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],4740.14,15075.35,250.21,-184.5,65.7,0.33,0.44,4,29,1,0.0,0.0
-2026-11-30,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],10153.02,10092.46,259.82,245.48,505.3,2.53,5.01,4,12,1,100.0,99.0
-2026-11-30,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],4972.92,14938.99,326.21,-88.08,238.12,1.19,1.59,5,46,1,0.0,0.49
 2026-11-30,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,607.7,0.0,607.7,3.04,3.26,3,19,0,0.0,1.0
 2026-11-30,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,432.44,0.0,432.44,2.16,2.26,2,20,0,0.0,1.0
 2026-11-30,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,632.18,0.0,632.18,3.16,3.36,1,20,0,0.0,1.0
-2026-11-30,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,523.08,0.0,523.08,2.62,2.69,4,20,0,0.0,1.0
-2026-11-30,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],6222.01,13604.41,302.08,-173.57,128.51,0.64,0.94,5,35,3,0.0,0.49
-2026-11-30,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],6222.01,13604.41,302.08,-173.57,128.51,0.64,0.94,5,65,3,0.0,0.49
-2026-11-30,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],337.43,19225.35,62.92,-437.22,-374.3,-1.87,-1.95,5,8,4,25.0,0.14
-2026-11-30,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],2075.87,17422.82,399.23,-501.31,-102.09,-0.51,-0.59,5,11,5,20.0,0.23
-2026-11-30,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],6222.01,13604.41,302.08,-173.57,128.51,0.64,0.94,5,39,3,0.0,0.49
 2026-11-30,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,322.33,0.0,322.33,1.61,1.64,3,35,0,0.0,1.0
 2026-11-30,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,461.16,0.0,461.16,2.31,2.33,2,23,0,0.0,1.0
 2026-11-30,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,623.04,0.0,623.04,3.12,3.12,1,10,0,0.0,1.0
-2026-11-30,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,-16.52,0.0,-16.52,-0.08,-0.08,4,49,0,0.0,1.0
 2026-11-30,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,867.12,0.0,867.12,4.34,4.36,1,5,0,0.0,1.0
 2026-11-30,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,424.77,0.0,424.77,2.12,2.33,2,7,0,0.0,1.0
-2026-11-30,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],9847.91,9773.69,248.35,-378.4,-130.05,-0.65,-1.33,2,7,1,0.0,0.0
 2026-11-30,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],15246.8,4969.02,216.78,215.82,432.6,2.16,8.71,1,5,0,0.0,99.0
-2026-12-01,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],4263.94,15638.67,208.86,-97.39,111.47,0.56,0.71,5,13,3,33.3,0.5
-2026-12-01,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],7677.34,12294.58,238.05,-28.08,209.97,1.05,1.71,4,27,4,50.0,0.86
-2026-12-01,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],6439.65,13521.47,374.36,-38.88,335.48,1.68,2.48,4,26,2,50.0,0.79
-2026-12-01,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],5723.08,14317.47,364.64,40.55,405.18,2.03,2.83,5,9,4,50.0,1.2
-2026-12-01,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],4323.02,15579.59,421.48,-97.39,324.09,1.62,2.08,5,44,3,33.3,0.5
 2026-12-01,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,691.88,0.0,691.88,3.46,3.71,3,20,0,0.0,1.0
 2026-12-01,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,484.84,0.0,484.84,2.42,2.54,2,21,0,0.0,1.0
 2026-12-01,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,592.98,0.0,592.98,2.96,3.15,1,21,0,0.0,1.0
-2026-12-01,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,565.37,0.0,565.37,2.83,2.91,4,21,0,0.0,1.0
-2026-12-01,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],3868.12,15965.23,186.68,-166.64,20.04,0.1,0.13,5,30,5,20.0,0.52
-2026-12-01,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],3868.12,15965.23,186.68,-166.64,20.04,0.1,0.13,5,58,5,20.0,0.52
-2026-12-01,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],3863.55,15591.18,204.88,-545.27,-340.39,-1.7,-2.18,4,9,6,33.3,0.2
-2026-12-01,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],3918.72,15654.69,178.27,-426.59,-248.32,-1.24,-1.59,5,10,5,20.0,0.35
-2026-12-01,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],3868.12,15965.23,186.68,-166.64,20.04,0.1,0.13,5,32,5,20.0,0.52
 2026-12-01,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,433.07,0.0,433.07,2.17,2.2,3,32,0,0.0,1.0
 2026-12-01,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,674.81,0.0,674.81,3.37,3.41,2,21,0,0.0,1.0
 2026-12-01,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,1198.29,0.0,1198.29,5.99,6.0,1,11,0,0.0,1.0
-2026-12-01,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,255.69,0.0,255.69,1.28,1.3,4,47,0,0.0,1.0
 2026-12-01,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,1056.72,0.0,1056.72,5.28,5.32,1,8,0,0.0,1.0
 2026-12-01,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,694.37,0.0,694.37,3.47,3.8,2,9,0,0.0,1.0
-2026-12-01,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],129.19,19492.41,255.67,-378.4,-122.73,-0.61,-0.63,4,6,1,0.0,0.0
 2026-12-01,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],5370.54,14845.28,428.24,215.82,644.06,3.22,4.34,2,7,0,0.0,99.0
-2026-12-01,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,10,0,0.0,1.0
-2026-12-01,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,10,0,0.0,1.0
-2026-12-02,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],4263.94,15638.67,376.24,-97.39,278.85,1.39,1.78,5,16,3,33.3,0.5
-2026-12-02,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],3526.65,16260.44,347.16,-212.9,134.26,0.67,0.83,5,29,5,40.0,0.44
-2026-12-02,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],2392.37,17547.3,305.15,-60.32,244.83,1.22,1.4,5,26,3,33.3,0.71
-2026-12-02,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],5723.08,14317.47,473.37,40.55,513.92,2.57,3.59,5,13,4,50.0,1.2
-2026-12-02,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],6268.43,13713.24,516.79,-18.33,498.46,2.49,3.63,5,46,3,33.3,0.91
 2026-12-02,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,975.72,0.0,975.72,4.88,5.24,3,22,0,0.0,1.0
 2026-12-02,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,785.64,0.0,785.64,3.93,4.11,2,23,0,0.0,1.0
 2026-12-02,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,1098.58,0.0,1098.58,5.49,5.84,1,23,0,0.0,1.0
-2026-12-02,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,708.66,0.0,708.66,3.54,3.64,4,23,0,0.0,1.0
-2026-12-02,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],3926.54,15935.84,151.86,-137.61,14.25,0.07,0.09,5,34,6,33.3,0.61
-2026-12-02,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],3926.54,15935.84,151.86,-137.61,14.25,0.07,0.09,5,64,6,33.3,0.61
-2026-12-02,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],526.99,18930.21,61.04,-542.81,-481.77,-2.41,-2.54,5,10,8,37.5,0.23
-2026-12-02,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],1757.69,17778.7,110.16,-463.61,-353.45,-1.77,-1.99,5,10,7,28.6,0.32
-2026-12-02,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],3926.54,15935.84,151.86,-137.61,14.25,0.07,0.09,5,36,6,33.3,0.61
 2026-12-02,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,487.89,0.0,487.89,2.44,2.48,3,37,0,0.0,1.0
 2026-12-02,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,693.74,0.0,693.74,3.47,3.5,2,25,0,0.0,1.0
 2026-12-02,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,1254.34,0.0,1254.34,6.27,6.28,1,13,0,0.0,1.0
-2026-12-02,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,72.88,0.0,72.88,0.36,0.37,4,53,0,0.0,1.0
 2026-12-02,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,1277.52,0.0,1277.52,6.39,6.43,1,8,0,0.0,1.0
 2026-12-02,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,1045.57,0.0,1045.57,5.23,5.73,2,13,0,0.0,1.0
-2026-12-02,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],129.19,19492.41,142.59,-378.4,-235.81,-1.18,-1.21,4,6,1,0.0,0.0
 2026-12-02,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],5370.54,14845.28,322.12,215.82,537.94,2.69,3.62,2,7,0,0.0,99.0
-2026-12-02,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,5,0,0.0,1.0
-2026-12-02,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],20000.0,0.0,0.0,0.0,0.0,0.0,0.0,0,5,0,0.0,1.0
-2026-12-03,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],4233.89,15484.16,583.95,-281.95,302.0,1.51,1.95,5,18,4,25.0,0.26
-2026-12-03,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],3380.95,16220.72,422.38,-398.33,24.05,0.12,0.15,5,31,6,33.3,0.3
-2026-12-03,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],2306.41,17478.11,356.3,-215.49,140.81,0.7,0.81,5,26,5,40.0,0.45
-2026-12-03,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],5723.08,14317.47,495.54,40.55,536.09,2.68,3.74,5,15,4,50.0,1.2
-2026-12-03,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],5822.25,14157.29,357.66,-20.46,337.2,1.69,2.38,5,49,4,25.0,0.9
 2026-12-03,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,1311.56,0.0,1311.56,6.56,7.04,3,22,0,0.0,1.0
 2026-12-03,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,1102.44,0.0,1102.44,5.51,5.77,2,23,0,0.0,1.0
 2026-12-03,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,1468.18,0.0,1468.18,7.34,7.8,1,23,0,0.0,1.0
-2026-12-03,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,1005.39,0.0,1005.39,5.03,5.17,4,24,0,0.0,1.0
-2026-12-03,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],2134.72,17767.1,108.27,-98.19,10.09,0.05,0.06,5,33,8,37.5,0.82
-2026-12-03,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],1994.83,17906.99,-11.26,-98.19,-109.44,-0.55,-0.61,5,65,8,37.5,0.82
-2026-12-03,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],410.12,18891.9,72.6,-697.97,-625.38,-3.13,-3.31,5,11,10,40.0,0.22
-2026-12-03,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],1578.29,17625.16,65.69,-796.55,-730.86,-3.65,-4.15,5,10,10,20.0,0.22
-2026-12-03,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],2161.64,17740.17,19.72,-98.19,-78.47,-0.39,-0.44,5,35,8,37.5,0.82
 2026-12-03,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,828.31,0.0,828.31,4.14,4.21,3,39,0,0.0,1.0
 2026-12-03,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,1018.25,0.0,1018.25,5.09,5.14,2,27,0,0.0,1.0
 2026-12-03,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,1204.19,0.0,1204.19,6.02,6.03,1,14,0,0.0,1.0
-2026-12-03,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,6.0,0.0,6.0,0.03,0.03,4,52,0,0.0,1.0
 2026-12-03,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,1678.32,0.0,1678.32,8.39,8.44,1,9,0,0.0,1.0
 2026-12-03,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,1145.97,0.0,1145.97,5.73,6.28,2,11,0,0.0,1.0
-2026-12-03,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],129.19,19492.41,26.51,-378.4,-351.89,-1.76,-1.81,4,7,1,0.0,0.0
 2026-12-03,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],5370.54,14845.28,327.6,215.82,543.42,2.72,3.66,2,8,0,0.0,99.0
-2026-12-03,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],13486.48,6513.52,-18.2,0.0,-18.2,-0.09,-0.28,1,6,0,0.0,1.0
-2026-12-03,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],11231.8,8768.2,-24.5,0.0,-24.5,-0.12,-0.28,1,6,0,0.0,1.0
-2026-12-04,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],3521.34,15955.78,299.58,-522.88,-223.3,-1.12,-1.4,5,21,7,42.9,0.19
-2026-12-04,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],3127.65,16228.79,600.35,-643.56,-43.21,-0.22,-0.27,5,47,7,28.6,0.21
-2026-12-04,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],2600.97,16760.53,360.45,-638.5,-278.05,-1.39,-1.66,5,42,7,28.6,0.22
-2026-12-04,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],5044.98,15225.79,204.47,270.78,475.24,2.38,3.12,5,15,7,57.1,2.22
-2026-12-04,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],6604.58,13190.32,655.84,-205.1,450.74,2.25,3.42,5,53,5,20.0,0.46
 2026-12-04,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,1235.02,0.0,1235.02,6.18,6.63,3,22,0,0.0,1.0
 2026-12-04,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,1206.2,0.0,1206.2,6.03,6.32,2,22,0,0.0,1.0
 2026-12-04,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,1724.18,0.0,1724.18,8.62,9.16,1,22,0,0.0,1.0
-2026-12-04,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,912.56,0.0,912.56,4.56,4.69,4,27,0,0.0,1.0
-2026-12-04,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],2076.22,17641.44,145.26,-282.34,-137.08,-0.69,-0.78,5,38,9,33.3,0.61
-2026-12-04,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],2054.24,17663.42,176.14,-282.34,-106.2,-0.53,-0.6,5,72,9,33.3,0.61
-2026-12-04,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],47.93,18681.88,-125.75,-1270.19,-1395.94,-6.98,-7.47,5,12,13,30.8,0.13
-2026-12-04,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],210.51,18736.25,-248.52,-1053.24,-1301.76,-6.51,-6.95,5,13,13,23.1,0.25
-2026-12-04,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],2103.15,17614.52,235.34,-282.34,-46.99,-0.23,-0.27,5,39,9,33.3,0.61
 2026-12-04,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,653.65,0.0,653.65,3.27,3.32,3,45,0,0.0,1.0
 2026-12-04,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,698.4,0.0,698.4,3.49,3.53,2,31,0,0.0,1.0
 2026-12-04,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,746.94,0.0,746.94,3.73,3.74,1,15,0,0.0,1.0
-2026-12-04,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,1.41,0.0,1.41,0.01,0.01,4,57,0,0.0,1.0
 2026-12-04,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,1150.32,0.0,1150.32,5.75,5.79,1,9,0,0.0,1.0
 2026-12-04,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,813.17,0.0,813.17,4.07,4.45,2,12,0,0.0,1.0
-2026-12-04,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],129.19,19492.41,-143.49,-378.4,-521.89,-2.61,-2.68,4,8,1,0.0,0.0
 2026-12-04,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],5370.54,14845.28,184.5,215.82,400.32,2.0,2.7,2,8,0,0.0,99.0
-2026-12-04,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],7010.7,12989.3,-248.98,0.0,-248.98,-1.24,-1.92,2,3,0,0.0,1.0
-2026-12-04,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],4756.02,15243.98,-330.7,0.0,-330.7,-1.65,-2.17,2,3,0,0.0,1.0
-2026-12-07,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],251.47,19309.4,259.6,-439.13,-179.53,-0.9,-0.93,5,17,10,50.0,0.47
-2026-12-07,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],3975.25,15817.29,90.56,-207.45,-116.9,-0.58,-0.74,5,48,10,50.0,0.74
-2026-12-07,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],4572.4,15104.34,237.87,-323.27,-85.39,-0.43,-0.57,5,41,9,33.3,0.63
-2026-12-07,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],5276.01,15060.6,413.92,336.61,750.53,3.75,4.98,5,12,9,55.6,1.84
-2026-12-07,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],7372.52,12853.43,398.07,225.95,624.02,3.12,4.85,5,49,7,42.9,1.59
 2026-12-07,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,1355.84,0.0,1355.84,6.78,7.28,3,21,0,0.0,1.0
 2026-12-07,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,1610.44,0.0,1610.44,8.05,8.43,2,21,0,0.0,1.0
 2026-12-07,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,1778.58,0.0,1778.58,8.89,9.45,1,22,0,0.0,1.0
-2026-12-07,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,934.48,0.0,934.48,4.67,4.8,4,20,0,0.0,1.0
-2026-12-07,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],2052.44,17626.24,79.4,-321.33,-241.92,-1.21,-1.37,5,37,10,30.0,0.58
-2026-12-07,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],2030.45,17648.22,271.77,-321.33,-49.56,-0.25,-0.28,5,75,10,30.0,0.58
-2026-12-07,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],1608.54,17158.02,130.06,-1233.45,-1103.38,-5.52,-6.43,5,13,15,26.7,0.17
-2026-12-07,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],1.7,18601.81,20.94,-1396.49,-1375.55,-6.88,-7.39,5,15,16,25.0,0.2
-2026-12-07,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],2079.36,17599.31,247.81,-321.33,-73.52,-0.37,-0.42,5,40,10,30.0,0.58
 2026-12-07,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,697.65,0.0,697.65,3.49,3.54,3,47,0,0.0,1.0
 2026-12-07,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,746.58,0.0,746.58,3.73,3.77,2,32,0,0.0,1.0
 2026-12-07,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,876.74,0.0,876.74,4.38,4.39,1,16,0,0.0,1.0
-2026-12-07,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,219.76,0.0,219.76,1.1,1.12,4,59,0,0.0,1.0
 2026-12-07,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,751.92,0.0,751.92,3.76,3.78,1,8,0,0.0,1.0
 2026-12-07,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,893.97,0.0,893.97,4.47,4.9,2,11,0,0.0,1.0
-2026-12-07,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],61.62,19187.13,85.75,-751.25,-665.5,-3.33,-3.47,4,9,2,0.0,0.0
 2026-12-07,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],5370.54,14845.28,252.14,215.82,467.96,2.34,3.15,2,8,0,0.0,99.0
-2026-12-07,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],760.94,19239.06,77.66,0.0,77.66,0.39,0.4,3,5,0,0.0,1.0
-2026-12-07,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],4756.02,15243.98,6.94,0.0,6.94,0.03,0.05,2,6,0,0.0,1.0
-2026-12-08,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],18.58,19366.36,27.06,-615.06,-588.0,-2.94,-3.04,5,14,11,45.5,0.39
-2026-12-08,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],2113.55,17676.29,-49.44,-210.15,-259.59,-1.3,-1.47,5,40,11,54.5,0.74
-2026-12-08,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],2710.7,16963.34,95.14,-325.97,-230.82,-1.15,-1.36,5,33,10,40.0,0.62
-2026-12-08,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],3451.04,16882.89,324.97,333.93,658.9,3.29,3.9,5,24,10,60.0,1.83
-2026-12-08,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],6512.96,13751.4,231.32,264.36,495.68,2.48,3.6,5,40,8,50.0,1.69
 2026-12-08,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,1215.84,0.0,1215.84,6.08,6.53,3,16,0,0.0,1.0
 2026-12-08,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,1374.12,0.0,1374.12,6.87,7.19,2,16,0,0.0,1.0
 2026-12-08,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,1506.58,0.0,1506.58,7.53,8.0,1,17,0,0.0,1.0
-2026-12-08,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,942.23,0.0,942.23,4.71,4.84,4,25,0,0.0,1.0
-2026-12-08,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],2091.8,17560.38,265.78,-347.82,-82.04,-0.41,-0.47,5,34,11,27.3,0.56
-2026-12-08,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],2030.45,17648.22,471.95,-321.33,150.62,0.75,0.85,5,77,10,30.0,0.58
-2026-12-08,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],41.11,18537.32,-109.54,-1421.57,-1531.11,-7.66,-8.26,5,13,17,29.4,0.15
-2026-12-08,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],1.7,18601.81,39.63,-1396.49,-1356.86,-6.78,-7.29,5,13,16,25.0,0.2
-2026-12-08,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],2079.36,17599.31,451.45,-321.33,130.12,0.65,0.74,5,41,10,30.0,0.58
 2026-12-08,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,671.27,0.0,671.27,3.36,3.41,3,46,0,0.0,1.0
 2026-12-08,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,699.83,0.0,699.83,3.5,3.54,2,30,0,0.0,1.0
 2026-12-08,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,507.99,0.0,507.99,2.54,2.54,1,15,0,0.0,1.0
-2026-12-08,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,123.64,0.0,123.64,0.62,0.63,4,57,0,0.0,1.0
 2026-12-08,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,820.32,0.0,820.32,4.1,4.13,1,8,0,0.0,1.0
 2026-12-08,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,1216.97,0.0,1216.97,6.08,6.66,2,13,0,0.0,1.0
-2026-12-08,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],61.62,19187.13,194.85,-751.25,-556.4,-2.78,-2.9,4,7,2,0.0,0.0
 2026-12-08,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],5370.54,14845.28,187.84,215.82,403.66,2.02,2.72,2,8,0,0.0,99.0
-2026-12-08,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],760.94,19239.06,-569.6,0.0,-569.6,-2.85,-2.96,3,5,0,0.0,1.0
-2026-12-08,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],4756.02,15243.98,-641.66,0.0,-641.66,-3.21,-4.21,2,6,0,0.0,1.0
-2026-12-10,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],9274.66,10252.31,194.0,-473.03,-279.03,-1.4,-2.72,4,9,14,42.9,0.55
-2026-12-10,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],1454.92,18380.35,-378.01,-164.74,-542.74,-2.71,-2.95,5,27,15,46.7,0.83
-2026-12-10,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],696.24,19165.19,-443.69,-138.57,-582.26,-2.91,-3.04,5,21,14,42.9,0.85
-2026-12-10,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],3122.76,17343.89,-104.73,466.65,361.92,1.81,2.09,5,13,14,64.3,1.79
-2026-12-10,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],3489.77,17146.75,-219.91,636.52,416.61,2.08,2.43,5,22,11,63.6,2.66
 2026-12-10,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],1370.64,18629.36,946.94,0.0,946.94,4.73,5.08,3,7,0,0.0,1.0
 2026-12-10,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],901.64,19098.36,1314.04,0.0,1314.04,6.57,6.88,2,7,0,0.0,1.0
 2026-12-10,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],1178.58,18821.42,1495.38,0.0,1495.38,7.48,7.95,1,8,0,0.0,1.0
-2026-12-10,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],549.88,19450.12,605.56,0.0,605.56,3.03,3.11,4,18,0,0.0,1.0
-2026-12-10,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],1267.55,18650.14,-103.45,-82.31,-185.76,-0.93,-1.0,5,29,15,40.0,0.9
-2026-12-10,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],2776.76,17301.49,142.88,78.25,221.13,1.11,1.28,5,63,15,40.0,1.1
-2026-12-10,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],170.08,18272.86,-352.63,-1557.06,-1909.69,-9.55,-10.45,5,9,20,25.0,0.14
-2026-12-10,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],301.51,18287.48,-193.25,-1411.01,-1604.26,-8.02,-8.77,5,4,21,33.3,0.23
-2026-12-10,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],1095.23,18810.53,-112.24,-94.23,-206.48,-1.03,-1.1,5,35,15,40.0,0.89
 2026-12-10,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],313.75,19686.25,916.09,0.0,916.09,4.58,4.65,3,43,0,0.0,1.0
 2026-12-10,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],206.15,19793.85,1167.12,0.0,1167.12,5.84,5.9,2,29,0,0.0,1.0
 2026-12-10,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,1118.64,0.0,1118.64,5.59,5.6,1,14,0,0.0,1.0
-2026-12-10,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],381.57,19618.43,113.96,0.0,113.96,0.57,0.58,4,54,0,0.0,1.0
 2026-12-10,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],123.92,19876.08,43.92,0.0,43.92,0.22,0.22,1,2,0,0.0,1.0
 2026-12-10,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],1740.77,18259.23,858.37,0.0,858.37,4.29,4.7,2,7,0,0.0,1.0
-2026-12-10,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],61.62,19187.13,83.91,-751.25,-667.34,-3.34,-3.48,4,2,2,0.0,0.0
 2026-12-10,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],460.0,19753.88,137.28,213.88,351.16,1.76,1.78,2,2,1,100.0,99.0
-2026-12-10,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],6687.97,12725.54,-154.22,-586.49,-740.71,-3.7,-5.82,2,0,1,0.0,0.0
-2026-12-10,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],12735.82,6475.78,-110.86,-788.4,-899.26,-4.5,-13.89,1,0,1,0.0,0.0
-2026-12-11,1,track_algo4,Track 1: Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader],7071.18,12398.8,199.65,-530.02,-330.37,-1.65,-2.66,4,15,16,43.8,0.51
-2026-12-11,2,option_3,Track 2: Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket],12919.62,6875.5,-74.0,-204.88,-278.88,-1.39,-4.06,2,26,16,43.8,0.8
-2026-12-11,3,track_algo5,Track 3: Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner],5153.9,14315.57,-120.47,-530.53,-651.0,-3.26,-4.55,4,29,17,35.3,0.6
-2026-12-11,4,option_2,Track 4: Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark],9769.32,10536.86,-86.66,306.18,219.52,1.1,2.08,3,15,16,62.5,1.41
-2026-12-11,5,track_c,Track 5: Algo 3 - Benchmark Velocity Sniper [Silent Benchmark],13675.43,6666.16,-67.76,341.59,273.83,1.37,4.11,2,33,14,57.1,1.5
 2026-12-11,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],10207.73,9792.27,195.63,0.0,195.63,0.98,2.0,2,18,0,0.0,1.0
 2026-12-11,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],11926.96,8073.04,426.96,0.0,426.96,2.13,5.29,1,18,0,0.0,1.0
 2026-12-11,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],8236.61,11763.39,957.61,0.0,957.61,4.79,8.14,1,20,0,0.0,1.0
-2026-12-11,9,track_monthly_swing,Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR],6222.78,13777.22,183.78,0.0,183.78,0.92,1.33,3,21,0,0.0,1.0
-2026-12-11,11,track_algo4_legacy,Track 1A (Legacy): Algo 4 - Confirmed 20-EMA Bounce Pivot [Alpha Leader] [Silent],6125.34,13670.29,13.56,-204.37,-190.81,-0.95,-1.4,4,28,16,37.5,0.79
-2026-12-11,12,option_3_legacy,Track 2A (Legacy): Algo 1 - Morning Ignition Thrust (Option 3) [Alpha Rocket] [Silent],2619.88,17455.72,-5.67,75.6,69.93,0.35,0.4,5,67,16,43.8,1.1
-2026-12-11,13,track_algo5_legacy,Track 3A (Legacy): Algo 5 - High-RS 52W Breakaway Blast [Momentum Runner] [Silent],7410.24,10778.89,-168.67,-1810.87,-1979.54,-9.9,-18.36,3,10,23,26.1,0.13
-2026-12-11,14,option_2_legacy,Track 4A (Legacy): Algo 2 - Minervini VCP Squeeze (Option 2) [Silent Benchmark] [Silent],5111.09,13477.9,19.7,-1411.01,-1391.31,-6.96,-10.32,4,5,21,33.3,0.23
-2026-12-11,15,track_c_legacy,Track 5A (Legacy): Algo 3 - Benchmark Velocity Sniper [Silent Benchmark] [Silent],5744.15,13948.21,47.64,-307.64,-260.0,-1.3,-1.86,4,33,16,37.5,0.72
 2026-12-11,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],1154.25,18845.75,1143.5,0.0,1143.5,5.72,6.07,3,44,0,0.0,1.0
 2026-12-11,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],341.59,19658.41,1389.94,0.0,1389.94,6.95,7.07,2,30,0,0.0,1.0
 2026-12-11,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,1449.04,0.0,1449.04,7.25,7.25,1,16,0,0.0,1.0
-2026-12-11,19,track_monthly_swing_legacy,Track 9A (Legacy): Active 1-to-2 Month Swing Engine [25.6% CAGR] [Silent],920.68,19079.32,319.3,0.0,319.3,1.6,1.67,4,55,0,0.0,1.0
 2026-12-11,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],7407.93,12770.95,835.05,178.88,1013.93,5.07,7.94,1,3,1,100.0,99.0
 2026-12-11,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],11413.29,8674.56,-44.16,87.85,43.69,0.22,0.5,1,8,1,100.0,99.0
-2026-12-11,23,track_c_dna_monthly,Track 12 (Tech C): DNA Monthly Swing [21.1% CAGR | Silent],862.41,18386.35,147.05,-751.24,-604.19,-3.02,-3.29,4,5,2,0.0,0.0
 2026-12-11,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],1682.99,18530.89,251.91,213.88,465.79,2.33,2.51,2,3,1,100.0,99.0
-2026-12-11,25,phase7_ex1_20ema_3slot,Track 14 (Phase 7 EX1): S2+R1 G4 20-EMA (3S) [42.8% CAGR | Silent],9240.53,10172.98,-164.08,-586.49,-750.57,-3.75,-7.38,2,6,1,0.0,0.0
-2026-12-11,26,phase7_ex8_hyb_tier_50ema,Track 15 (Phase 7 EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | Silent],12944.72,6266.88,-134.88,-788.4,-923.28,-4.62,-14.73,1,7,1,0.0,0.0
 2026-12-11,27,quick_7pct_2slot,Track 16: Quick +7.5% & Move On (2S) [Silent],20000.0,0,0,0,0,0.0,0.0,0,2,0,0.0,1.0

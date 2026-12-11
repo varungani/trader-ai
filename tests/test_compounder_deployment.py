@@ -19,8 +19,9 @@ from engine.domain.models import PortfolioAccount, GTTOrder, Position
 def test_registry_contains_all_nine_tracks():
     keys = [s.key for s in default_registry.all()]
     expected = [
-        "track_algo4", "option_3", "track_algo5", "option_2", "track_c",
-        "track_apex_compounder", "track_conviction_2slot", "track_apex_1slot", "track_monthly_swing"
+        "track_apex_compounder", "track_conviction_2slot", "track_apex_1slot",
+        "track_apex_compounder_legacy", "track_conviction_2slot_legacy", "track_apex_1slot_legacy",
+        "track_c_dna_1slot", "track_c_eda_2slot_10d", "track_c_dna_2slot_t1", "quick_7pct_2slot",
     ]
     for exp in expected:
         assert exp in keys, f"Missing strategy {exp} from default registry"
@@ -29,22 +30,18 @@ def test_registry_contains_all_nine_tracks():
 def test_slot_capacities_and_capital():
     service = TournamentService(default_registry)
     service.initialize_default()
-    
+
     # Track 6: Apex 3-Slot
-    acc6 = service.accounts["track_apex_compounder"]
-    assert acc6.max_slots == 3
-    
+    assert service.accounts["track_apex_compounder"].max_slots == 3
     # Track 7: 2-Slot
-    acc7 = service.accounts["track_conviction_2slot"]
-    assert acc7.max_slots == 2
-    
+    assert service.accounts["track_conviction_2slot"].max_slots == 2
     # Track 8: 1-Slot
-    acc8 = service.accounts["track_apex_1slot"]
-    assert acc8.max_slots == 1
-    
-    # Track 9: 4-Slot Monthly Swing
-    acc9 = service.accounts["track_monthly_swing"]
-    assert acc9.max_slots == 4
+    assert service.accounts["track_apex_1slot"].max_slots == 1
+    # Challengers & Track 16
+    assert service.accounts["track_c_dna_1slot"].max_slots == 1
+    assert service.accounts["track_c_eda_2slot_10d"].max_slots == 2
+    assert service.accounts["track_c_dna_2slot_t1"].max_slots == 2
+    assert service.accounts["quick_7pct_2slot"].max_slots == 2
 
 
 def test_apex_compounder_pyramiding_and_stop():
@@ -74,52 +71,15 @@ def test_apex_compounder_pyramiding_and_stop():
     assert acc.positions[0].stop_loss >= 93.0
 
 
-def test_monthly_swing_day21_stagnation_cutoff(monkeypatch):
-    strat = default_registry.get("track_monthly_swing")
-    assert strat is not None
-
-    import engine.strategies.implementations as impl_mod
-    monkeypatch.setattr(impl_mod, "fetch_live_quote", lambda t: {"price": 101.0, "day_high": 101.5, "day_low": 100.5})
-    monkeypatch.setattr(impl_mod, "_get_cached_history", lambda t, p: pd.DataFrame())
-
-    acc = PortfolioAccount(name="Test Swing", capital=100000.0, max_slots=4, slot_capital=25000.0)
-    # Stagnant position: held 22 days, only +1% gain (< +3%)
-    pos = Position(
-        ticker="INFY.NS",
-        name="INFY",
-        shortlist_date="2026-10-01",
-        fill_date="2026-10-01 09:15",
-        entry_date="2026-10-01",
-        entry_price=100.0,
-        current_price=101.0,
-        target_price=999.0,
-        stop_loss=93.0,
-        shares=200,
-        allocated_rupees=20000.0,
-        days_held=22,
-    )
-    acc.positions.append(pos)
-
-    strat.audit_open_positions(acc, "2026-11-23", date(2026, 11, 23))
-    # Must be closed due to Day 21 Stagnation Cutoff
-    assert len(acc.positions) == 0
-    assert len(acc.closed_trades) == 1
-    assert "DAY21_STAGNATION_CUTOFF" in acc.closed_trades[0]["exit_reason"]
-
-
 def test_tournament_summary_includes_new_tracks():
     service = TournamentService(default_registry)
     service.initialize_default()
     summary = service.compute_summary()
-    
-    assert "track_apex_compounder" in summary["tracks"]
-    assert "track_conviction_2slot" in summary["tracks"]
-    assert "track_apex_1slot" in summary["tracks"]
-    assert "track_monthly_swing" in summary["tracks"]
-    assert "track_6" in summary
-    assert "track_7" in summary
-    assert "track_8" in summary
-    assert "track_9" in summary
+
+    for key in ("track_apex_compounder", "track_conviction_2slot", "track_apex_1slot", "track_c_dna_1slot", "track_c_eda_2slot_10d", "track_c_dna_2slot_t1", "quick_7pct_2slot"):
+        assert key in summary["tracks"]
+    for alias in ("track_6", "track_7", "track_8", "track_10", "track_11", "track_13", "track_16", "track_6_legacy", "track_7_legacy", "track_8_legacy"):
+        assert alias in summary
 
 
 def test_weekly_10w_ema_only_triggers_at_friday_close(monkeypatch):
@@ -312,18 +272,18 @@ def test_breadth_shield_blocks_entry_below_45_pct(monkeypatch):
 
 
 def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
-    """Verify full 25-track matrix (9 Tech B EDA + 9 Tech A Legacy + 4 Tech C + 3 Phase 7/Quick Challengers), all benchmarks Telegram-muted."""
+    """Verify streamlined 10-track Elite Compounder roster (3 EDA + 3 Legacy A + 4 Tech C/Quick Challengers)."""
     all_strats = default_registry.all()
-    assert len(all_strats) == 25
+    assert len(all_strats) == 10
 
     b_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id <= 9]
     a_tracks = [s for s in all_strats if s.legacy_mode]
     c_tracks = [s for s in all_strats if not s.legacy_mode and 20 <= s.track_id <= 24]
-    p7_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id >= 25]
-    assert len(b_tracks) == 9
-    assert len(a_tracks) == 9
-    assert len(c_tracks) == 4
-    assert len(p7_tracks) == 3
+    q_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id >= 25]
+    assert len(b_tracks) == 3
+    assert len(a_tracks) == 3
+    assert len(c_tracks) == 3
+    assert len(q_tracks) == 1
 
     for b_s in b_tracks:
         a_s = default_registry.get(f"{b_s.key}_legacy")
@@ -339,9 +299,9 @@ def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
         assert c_s.enable_dip_kill is True
         assert c_s.enable_runaway_kill is True
 
-    for p7_s in p7_tracks:
-        assert p7_s.is_silent is True, f"Phase 7 / Quick challenger {p7_s.key} must stay Telegram-muted!"
-        assert p7_s.shortlist_mode in ("phase7", "eda_10d")
+    for q_s in q_tracks:
+        assert q_s.is_silent is True
+        assert q_s.shortlist_mode == "eda_10d"
 
 
 def test_group_c_challengers_dip_kill_runaway_kill_and_day10_rotation(monkeypatch):
@@ -416,16 +376,10 @@ def test_declumped_group_b_strategies_route_distinct_dna_pools():
         s.log_picks(acc, sample_picks, sample_radar, "2026-11-26", True, datetime(2026, 11, 26, 16, 0).time())
         return {t.ticker for t in (acc.pending_triggers + acc.pending_confirmations)}
 
-    t1 = _picked_tickers("track_algo4")            # Quiet coils (ROCKET1 excluded by dist>30, blasters excluded by rvol>1.8)
-    t2 = _picked_tickers("option_3")               # High-RVOL ignitions (BLAST1, IGN1)
-    t3 = _picked_tickers("track_algo5")            # Pure blasts (BLAST1, IGN1)
-    t4 = _picked_tickers("option_2")               # VCP tight coils (ROCKET1, COIL1)
-    t6 = _picked_tickers("track_apex_compounder")  # High-extension rockets (ROCKET1 >= 20% 200EMA)
-    t9 = _picked_tickers("track_monthly_swing")    # Moderate-extension 5-25% accumulation swings (BLAST1 ineligible rvol>=2.5, COIL1 eligible)
+    t6 = _picked_tickers("track_apex_compounder")        # High-extension rockets (ROCKET1 >= 20% 200EMA)
+    t6a = _picked_tickers("track_apex_compounder_legacy") # Legacy FIFO RVOL shortlist routes distinct pool
+    t16 = _picked_tickers("quick_7pct_2slot")             # Quick +7.5% rotates on top EDA rockets
 
-    assert t1 == {"COIL1.NS"}
-    assert t2 == {"BLAST1.NS", "IGN1.NS"}
-    assert t3 == {"BLAST1.NS", "IGN1.NS"}
-    assert t4 == {"ROCKET1.NS", "COIL1.NS"}
     assert t6 == {"ROCKET1.NS"}
-    assert t9 == {"COIL1.NS"}
+    assert "BLAST1.NS" in t6a
+    assert t16 == {"ROCKET1.NS"}

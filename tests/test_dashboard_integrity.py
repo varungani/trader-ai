@@ -54,17 +54,17 @@ def test_broker_configuration_check():
 
 
 def test_dashboard_has_all_9_tournament_tracks():
-    """Verify app.py references all 9 tracks and Group C challengers in the tournament display."""
+    """Verify app.py references all 10 elite compounder tracks (EDA, Legacy & Challengers) in the dashboard."""
     app_path = os.path.join(ROOT, "app.py")
     with open(app_path, "r", encoding="utf-8") as f:
         code = f.read()
 
-    for i in range(1, 14):
-        assert f"t{i}" in code, f"Track t{i} not referenced in app.py"
+    for var in ("t6", "t7", "t8", "t6_a", "t7_a", "t8_a", "t10", "t11", "t13", "t16"):
+        assert var in code, f"Track variable {var} not referenced in app.py"
     assert "Track 6: Apex 3-Slot" in code
     assert "Track 7: 2-Slot Conviction" in code
     assert "Track 8: 1-Slot Apex Rocket" in code
-    assert "Track 9: Active 1-2M Swing" in code
+    assert "Track 16: Quick +7.5%" in code
     assert "dna_candidates" in code
     assert "sync_from_kotak" in code
     assert "remove_holding" in code
@@ -72,15 +72,16 @@ def test_dashboard_has_all_9_tournament_tracks():
 
 
 def test_tournament_summary_exposes_track9_legacy_and_effective_capital():
-    """Verify compute_dual_summary exposes track_9_legacy, max_slots, and effective_capital."""
+    """Verify compute_dual_summary exposes track_6_legacy, track_16, max_slots, and effective_capital."""
     from engine.dual_tracker import compute_dual_summary
 
     summary = compute_dual_summary()
-    assert "track_9_legacy" in summary
-    assert isinstance(summary["track_9_legacy"], dict)
-    assert summary["track_9_legacy"].get("name")
-    assert "max_slots" in summary["track_9_legacy"]
-    assert "effective_capital" in summary["track_9_legacy"]
+    assert "track_6_legacy" in summary
+    assert "track_16" in summary
+    assert isinstance(summary["track_6_legacy"], dict)
+    assert summary["track_6_legacy"].get("name")
+    assert "max_slots" in summary["track_6_legacy"]
+    assert "effective_capital" in summary["track_6_legacy"]
 
 
 def test_streamlit_apptest_renders_cleanly_without_exceptions():
