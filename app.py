@@ -1,8 +1,8 @@
 """
-TraderAI - Apex High-Velocity Dashboard (v3.5.0 • 22-Track A/B/C)
+TraderAI - Apex High-Velocity Dashboard (v4.0 • 25-Track A/B/C + Phase 7 + Quick-7.5%)
 Ultra-Clean, High-Velocity Indian Momentum Recommender & Automated Paper Tracker
-- Tab 1: ⚡ Apex Picks & Radar (Execution Cards, Coiling Radar & Group C DNA/EP Pool)
-- Tab 2: 🛡️ Automated Live Paper Tracker (22-Track A/B/C Tournament & Nightly Snapshots)
+- Tab 1: ⚡ Apex Picks, All-Track Shortlists (Tracks 1–16) & Radar
+- Tab 2: 🛡️ Automated Live Paper Tracker (25-Track Tournament & Nightly Snapshots)
 - Tab 3: 💼 Demat Holdings & Sizing (Kotak Sync, Holdings Management & Dynamic Sizing)
 """
 from __future__ import annotations
@@ -127,7 +127,7 @@ def _load_recent_analytics_snapshots(limit: int = 10) -> list[dict]:
 h_col1, h_col2 = st.columns([3, 1])
 with h_col1:
     st.title("TraderAI ⚡ Apex Super-Movers")
-    st.caption("High-Velocity Indian Momentum Engine • 🇮🇳 NSE Cash Delivery (CNC Only) • 22-Track A/B/C Paper Tournament")
+    st.caption("High-Velocity Indian Momentum Engine • 🇮🇳 NSE Cash Delivery (CNC Only) • 25-Track Paper Tournament (₹20k Corpus)")
 
 with h_col2:
     m_status = get_market_status()
@@ -138,9 +138,10 @@ with h_col2:
 
 # ─── Minimalist Sidebar Controls ─────────────────────────────────────────────
 PROFILE_SLOTS = {
+    "apex_3slot": 3,
+    "apex_2slot": 2,
     "balanced": 5,
     "growth": 4,
-    "apex_3slot": 3,
 }
 
 with st.sidebar:
@@ -152,19 +153,19 @@ with st.sidebar:
         value=float(os.getenv("SWING_CORPUS", "20000")),
         step=5000.0,
         format="%.0f",
-        help="Capital allocated across execution slots during a live scan",
+        help="Total corpus split evenly across your active slots (e.g., ₹20,000 / 2 slots = ₹10k per trade)",
     )
 
     profile = st.selectbox(
-        "Risk Profile",
-        options=["balanced", "growth", "apex_3slot"],
+        "Slot Mode (Risk Profile)",
+        options=["apex_3slot", "apex_2slot", "balanced", "growth"],
         format_func=lambda k: ALLOCATION_PROFILES.get(k, {}).get("label", k),
         index=0,
-        help="Controls Tier 1 execution slot count (Balanced: 5 slots, Aggressive: 4 slots, Apex: 3 slots)",
+        help="3-Slot (₹6.67k/trade) & 2-Slot (₹10k/trade) fit ₹20k best. 4/5-Slot split smaller tickets.",
     )
     active_slots = int(
         ALLOCATION_PROFILES.get(profile, {}).get("max_open_positions")
-        or PROFILE_SLOTS.get(profile, 5)
+        or PROFILE_SLOTS.get(profile, 3)
     )
 
     universe = st.selectbox(
@@ -227,11 +228,17 @@ def get_cached_apex_scan(cap: float, slots: int, radar: int, univ: str) -> dict:
     return run_apex_scan(capital=cap, top_slots=slots, radar_slots=radar, universe_preset=univ)
 
 
+@st.cache_data(ttl=15, show_spinner=False)
+def get_fast_tournament_summary() -> dict:
+    """Cached reader for all 25 tournament track queues and live positions."""
+    return compute_dual_summary()
+
+
 picks: list[dict] = []
 
 # ─── Streamlined 3-Tab Interface ─────────────────────────────────────────────
 tab_picks, tab_paper, tab_portfolio = st.tabs([
-    "⚡ Apex Picks & Radar",
+    "⚡ Today's Shortlists & Action Plan",
     "🛡️ Live Paper Tracker (Automated)",
     "💼 My Demat Portfolio & Sizing",
 ])
@@ -260,8 +267,14 @@ with tab_picks:
             st.session_state["brief"] = res
             t1_picks = res.get("picks") or res.get("top_picks") or []
             t2_radar = res.get("radar_watchlist") or []
-            if t1_picks or t2_radar or res.get("dna_candidates"):
-                log_today_picks(t1_picks, t2_radar, dna_candidates=res.get("dna_candidates"))
+            if t1_picks or t2_radar or res.get("dna_candidates") or res.get("phase7_shortlist"):
+                log_today_picks(
+                    t1_picks,
+                    t2_radar,
+                    dna_candidates=res.get("dna_candidates"),
+                    phase7_shortlist=res.get("phase7_shortlist"),
+                    phase7_regime=res.get("phase7_regime"),
+                )
             try:
                 latest_scan_path = os.path.join(ROOT, "data", "latest_scan.json")
                 with open(latest_scan_path, "w", encoding="utf-8") as f:
@@ -328,11 +341,10 @@ with tab_picks:
     if (
         (brief.get("universe") and scan_univ != universe)
         or abs(scan_cap - float(swing_capital)) >= 1.0
-        or scan_slots != active_slots
     ):
         st.info(
-            f"ℹ️ Sidebar controls (`{universe.upper()}`, `{active_slots}` slots, `₹{swing_capital:,.0f}`) differ from this cached snapshot. "
-            "Click **⚡ Run Live Market Scan** in the sidebar to refresh with your current settings."
+            f"ℹ️ Sidebar controls (`{universe.upper()}`, `₹{swing_capital:,.0f}`) differ from this cached scan (`{scan_univ.upper()}`, `₹{scan_cap:,.0f}`). "
+            "Click **⚡ Run Live Market Scan** in the sidebar to refresh the full universe scan."
         )
 
     # 1. Macro Regime, Live Market Breadth & Institutional Leading Sector Banner
@@ -368,14 +380,15 @@ with tab_picks:
 
     st.divider()
 
-    # 2. Tier 1: Active Execution Cards (Dynamic Slots)
-    slot_display_count = len(picks) if picks else active_slots
-    per_slot_pct = round(100.0 / max(1, slot_display_count), 1)
-    st.subheader(f"⚡ Tier 1: High-Conviction Execution Cards ({slot_display_count} Slots • ~{per_slot_pct:.0f}% Capital Each)")
-    st.caption("Active breakouts firing today with heavy institutional volume (RVOL ≥ 1.5x), Stage-2 momentum, and ≥ 2:1 Reward-to-Risk.")
+    # 2. Tier 1: Scanner Breakout Cards (Dynamically sized to sidebar Slot Mode & Corpus)
+    eff_slot_budget = float(swing_capital) / max(1, active_slots)
+    shown_picks = picks[:active_slots] if picks else []
+    slot_display_count = len(shown_picks) if shown_picks else active_slots
+    per_slot_pct = round(100.0 / max(1, active_slots), 1)
+    st.subheader(f"⚡ Tier 1: Top {active_slots}-Slot Breakout Cards (~₹{eff_slot_budget:,.0f}/slot • {per_slot_pct:.0f}% Each)")
+    st.caption("Raw scanner top picks dynamically sized for your selected **Slot Mode** & **Active Capital**. See **Section 3** immediately below for the exact **per-track shortlists (`Tracks 1–16`)**.")
 
-    if picks:
-        shown_picks = picks[:active_slots] if run_btn else picks
+    if shown_picks:
         p_cols = st.columns(len(shown_picks))
         for idx, p in enumerate(shown_picks):
             with p_cols[idx]:
@@ -397,6 +410,8 @@ with tab_picks:
                         or (round(((pivot_trigger - stop_px) / pivot_trigger) * 100.0, 1) if pivot_trigger > 0 else 4.0)
                     )
                     rr_ratio = float(p.get("reward_risk") or 3.0)
+                    dyn_shares = int(eff_slot_budget // pivot_trigger) if pivot_trigger > 0 else 0
+                    dyn_alloc = dyn_shares * pivot_trigger
 
                     c_p1, c_p2 = st.columns(2)
                     c_p1.metric("Breakout Trigger (GTT)", f"₹{pivot_trigger:,.2f}", f"LTP ₹{cur_px:,.2f}")
@@ -407,21 +422,147 @@ with tab_picks:
                     c_t2.metric(f"Stop Loss (-{stop_pct:.1f}%)", f"₹{stop_px:,.2f}", f"R:R {rr_ratio:.1f}:1", delta_color="inverse")
 
                     st.divider()
-                    st.markdown("**Recommended Allocation:**")
-                    st.write(f"• **{p.get('shares', 0)} shares** = **₹{float(p.get('allocated_rupees', 0)):,.2f}** ({float(p.get('weight_pct', per_slot_pct)):.1f}% of corpus)")
+                    st.markdown("**Sized for Your Slot Budget:**")
+                    if dyn_shares > 0:
+                        st.write(f"• **{dyn_shares} shares** = **₹{dyn_alloc:,.2f}** (~{eff_slot_budget:,.0f} slot)")
+                    else:
+                        st.warning(f"⏭️ **0 shares on ₹{eff_slot_budget:,.0f} slot** — 1 share (`₹{pivot_trigger:,.0f}`) exceeds budget. Skip or use 2-Slot (`₹10k`).")
                     st.write(f"• **RVOL**: `{float(p.get('rvol', 1.0)):.2f}x` | **RS vs Nifty**: `{float(p.get('rs_vs_nifty', 0)):+.1f}%`")
                     st.write(f"• **Est Delivery**: `{float(p.get('est_delivery_pct', 50)):.1f}%` | **Comp RS**: `{float(p.get('composite_rs', 0)):+.1f}%`")
 
-                    st.info("💡 **Execution Rule**: Set a **GTT Buy-Stop** at the **Breakout Trigger** under **CNC / Delivery**. If opening price > Buy-Zone Max, do NOT chase!")
+                    st.info("💡 **Rule**: Place **GTT Buy-Stop** at **Trigger** (`CNC`). If open > Buy-Zone Max, abort!")
     else:
         st.info("🛡️ No Tier-1 stocks cleared the strict momentum gate today. Capital preserved in cash.")
 
     st.divider()
 
-    # 3. Tier 2: High-Velocity Radar Watchlist (No Missed Runners)
+    # 3. All-Track Shortlists & Pending GTTs Directly on Page 1 (Tracks 1–16)
+    st.subheader("🎯 All-Track Shortlists & Ready-to-Place GTT Orders (Tracks 1–16)")
+    st.caption(
+        f"Direct view of what **every active strategy track** is tracking & queuing right now (sized for **₹{swing_capital:,.0f}** corpus). "
+        "No need to hunt through Tab 2 subtabs."
+    )
+    tab1_summary = get_fast_tournament_summary()
+    t1_trk_catalog = [
+        ("Track 6: Apex 3-Slot", tab1_summary.get("track_apex_compounder", tab1_summary.get("track_6", {})), "3S • +20–25% / 10W EMA", True, True),
+        ("Track 7: Conviction 2-Slot", tab1_summary.get("track_conviction_2slot", tab1_summary.get("track_7", {})), "2S • 50/50 Focused", True, True),
+        ("Track 11: EDA 2-Slot 10D", tab1_summary.get("track_c_eda_2slot_10d", tab1_summary.get("track_11", {})), "2S • Day-10 <+2% Cut", True, True),
+        ("Track 13: DNA 2-Slot T1+BE", tab1_summary.get("track_c_dna_2slot_t1", tab1_summary.get("track_13", {})), "2S • +5% 50% + BE", True, True),
+        ("Track 14: Phase7 EX1 20EMA", tab1_summary.get("phase7_ex1_20ema_3slot", tab1_summary.get("track_14", {})), "3S • Bhavcopy S2+R1", True, True),
+        ("Track 16: Quick +7.5% Rotate", tab1_summary.get("quick_7pct_2slot", tab1_summary.get("track_16", {})), "2S • +7.5% Full Exit", True, True),
+        ("Track 1: Algo 4 (20-EMA)", tab1_summary.get("track_algo4", tab1_summary.get("track_1", {})), "5S • 20-EMA Pivot", True, False),
+        ("Track 2: Algo 1 (Ignition)", tab1_summary.get("option_3", tab1_summary.get("track_2", {})), "5S • Morning Thrust", True, False),
+        ("Track 3: Algo 5 (52W Blast)", tab1_summary.get("track_algo5", tab1_summary.get("track_3", {})), "5S • 52W Breakaway", True, False),
+        ("Track 4: Algo 2 (VCP 9:20)", tab1_summary.get("option_2", tab1_summary.get("track_4", {})), "5S • 9:20 Open Rule", False, False),
+        ("Track 5: Algo 3 (Sniper)", tab1_summary.get("track_c", tab1_summary.get("track_5", {})), "5S • 72h Vel Kill", True, False),
+        ("Track 8: Apex 1-Slot", tab1_summary.get("track_apex_1slot", tab1_summary.get("track_8", {})), "1S • All-In Rocket", True, False),
+        ("Track 9: Monthly Swing", tab1_summary.get("track_monthly_swing", tab1_summary.get("track_9", {})), "4S • 1–2M Swing", True, False),
+        ("Track 10: DNA 1-Slot EP", tab1_summary.get("track_c_dna_1slot", tab1_summary.get("track_10", {})), "1S • EP + Day-10 Cut", True, False),
+        ("Track 12: DNA Monthly", tab1_summary.get("track_c_dna_monthly", tab1_summary.get("track_12", {})), "4S • DNA + 20-EMA", True, False),
+        ("Track 15: Phase7 EX8 50EMA", tab1_summary.get("phase7_ex8_hyb_tier_50ema", tab1_summary.get("track_15", {})), "3S/2S • Hyb Runway", True, False),
+    ]
+
+    filter_mode = st.radio(
+        "Shortlist Filter",
+        options=[
+            "⭐ 2-Slot & 3-Slot Focus (Recommended for ₹20k)",
+            "📋 All 16 Tracks (Full Consolidated View)",
+            "🔎 Single Track Inspector",
+        ],
+        horizontal=True,
+        key="tab1_shortlist_filter",
+    )
+
+    if filter_mode == "⭐ 2-Slot & 3-Slot Focus (Recommended for ₹20k)":
+        selected_catalog = [row for row in t1_trk_catalog if row[4] or "Track 15" in row[0]]
+    elif filter_mode == "🔎 Single Track Inspector":
+        chosen_label = st.selectbox(
+            "Select Track",
+            options=[row[0] for row in t1_trk_catalog],
+            key="tab1_single_track_sel",
+        )
+        selected_catalog = [row for row in t1_trk_catalog if row[0] == chosen_label]
+    else:
+        selected_catalog = t1_trk_catalog
+
+    track_status_rows = []
+    shortlist_rows = []
+    for t_label, t_data, t_rule, is_gtt_track, _is_23s in selected_catalog:
+        m_slots = max(1, int(t_data.get("max_slots") or 5))
+        o_cnt = int(t_data.get("open_count") or 0)
+        free_slots = max(0, m_slots - o_cnt)
+        slot_cap_est = float(swing_capital) / m_slots
+        open_names = ", ".join(o.get("ticker", "").replace(".NS", "") for o in (t_data.get("open_trades") or [])) or "—"
+
+        queue = (t_data.get("pending_triggers") or []) if is_gtt_track else (t_data.get("pending_confirmations") or [])
+        queue_sorted = sorted(queue, key=lambda x: float(x.get("composite_rs", x.get("s2_bal_score", 0.0))), reverse=True)
+
+        track_status_rows.append({
+            "Track": t_label,
+            "Rule": t_rule,
+            "Open / Max": f"{o_cnt}/{m_slots} ({free_slots} Free)",
+            "Slot ₹": f"₹{slot_cap_est:,.0f}",
+            "Queued": len(queue_sorted),
+            "Active Holdings": open_names,
+            "P&L": f"₹{float(t_data.get('total_pnl_inr', 0.0)):+,.0f} ({float(t_data.get('total_pnl_pct', 0.0)):+.2f}%)",
+        })
+
+        max_per_track = 12 if len(selected_catalog) == 1 else 6
+        for q_item in queue_sorted[:max_per_track]:
+            tick = str(q_item.get("ticker", "")).replace(".NS", "")
+            trig = float(q_item.get("pivot_trigger") or q_item.get("scan_price") or 0.0)
+            scan_px = float(q_item.get("scan_price") or trig)
+            qty = int(slot_cap_est // trig) if trig > 0 else int(q_item.get("shares") or 0)
+            max_chase = round(trig * (1.0 + float(q_item.get("max_gap_pct", 0.025))), 2) if trig > 0 else 0.0
+            if qty <= 0:
+                readiness = f"⏭️ >₹{slot_cap_est:,.0f} Slot"
+            elif free_slots == 0:
+                readiness = "⏸️ Slots Full (Backup)"
+            elif not is_gtt_track:
+                readiness = "👁️ 9:20 Open Confirm"
+            else:
+                readiness = "🔥 READY (Free Slot)"
+
+            shortlist_rows.append({
+                "Track": t_label,
+                "Free": f"{free_slots}/{m_slots}",
+                "Ticker": tick,
+                "Scan Px": f"₹{scan_px:,.2f}",
+                "GTT Trigger": f"₹{trig:,.2f}" if is_gtt_track else f"9:20 Open (~₹{scan_px:,.2f})",
+                "Max Buy (+2.5%)": f"₹{max_chase:,.2f}" if is_gtt_track else f"₹{scan_px * 1.025:,.2f}",
+                "Qty (₹20k)": qty,
+                "Est Cost": f"₹{qty * trig:,.0f}" if qty > 0 else "₹0",
+                "Target": _format_target_cell(float(q_item.get("target_price", 0.0)), trig),
+                "Stop": _format_stop_cell(float(q_item.get("stop_loss", 0.0)), trig),
+                "RS": f"{float(q_item.get('composite_rs', 0.0)):+.1f}%",
+                "Status": readiness,
+            })
+
+    st.markdown("##### 📊 Track Capacity & Open Slots Summary")
+    st.dataframe(pd.DataFrame(track_status_rows), use_container_width=True, hide_index=True)
+
+    if shortlist_rows:
+        st.markdown("##### 📋 Active Track Shortlist Queue (Ordered by Composite RS)")
+        st.dataframe(pd.DataFrame(shortlist_rows), use_container_width=True, hide_index=True)
+    else:
+        st.info("No pending shortlists queued across the selected track(s) right now.")
+
+    with st.expander("🧭 Exact Daily Steps to Follow a 2-Slot or 3-Slot Track on ₹20,000", expanded=False):
+        st.markdown(
+            """
+1. **Pick 1 Track to Follow Strictly:** For `₹20,000` with lower single-stock risk, pick **Track 6 (`3-Slot @ ₹6.67k`)**, **Track 14 (`EX1 3-Slot`)**, or a **`2-Slot @ ₹10k`** track (**Track 7**, **Track 11**, **Track 13**, or **Track 16 Quick +7.5%**).
+2. **Check Evening Scan After 4:00 PM IST:** Check **Track Capacity** above — only look at tracks where **Free Slots > 0** (e.g. `1/2 Free`).
+3. **Place Overnight GTT Buy-Stop (`CNC` Delivery):** Pick the top `🔥 READY (Free Slot)` ticker with `Qty > 0` inside your slot budget. Set GTT **Trigger** (`GTT Trigger` price) and Limit up to `+0.3%` (`< Max Buy (+2.5%)`). Never chase if tomorrow opens above **Max Buy (+2.5%)**!
+4. **If Filled Live (9:15 AM – 3:30 PM IST):** Immediately set a **GTT OCO Exit** in your broker at the exact **Target** and **Stop** shown in the table (plus trail stop after +5% / 20-EMA if following Tracks 6/7/13/14).
+            """
+        )
+
+    st.divider()
+
+    # 4. Tier 2: High-Velocity Radar Watchlist (No Missed Runners)
     if radar:
-        st.subheader("📡 Tier 2: High-Velocity Radar Watchlist (Coiled Setups)")
-        st.caption("Solves the shortlisting problem: High-RS leaders coiling near 52W highs. Set a GTT Buy-Stop at the **Pivot Trigger**—when a Tier-1 holding exits, rotate capital here immediately.")
+        st.subheader("📡 Tier 2: Raw Scanner Coiled Watchlist (Feeds Tracks 1–3 & 5)")
+        st.caption(f"Broader scanner backup list (sized below for your `{active_slots}`-slot `₹{eff_slot_budget:,.0f}` budget). Track-specific final queues live in Section 3 above.")
 
         radar_table = [
             {
@@ -429,25 +570,24 @@ with tab_picks:
                 "Shortlisted": format_display_date(r.get("shortlist_date", datetime.now().strftime("%Y-%m-%d"))),
                 "Current Price": f"₹{float(r.get('current_price', 0.0)):,.2f}",
                 "Pivot Trigger (GTT)": f"₹{float(r.get('pivot_buy_stop', 0.0)):,.2f}",
+                f"Qty ({active_slots}S)": int(eff_slot_budget // float(r.get("pivot_buy_stop") or 1.0)) if float(r.get("pivot_buy_stop") or 0.0) > 0 else 0,
                 "Buy-Zone Max": f"₹{float(r.get('max_buy_zone') or float(r.get('pivot_buy_stop', 0.0)) * 1.025):,.2f}",
                 "GTT Target": _format_target_cell(float(r.get("target_price", 0.0)), float(r.get("pivot_buy_stop", 0.0)), r.get("target_pct")),
                 "Stop Loss": _format_stop_cell(float(r.get("stop_loss", 0.0)), float(r.get("pivot_buy_stop", 0.0)), r.get("stop_loss_pct")),
                 "Setup Stage": r.get("readiness", "COILING"),
                 "Comp RS": f"{float(r.get('composite_rs', 0)):+.1f}%",
-                "RS vs Nifty": f"{float(r.get('rs_vs_nifty', 0)):+.1f}%",
                 "RVOL": f"{float(r.get('rvol', 1.0)):.2f}x",
-                "Action Plan": r.get("action_plan", "Track for breakout"),
             }
             for r in sorted(radar, key=lambda x: float(x.get("composite_rs", 0.0)), reverse=True)[:15]
         ]
         st.dataframe(pd.DataFrame(radar_table), use_container_width=True, hide_index=True)
         st.info("💡 **Execution Guide**: Place a **GTT Buy-Stop** order overnight in your broker app (Zerodha, Kotak Neo, Groww) at the **Pivot Trigger** under **CNC / Delivery**. The order will **ONLY execute during live market hours (09:15 AM – 03:30 PM IST)** if the price breaks above the trigger.")
 
-    # 3B. Phase 7 Real Bhavcopy S2+R1, Group C DNA & Compounder Rockets (Tracks 6-15 Shortlist Lens)
+    # 4B. Raw Signal Pools (Phase 7 Bhavcopy S2+R1, Group C DNA & Compounder Rockets)
     if phase7_shortlist or dna_candidates or rockets:
         p7_state = phase7_regime.get("regime_state", "BULL") if phase7_regime else "—"
         with st.expander(
-            f"🏛️ Phase 7 Bhavcopy S2+R1 ({len(phase7_shortlist)} • {p7_state}) | 🧬 Challenger DNA ({len(dna_candidates)}) & 🚀 Rockets ({len(rockets)})",
+            f"🔍 Raw Signal Pools — Phase 7 Bhavcopy S2+R1 ({len(phase7_shortlist)} • {p7_state}) | 🧬 Challenger DNA ({len(dna_candidates)}) & 🚀 Rockets ({len(rockets)})",
             expanded=False,
         ):
             st.caption("Dedicated pools scanned across the full universe: Phase 7 `S2+R1` feeds Tracks 14–15 (`EX1`/`EX8`); Group C feeds Tracks 10–13; Compounder Rockets feed Tracks 6–8.")
@@ -565,15 +705,11 @@ with tab_picks:
                         m4.metric("Win Rate", f"{bt_res.get('win_rate', 0):.1f}%")
 
 # ─────────────────────────────────────────────────────────────────────────────
-# TAB 2: AUTOMATED LIVE PAPER TRACKER (22-TRACK A/B/C TOURNAMENT)
+# TAB 2: AUTOMATED LIVE PAPER TRACKER (25-TRACK A/B/C + PHASE 7 + TRACK 16)
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_paper:
     st.subheader("🛡️ Automated Paper Testing Journal")
-    st.caption("100% automated forward-tracking: All 22 tournament tracks (9 Quant EDA + 9 Legacy Twins + 4 DNA/EP Challengers) are paper-traded and audited automatically.")
-
-    @st.cache_data(ttl=15, show_spinner=False)
-    def get_fast_tournament_summary() -> dict:
-        return compute_dual_summary()
+    st.caption("100% automated forward-tracking: All 25 tournament tracks (9 Quant EDA + 9 Legacy Twins + 4 DNA/EP + 2 Phase 7 + Track 16 Quick-7.5%) are paper-traded and audited automatically on a ₹20k corpus.")
 
     force_audit_clicked = False
     r_col1, r_col2 = st.columns([3, 1])
@@ -582,7 +718,7 @@ with tab_paper:
             force_audit_clicked = True
 
     if force_audit_clicked:
-        with st.spinner("Auditing live prices, GTT triggers & stops across all 22 tracks…"):
+        with st.spinner("Auditing live prices, GTT triggers & stops across all 25 tracks…"):
             dual_summary = audit_and_update_dual_tracker()
             st.cache_data.clear()
             st.rerun()
@@ -741,7 +877,7 @@ with tab_paper:
 
     st.divider()
 
-    # Detailed Strategy Track Drilldowns (22 Tracks)
+    # Detailed Strategy Track Drilldowns (25 Tracks)
     def render_track_details(trk_data: dict, is_gtt: bool = True, is_silent: bool = False):
         desc = trk_data.get("description", "")
         if desc:
@@ -992,7 +1128,8 @@ with tab_portfolio:
     st.subheader("🎯 Instant Position Sizing Calculator")
     st.caption("Calculate exact share quantities and GTT target/stop rupee exposure for any custom rupee amount per slot:")
 
-    sim_cap = st.number_input("Rupees to deploy per position", min_value=5000.0, value=30000.0, step=5000.0)
+    default_sim_cap = max(2000.0, float(round(float(swing_capital) / max(1, active_slots), -2)))
+    sim_cap = st.number_input("Rupees to deploy per position", min_value=2000.0, value=default_sim_cap, step=1000.0)
     sizing_pool = picks if picks else radar[:5]
     if sim_cap > 0 and sizing_pool:
         if not picks:

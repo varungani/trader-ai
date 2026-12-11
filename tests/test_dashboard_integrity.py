@@ -16,6 +16,7 @@ def test_config_loads_properly():
     """Verify config.py contains required trading profiles and universe definitions."""
     import config
     assert hasattr(config, "ALLOCATION_PROFILES"), "Missing ALLOCATION_PROFILES in config"
+    assert "apex_2slot" in config.ALLOCATION_PROFILES, "Missing apex_2slot profile"
     assert "apex_3slot" in config.ALLOCATION_PROFILES, "Missing apex_3slot profile"
     assert hasattr(config, "HIGH_BETA_APEX_STOCKS"), "Missing HIGH_BETA_APEX_STOCKS"
     assert len(config.HIGH_BETA_APEX_STOCKS) >= 20, "Apex stock universe too small"
