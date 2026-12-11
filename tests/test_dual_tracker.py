@@ -271,7 +271,7 @@ def test_max_slots_and_capital_enforcement_prevents_leverage(monkeypatch):
     # Total deployed capital must not exceed TOTAL_CAPITAL (zero leverage)
     deployed = sum(t["allocated_rupees"] for t in open_trades)
     assert deployed <= TOTAL_CAPITAL
-    assert deployed >= 95000.0  # ~20k * 5
+    assert deployed >= TOTAL_CAPITAL * 0.95  # ~₹4k * 5 on ₹20k corpus
 
 
 def test_slippage_applied_on_entry_and_breakeven_lock_buffer(monkeypatch):

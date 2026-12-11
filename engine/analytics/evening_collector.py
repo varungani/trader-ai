@@ -110,7 +110,7 @@ def archive_evening_snapshot(
             "track_id": track_id,
             "track_key": track_key,
             "track_name": track_name,
-            "available_cash": t_data.get("cash_free", 100000.0),
+            "available_cash": t_data.get("cash_free", 20000.0),
             "capital_deployed": t_data.get("capital_deployed", 0.0),
             "floating_mtm_inr": t_data.get("floating_pnl_inr", 0.0),
             "realized_pnl_inr": t_data.get("realized_pnl_inr", 0.0),

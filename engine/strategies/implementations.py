@@ -639,11 +639,14 @@ class BaseApexCompounderStrategy(BaseStrategy):
             cur_px = float(a.get("current_price") or 0.0)
             pivot_trigger = float(a.get("pivot_buy_stop") or (cur_px * 1.002))
             stop_px = round(pivot_trigger * (1.0 - self.stop_loss_pct), 2)
-            alloc_amt = self.get_slot_allocation(rank_idx, rank_idx, account.capital)
+            target_px = round(pivot_trigger * (1.0 + self.target_pct), 2) if self.target_pct < 100.0 else round(pivot_trigger * 10.0, 2)
+            alloc_amt = self.get_slot_allocation(rank_idx, rank_idx, account.get_effective_capital())
             shares = int(alloc_amt // pivot_trigger) if pivot_trigger > 0 else 0
+            if shares <= 0:
+                continue
             account.pending_triggers.append(
                 self._build_gtt_order(
-                    a, today_str, pivot_trigger, round(pivot_trigger * 10.0, 2), stop_px,
+                    a, today_str, pivot_trigger, target_px, stop_px,
                     round(pivot_trigger * 1.05, 2), shares,
                     default_pattern="APEX_MONSTER_ROCKET", default_readiness="APEX_COMPOUNDER",
                 )
@@ -745,8 +748,13 @@ class BaseApexCompounderStrategy(BaseStrategy):
                     open_px=open_px,
                     slippage_pct=self.slippage_pct,
                     ignore_session_low=t1_just_locked,
-                    base_stop_label="HARD_STOP_LOSS_HIT (-7% Floor)",
+                    base_stop_label=f"HARD_STOP_LOSS_HIT (-{int(round(self.stop_loss_pct * 100))}% Floor)",
                 )
+            eff_high = cur_px if pos.days_held == 0 else (high_px if high_px > 0 else cur_px)
+            if not is_closed and self.target_pct < 100.0 and pos.target_price > 0 and (eff_high >= pos.target_price or cur_px >= pos.target_price):
+                is_closed = True
+                exit_reason = f"TARGET_HIT (+{self.target_pct * 100:.1f}% Rotate)"
+                exit_px = round(pos.target_price * (1.0 - self.slippage_pct), 2)
             if not is_closed and (
                 self.dead_money_days > 0
                 and pos.days_held >= self.dead_money_days
@@ -798,7 +806,7 @@ class ApexCompounderStrategy(BaseApexCompounderStrategy):
         "Uncapped winners. Audited +57.90% 5Y CAGR, zero losing years."
     )
     max_slots: int = 3
-    slot_capital: float = 33333.33
+    slot_capital: float = 6666.67
 
     def get_slot_allocation(self, rank_idx: int, active_slots: int, total_capital: float) -> float:
         return total_capital * (0.40 if active_slots == 0 else 0.30)
@@ -807,7 +815,7 @@ class ApexCompounderStrategy(BaseApexCompounderStrategy):
 class Conviction2SlotStrategy(BaseApexCompounderStrategy):
     """
     Track 7: 2-Slot Conviction Compounder [53.5% CAGR]
-    2 Conviction Slots (50/50 allocation = ₹50k each). Weekly 10W EMA trailing stop,
+    2 Conviction Slots (50/50 allocation = ₹10k each on ₹20k corpus). Weekly 10W EMA trailing stop,
     Base Pyramiding (+35%), -7% hard stop.
     Audited +53.49% 5Y CAGR, 4.74 Profit Factor.
     """
@@ -815,12 +823,12 @@ class Conviction2SlotStrategy(BaseApexCompounderStrategy):
     key: str = "track_conviction_2slot"
     name: str = "Track 7: 2-Slot Conviction Compounder [53.5% CAGR]"
     description: str = (
-        "2 Conviction Slots (50/50 allocation = ₹50,000 each). Weekly 10W EMA trailing stop, "
+        "2 Conviction Slots (50/50 allocation = ₹10,000 each). Weekly 10W EMA trailing stop, "
         "Base-on-Base Pyramiding (+35% size add-on when gain >= +25%), -7% hard stop. "
         "Audited +53.49% 5Y CAGR, 4.74 Profit Factor."
     )
     max_slots: int = 2
-    slot_capital: float = 50000.0
+    slot_capital: float = 10000.0
 
     def get_slot_allocation(self, rank_idx: int, active_slots: int, total_capital: float) -> float:
         return total_capital * 0.50
@@ -837,12 +845,12 @@ class ApexMonster1SlotStrategy(BaseApexCompounderStrategy):
     key: str = "track_apex_1slot"
     name: str = "Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR]"
     description: str = (
-        "Single-stock 100% conviction allocation (₹100,000 all-in) into the #1 ranked Apex Rocket in India. "
+        "Single-stock 100% conviction allocation (₹20,000 all-in) into the #1 ranked Apex Rocket in India. "
         "Multi-stage base pyramiding on floating gains with Weekly 10W EMA trailing. "
         "Audited +66.91% 5Y CAGR, 8.25 Profit Factor."
     )
     max_slots: int = 1
-    slot_capital: float = 100000.0
+    slot_capital: float = 20000.0
 
     def get_slot_allocation(self, rank_idx: int, active_slots: int, total_capital: float) -> float:
         return total_capital * 1.00
@@ -851,19 +859,19 @@ class ApexMonster1SlotStrategy(BaseApexCompounderStrategy):
 class SuperchargedMonthlySwingStrategy(BaseStrategy):
     """
     Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR]
-    4 Slots (₹25k each). 15-45 day holding period, Day 21 Stagnation Cutoff (< +3% gain),
+    4 Slots (₹5k each on ₹20k corpus). 15-45 day holding period, Day 21 Stagnation Cutoff (< +3% gain),
     and Daily 20-EMA trailing stop. Audited +25.59% 5Y CAGR, 32 trades/year.
     """
     track_id: int = 9
     key: str = "track_monthly_swing"
     name: str = "Track 9: Active 1-to-2 Month Swing Engine [25.6% CAGR]"
     description: str = (
-        "4 Slots (₹25,000 each). 15-45 day holding period, Day 21 Stagnation Cutoff (< +3% gain), "
+        "4 Slots (₹5,000 each). 15-45 day holding period, Day 21 Stagnation Cutoff (< +3% gain), "
         "and Daily 20-EMA trailing stop. Audited +25.59% 5Y CAGR, 32 trades/year."
     )
     is_silent: bool = False
     max_slots: int = 4
-    slot_capital: float = 25000.0
+    slot_capital: float = 5000.0
     stop_loss_pct: float = 0.07
     target_pct: float = 999.0
     enable_velocity_kill: bool = False
@@ -1125,7 +1133,7 @@ class BasePhase7DeliveryStrategy(BaseStrategy):
     tier_weights: Optional[tuple[float, ...]] = None
     trail_mode: str = "e20"
     max_slots: int = 3
-    slot_capital: float = 33333.33
+    slot_capital: float = 6666.67
     stop_loss_pct: float = 0.07
     target_pct: float = 999.0
     slippage_pct: float = 0.0020
@@ -1318,7 +1326,8 @@ class BasePhase7DeliveryStrategy(BaseStrategy):
             eff_capital = account.get_effective_capital()
             slot_budget = min(self.get_slot_allocation(active_cnt, active_cnt, eff_capital), cash_free)
             shares = int(slot_budget // fill_price)
-            if shares <= 0 or slot_budget < 2000.0:
+            min_budget = max(500.0, account.capital * 0.05)
+            if shares <= 0 or slot_budget < min_budget:
                 pending.status = "PENDING_SLOT_CAPACITY"
                 still_pending.append(pending)
                 continue
@@ -1460,4 +1469,33 @@ class Phase7EX8Strategy(BasePhase7DeliveryStrategy):
     regime_mode: str = "HYB_320"
     tier_weights: Optional[tuple[float, ...]] = (0.45, 0.33, 0.22)
     trail_mode: str = "runway_e50_25"
+
+
+class Quick7PctRotateStrategy(Conviction2SlotStrategy):
+    """
+    Track 16: Quick +7.5% & Move On (2-Slot) [Silent]
+    Designed for smaller ₹20k corpus (2 slots @ ₹10k = low CDSL DP drag):
+      - Quant EDA Stage-2 Shortlist + Dip/Runaway GTT hygiene + Day-10 (<+2%) dead-money rotation.
+      - NO 72h churn bleed and NO -4% tight wick stop (uses -5% close-basis stop floor).
+      - Banks 100% profit at +7.5% target and immediately rotates capital into the next setup.
+    """
+    track_id: int = 27
+    key: str = "quick_7pct_2slot"
+    name: str = "Track 16: Quick +7.5% & Move On (2S) [Silent]"
+    description: str = (
+        "[Take +7.5% Profit & Rotate | Muted] 2 Conviction Slots (₹10,000 each on ₹20k), Quant EDA Shortlist, "
+        "NO 72h churn bleed, -5% floor, Day-10 (<+2%) rotation — full 100% exit at +7.5% target."
+    )
+    is_silent: bool = True
+    shortlist_mode: str = "eda_10d"
+    max_slots: int = 2
+    slot_capital: float = 10000.0
+    target_pct: float = 0.075
+    stop_loss_pct: float = 0.05
+    enable_velocity_kill: bool = False
+    enable_t1_harvest: bool = False
+    enable_dip_kill: bool = True
+    enable_runaway_kill: bool = True
+    dead_money_days: int = 10
+    dead_money_min_pnl: float = 2.0
 

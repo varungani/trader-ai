@@ -312,9 +312,9 @@ def test_breadth_shield_blocks_entry_below_45_pct(monkeypatch):
 
 
 def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
-    """Verify full 24-track matrix (9 Tech B EDA + 9 Tech A Legacy + 4 Tech C + 2 Phase 7 Shadows), all benchmarks Telegram-muted."""
+    """Verify full 25-track matrix (9 Tech B EDA + 9 Tech A Legacy + 4 Tech C + 3 Phase 7/Quick Challengers), all benchmarks Telegram-muted."""
     all_strats = default_registry.all()
-    assert len(all_strats) == 24
+    assert len(all_strats) == 25
 
     b_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id <= 9]
     a_tracks = [s for s in all_strats if s.legacy_mode]
@@ -323,7 +323,7 @@ def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
     assert len(b_tracks) == 9
     assert len(a_tracks) == 9
     assert len(c_tracks) == 4
-    assert len(p7_tracks) == 2
+    assert len(p7_tracks) == 3
 
     for b_s in b_tracks:
         a_s = default_registry.get(f"{b_s.key}_legacy")
@@ -340,8 +340,8 @@ def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
         assert c_s.enable_runaway_kill is True
 
     for p7_s in p7_tracks:
-        assert p7_s.is_silent is True, f"Phase 7 shadow {p7_s.key} must stay Telegram-muted!"
-        assert p7_s.shortlist_mode == "phase7"
+        assert p7_s.is_silent is True, f"Phase 7 / Quick challenger {p7_s.key} must stay Telegram-muted!"
+        assert p7_s.shortlist_mode in ("phase7", "eda_10d")
 
 
 def test_group_c_challengers_dip_kill_runaway_kill_and_day10_rotation(monkeypatch):

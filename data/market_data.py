@@ -267,8 +267,9 @@ def fetch_live_quote(ticker: str) -> dict:
 def fetch_index_data(index_symbol: str, period: str = "1y") -> pd.DataFrame:
     """
     Fetch historical data for a market index with ETF and cache fallbacks.
+    Uses force_live=True (15m cached) so ^NSEI never stalls on stale pickle snapshots.
     """
-    df = fetch_stock_history(index_symbol, period=period)
+    df = fetch_stock_history(index_symbol, period=period, force_live=True)
     if df.empty:
         fallbacks = {
             "^NSEI": "NIFTYBEES.NS",
@@ -284,7 +285,9 @@ def fetch_index_data(index_symbol: str, period: str = "1y") -> pd.DataFrame:
         }
         fallback_sym = fallbacks.get(index_symbol)
         if fallback_sym:
-            df = fetch_stock_history(fallback_sym, period=period)
+            df = fetch_stock_history(fallback_sym, period=period, force_live=True)
+    if df.empty:
+        df = _get_cached_history(index_symbol, period=period)
     if df.empty:
         df = _get_cached_history("^NSEI", period=period)
     return df

@@ -114,11 +114,11 @@ RISK_CONFIG = {
     "stop_loss_basis": "daily_close", # Daily close basis prevents getting wicked out by intraday volatility
 }
 
-# ─── High-Velocity Swing & Forward Tournament Architecture (5 Slots @ ₹20k) ─────
+# ─── High-Velocity Swing & Forward Tournament Architecture (5 Slots @ ₹4k on ₹20k Corpus) ─────
 TOURNAMENT_CONFIG = {
-    "total_capital": 100000.0,
+    "total_capital": 20000.0,
     "max_slots": 5,
-    "slot_capital": 20000.0,
+    "slot_capital": 4000.0,
     "target_pct": 0.12,               # +12.0% profit target (T2 Runner)
     "stop_loss_pct": 0.04,            # -4.0% base stop loss
     "breakeven_trigger_pct": 0.05,    # +5.0% gain to trigger breakeven lock & T1 partial harvest

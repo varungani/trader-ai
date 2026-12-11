@@ -67,8 +67,8 @@ def run_once(market_hours_only: bool = False) -> dict:
         print(f"   • Closed Trades : {track_data.get('closed_count', 0)} completed")
         print(f"   • Win Rate      : {track_data.get('win_rate', 0.0):.1f}%")
         print(f"   • Profit Factor : {track_data.get('profit_factor', 1.0):.2f}")
-        print(f"   • Net P&L (INR) : ₹{track_data.get('total_pnl_inr', 0.0):+,.2f} ({track_data.get('total_pnl_pct', 0.0):+.2f}% on ₹100k, {track_data.get('roc_deployed_pct', 0.0):+.2f}% on deployed)")
-        print(f"   • Available Cash: ₹{track_data.get('cash_free', 100000.0):,.2f}")
+        print(f"   • Net P&L (INR) : ₹{track_data.get('total_pnl_inr', 0.0):+,.2f} ({track_data.get('total_pnl_pct', 0.0):+.2f}% on ₹20k, {track_data.get('roc_deployed_pct', 0.0):+.2f}% on deployed)")
+        print(f"   • Available Cash: ₹{track_data.get('cash_free', 20000.0):,.2f}")
         if track_data.get("open_trades"):
             print("   Active Positions:")
             for t in track_data["open_trades"]:
@@ -258,7 +258,7 @@ def run_hawk_surveillance(
                         ceiling = float(p.get("max_buy_zone") or round(pivot * 1.015, 2))
                         target_px = float(p.get("target_price") or round(pivot * 1.12, 2))
                         stop_px = float(p.get("stop_loss") or round(pivot * 0.96, 2))
-                        shares = int(p.get("shares") or (20000 // cur_px if cur_px > 0 else 0))
+                        shares = int(p.get("shares") or (4000 // cur_px if cur_px > 0 else 0))
 
                         # Trigger live buy signal ONLY if price is within the disciplined buy zone [pivot * 0.995, ceiling]
                         if cur_px >= pivot * 0.995 and cur_px <= ceiling:

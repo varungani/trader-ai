@@ -149,8 +149,8 @@ with st.sidebar:
     swing_capital = st.number_input(
         "Active Capital (INR)",
         min_value=10000.0,
-        value=float(MONTHLY_STOCK_BUDGET if MONTHLY_STOCK_BUDGET >= 10000 else 100000.0),
-        step=10000.0,
+        value=float(os.getenv("SWING_CORPUS", "20000")),
+        step=5000.0,
         format="%.0f",
         help="Capital allocated across execution slots during a live scan",
     )
@@ -616,12 +616,13 @@ with tab_paper:
     t13 = dual_summary.get("track_c_dna_2slot_t1", dual_summary.get("track_13", {}))
     t14 = dual_summary.get("phase7_ex1_20ema_3slot", dual_summary.get("track_14", {}))
     t15 = dual_summary.get("phase7_ex8_hyb_tier_50ema", dual_summary.get("track_15", {}))
+    t16 = dual_summary.get("quick_7pct_2slot", dual_summary.get("track_16", {}))
 
     with r_col1:
         st.info(
             f"### {dual_summary.get('winner', 'TIE (Evaluating)')}\n\n"
             f"Last auto-audited: **{dual_summary.get('updated_at')}** | "
-            "**24-Track Tournament**: 9 Quant EDA (Tech B) + 9 Legacy Twins (Tech A, Muted) + 4 DNA/EP Challengers (Tech C, Muted) + 2 Phase 7 Bhavcopy Shadows (`EX1`/`EX8`, Muted)."
+            "**25-Track Tournament (₹20k Corpus)**: 9 Quant EDA (Tech B) + 9 Legacy Twins (Tech A, Muted) + 4 DNA/EP Challengers (Tech C, Muted) + 2 Phase 7 Shadows (`EX1`/`EX8`) + `Track 16 (+7.5% Rotate)`."
         )
 
     # 📖 Order & Table Guide for User Clarity
@@ -685,7 +686,7 @@ with tab_paper:
             "Live P&L (INR)": f"₹{c_pnl:+,.2f} ({c_d.get('total_pnl_pct', 0.0):+.2f}%)",
             "Open / Cls / Pend": f"{c_d.get('open_count', 0)}/{c_d.get('closed_count', 0)}/{c_d.get('pending_count', 0)}",
             "Win Rate": f"{c_d.get('win_rate', 0.0):.1f}%" if c_d.get("closed_count", 0) > 0 else "—",
-            "Free Cash": f"₹{c_d.get('cash_free', 100000.0):,.0f}",
+            "Free Cash": f"₹{c_d.get('cash_free', 20000.0):,.0f}",
         })
     st.dataframe(pd.DataFrame(c_rows), use_container_width=True, hide_index=True)
 
@@ -724,7 +725,7 @@ with tab_paper:
     _render_scorecard(sc12, "🌊 Track 12: DNA Monthly", "Part-A DNA 4-Slot Swing [21.1% CAGR]. Day-21 stagnation + Daily 20-EMA trail.", t12, muted=True)
     _render_scorecard(sc13, "🎯 Track 13: DNA High-Win", "DNA 2-Slot T1+BE [59.3% WR | 26.5% CAGR]. Banks 50% at +5% + locks +0.6% BE.", t13, muted=True)
 
-    st.markdown("### 🏛️ Phase 7 Shadow Challengers: Real NSE Bhavcopy `S2+R1` + `G4/G7` Regime")
+    st.markdown("### 🏛️ Phase 7 Shadow Challengers & Quick +7.5% Harvest (`₹20k` Corpus)")
     p7_reg = dual_summary.get("phase7_regime") or brief.get("phase7_regime") or {}
     if p7_reg:
         st.caption(
@@ -733,9 +734,10 @@ with tab_paper:
             f"Mid/Nifty 20D RoC: `{p7_reg.get('mid_nifty_roc20_pct', 0.0):+.2f}%` | "
             f"Allowed Slots (`EX1`/`EX8`): `{p7_reg.get('recommended_slots_ex1', 3)}/{p7_reg.get('recommended_slots_ex8', 3)}`"
         )
-    sc14, sc15 = st.columns(2)
+    sc14, sc15, sc16 = st.columns(3)
     _render_scorecard(sc14, "🚀 Track 14 (EX1): S2+R1 G4 20-EMA", "Bhavcopy S2+R1 [42.8% 10Y CAGR]. G4 (3/0), Late-9 confirm, 2.5x ATR stop, Daily 20-EMA trail.", t14, muted=True)
     _render_scorecard(sc15, "🛡️ Track 15 (EX8): Hyb Tier 50-EMA", "Bhavcopy S2+R1 [37.4% CAGR | -30.2% DD]. Hyb G4/G7 (3/2/0), 45/33/22 tiers, +25% 50-EMA runway.", t15, muted=True)
+    _render_scorecard(sc16, "⚡ Track 16: Quick +7.5% & Rotate", "2 Slots @ ₹10k. Quant EDA shortlist, NO 72h churn, -5% floor, Day-10 (<+2%) cut, +7.5% full exit.", t16, muted=True)
 
     st.divider()
 
@@ -746,8 +748,8 @@ with tab_paper:
             st.info(f"**Strategy Blueprint**: {desc}")
 
         m_c1, m_c2, m_c3, m_c4, m_c5, m_c6 = st.columns(6)
-        m_c1.metric("Compounded Equity", f"₹{trk_data.get('effective_capital', 100000.0):,.2f}")
-        m_c2.metric("Available Cash", f"₹{trk_data.get('cash_free', 100000.0):,.2f}")
+        m_c1.metric("Compounded Equity", f"₹{trk_data.get('effective_capital', 20000.0):,.2f}")
+        m_c2.metric("Available Cash", f"₹{trk_data.get('cash_free', 20000.0):,.2f}")
         m_c3.metric("Capital Deployed", f"₹{trk_data.get('capital_deployed', 0.0):,.2f}")
         m_c4.metric("Realized P&L", f"₹{trk_data.get('realized_pnl_inr', 0.0):+,.2f}")
         m_c5.metric("Floating MTM", f"₹{trk_data.get('floating_pnl_inr', 0.0):+,.2f}")
@@ -872,7 +874,7 @@ with tab_paper:
         "👑 Track 8: 1-Slot Apex Rocket (66.9%)",
         "🌊 Track 9: Active 1-2M Swing (25.6%)",
         "🧬 Group C: DNA & Day-10 (10–13)",
-        "🏛️ Phase 7: EX1 & EX8 Shadows (14–15)",
+        "🏛️ Phase 7 & Quick +7.5% (14–16)",
         "🥇 Track 1: Algo 4 (20-EMA Bounce)",
         "🚀 Track 2: Algo 1 (Morning Ignition)",
         "⚡ Track 3: Algo 5 (52W Breakaway Blast)",
@@ -899,10 +901,11 @@ with tab_paper:
             with st.expander(c_title, expanded=(c_title.startswith("👑") or c_title.startswith("🔥"))):
                 render_track_details(c_d, is_gtt=True, is_silent=True)
     with tab_trkp7:
-        st.markdown("#### 🏛️ Phase 7 Shadow Challengers: Official NSE Bhavcopy `S2+R1` + `G4/G7` Macro Regime")
+        st.markdown("#### 🏛️ Phase 7 Shadows & Quick +7.5% Harvest (`₹20k` Corpus)")
         for p7_title, p7_d in [
             ("🚀 Track 14 (EX1): S2+R1 G4 20-EMA (3-Slot) [42.8% 10Y CAGR | PF 2.42]", t14),
             ("🛡️ Track 15 (EX8): S2+R1 Hyb Tiered 50-EMA [37.4% CAGR | -30.2% DD]", t15),
+            ("⚡ Track 16: Quick +7.5% & Move On (2-Slot @ ₹10k | No 72h Churn)", t16),
         ]:
             with st.expander(p7_title, expanded=True):
                 render_track_details(p7_d, is_gtt=True, is_silent=True)

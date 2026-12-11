@@ -342,9 +342,9 @@ class PortfolioAccount:
     """
     name: str = ""
     description: str = ""
-    capital: float = 100000.0
+    capital: float = 20000.0
     max_slots: int = 5
-    slot_capital: float = 20000.0
+    slot_capital: float = 4000.0
     positions: List[Position] = field(default_factory=list)
     closed_trades: List[Dict[str, Any]] = field(default_factory=list)
     pending_triggers: List[GTTOrder] = field(default_factory=list)
@@ -369,8 +369,9 @@ class PortfolioAccount:
         if len(self.positions) >= self.max_slots:
             return False, f"All {self.max_slots} slots full ({len(self.positions)} active)."
         cash = self.get_free_cash()
-        if cash < 5000.0:
-            return False, f"Insufficient free cash (Free: ₹{cash:.2f}, Min: ₹5,000.00)."
+        min_cash = min(1000.0, max(500.0, self.capital * 0.05))
+        if cash < min_cash:
+            return False, f"Insufficient free cash (Free: ₹{cash:.2f}, Min: ₹{min_cash:,.2f})."
         return True, ""
 
     def to_dict(self) -> Dict[str, Any]:
@@ -393,9 +394,9 @@ class PortfolioAccount:
         acc = cls(
             name=data.get("name", ""),
             description=data.get("description", ""),
-            capital=float(data.get("capital", 100000.0)),
+            capital=float(data.get("capital", 20000.0)),
             max_slots=int(data.get("max_slots", 5)),
-            slot_capital=float(data.get("slot_capital", 20000.0)),
+            slot_capital=float(data.get("slot_capital", 4000.0)),
             closed_trades=data.get("closed_trades", []),
             aborted_trades=data.get("aborted_trades", []),
         )

@@ -233,6 +233,7 @@ def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp
     import engine.dual_tracker as dt
     test_tracker_file = str(tmp_path / "dual_tracker.json")
     monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
+    monkeypatch.setattr("engine.domain.models.count_trading_days", lambda s, e: 2)
 
     tracker = dt._default_tracker_state()
     tracker["option_2"]["open_trades"] = [

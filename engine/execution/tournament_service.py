@@ -13,6 +13,7 @@ from typing import Dict, Any, Optional, Callable
 
 from engine.domain.models import PortfolioAccount
 from engine.strategies.registry import StrategyRegistry, default_registry
+from config import TOURNAMENT_CONFIG
 from data.market_calendar import get_ist_now, is_trading_day
 
 logger = logging.getLogger(__name__)
@@ -30,12 +31,13 @@ class TournamentService:
 
     def initialize_default(self) -> None:
         """Initializes empty accounts for all registered strategies."""
+        default_cap = float(TOURNAMENT_CONFIG.get("total_capital", 20000.0))
         self.accounts.clear()
         for strat in self.registry.all():
             self.accounts[strat.key] = PortfolioAccount(
                 name=strat.name,
                 description=strat.description,
-                capital=100000.0,
+                capital=default_cap,
                 max_slots=getattr(strat, "max_slots", 5),
                 slot_capital=strat.slot_capital,
             )
@@ -60,7 +62,7 @@ class TournamentService:
                 self.accounts[strat.key] = PortfolioAccount(
                     name=strat.name,
                     description=strat.description,
-                    capital=100000.0,
+                    capital=float(TOURNAMENT_CONFIG.get("total_capital", 20000.0)),
                     max_slots=getattr(strat, "max_slots", 5),
                     slot_capital=strat.slot_capital,
                 )
@@ -279,5 +281,6 @@ class TournamentService:
             # Phase 7 Bhavcopy S2+R1 Shadow Track Aliases (Tracks 14 - 15)
             "track_14": track_stats.get("phase7_ex1_20ema_3slot", {}),
             "track_15": track_stats.get("phase7_ex8_hyb_tier_50ema", {}),
+            "track_16": track_stats.get("quick_7pct_2slot", {}),
             "phase7_regime": self.extra_meta.get("phase7_regime", {}),
         }

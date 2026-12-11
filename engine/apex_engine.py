@@ -110,7 +110,7 @@ def _hit_to_radar_candidate(h: dict, market_breadth_pct: float) -> dict:
 
 
 def run_apex_scan(
-    capital: float = 100000.0,
+    capital: float = 20000.0,
     top_slots: int = 5,
     radar_slots: int = 20,
     universe_preset: str = "nifty500",
@@ -394,10 +394,10 @@ if __name__ == "__main__":
     import json
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description="TraderAI Apex High-Velocity Scanner")
-    parser.add_argument("--queue-picks", action="store_true", help="Route scanned picks & radar into all 22 tournament tracks")
+    parser.add_argument("--queue-picks", action="store_true", help="Route scanned picks & radar into all 25 tournament tracks")
     args = parser.parse_args()
 
-    res = run_apex_scan(capital=100000.0, top_slots=5, radar_slots=20)
+    res = run_apex_scan(capital=20000.0, top_slots=5, radar_slots=20)
 
     # Persist latest scan to data/latest_scan.json for instantaneous dashboard load
     try:
@@ -418,7 +418,7 @@ if __name__ == "__main__":
                 phase7_shortlist=res.get("phase7_shortlist"),
                 phase7_regime=res.get("phase7_regime"),
             )
-            print("✅ Queued picks, radar, DNA & Phase 7 S2+R1 challengers across all 24 tournament tracks.")
+            print("✅ Queued picks, radar, DNA, Phase 7 & Quick-7.5% across all 25 tournament tracks.")
         except Exception as q_err:
             print(f"Warning: could not queue picks into dual tracker: {q_err}")
 

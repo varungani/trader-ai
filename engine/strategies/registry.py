@@ -22,6 +22,7 @@ from engine.strategies.implementations import (
     DNA2SlotHighWinStrategy,
     Phase7EX1Strategy,
     Phase7EX8Strategy,
+    Quick7PctRotateStrategy,
 )
 
 
@@ -75,6 +76,7 @@ class StrategyRegistry:
         for phase7_cls in (
             Phase7EX1Strategy,
             Phase7EX8Strategy,
+            Quick7PctRotateStrategy,
         ):
             reg.register(phase7_cls(legacy_mode=False))
 
