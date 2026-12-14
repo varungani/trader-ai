@@ -11,7 +11,7 @@ from datetime import date, datetime, time as dtime
 from typing import Dict, Any, List, Optional, Callable, Tuple
 
 from engine.domain.models import PortfolioAccount, GTTOrder, Position
-from data.market_data import fetch_live_quote, _get_cached_history
+from data.market_data import fetch_live_quote, fetch_stock_history, _get_cached_history
 from data.market_calendar import get_market_status, is_trading_day, get_ist_now, count_trading_days
 
 logger = logging.getLogger(__name__)
@@ -294,16 +294,24 @@ class BaseStrategy(ABC):
             cur_px = float(quote.get("price") or 0.0)
             high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
             low_px = float(quote.get("day_low") or quote.get("low") or 0.0)
-            if cur_px <= 0:
-                df = _get_cached_history(ticker, "5d")
-                if not df.empty:
+            q_date = str(quote.get("quote_date") or "")[:10]
+            stale_q = bool(quote.get("is_stale")) or (bool(q_date) and bool(shortlist_d) and q_date < str(shortlist_d)[:10])
+            if stale_q or cur_px <= 0:
+                df = fetch_stock_history(ticker, period="5d", force_live=True)
+                if df is not None and not df.empty:
+                    import pandas as pd
+                    df = df.copy()
                     df.columns = [str(c).title() for c in df.columns]
-                    cur_px = float(df["Close"].iloc[-1])
-                    high_px = float(df["High"].iloc[-1])
-                    low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else 0.0
-                else:
-                    cur_px = float(pending.scan_price)
-                    high_px = cur_px
+                    last_dt = pd.Timestamp(df.index[-1]).date()
+                    if (today - last_dt).days <= 5 and (not shortlist_d or last_dt.strftime("%Y-%m-%d") >= str(shortlist_d)[:10]):
+                        cur_px = float(df["Close"].iloc[-1])
+                        high_px = float(df["High"].iloc[-1])
+                        low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else 0.0
+                        stale_q = False
+
+            if stale_q or cur_px <= 0:
+                still_pending.append(pending)
+                continue
 
             can_exec, fill_ts = can_trigger_breakout(shortlist_d, force_market_open)
 

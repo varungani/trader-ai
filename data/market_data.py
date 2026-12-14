@@ -234,14 +234,50 @@ def fetch_live_quote(ticker: str) -> dict:
                 "day_low": fast_info.get("dayLow", 0),
                 "volume": fast_info.get("lastVolume", 0),
                 "market_cap": fast_info.get("marketCap", 0),
+                "quote_date": datetime.now().strftime("%Y-%m-%d"),
             }
             _QUOTE_CACHE[ticker] = (now_ts, quote)
             return dict(quote)
     except Exception as e:
-        logger.debug(f"Live quote failed for {ticker}: {e}")
+        logger.debug(f"Live fast_info failed for {ticker}: {e}")
+
+    # Secondary live fallback: fetch 5d OHLCV bar directly from Yahoo before touching static pickle cache
+    try:
+        df_live = yf.Ticker(ticker).history(period="5d", interval="1d")
+        if df_live is not None and not df_live.empty and "Close" in df_live.columns:
+            last_dt = pd.Timestamp(df_live.index[-1]).date()
+            if (datetime.now().date() - last_dt).days <= 5:
+                last_close = float(df_live["Close"].iloc[-1])
+                prev_close = float(df_live["Close"].iloc[-2]) if len(df_live) > 1 else last_close
+                open_px = float(df_live["Open"].iloc[-1]) if "Open" in df_live.columns else last_close
+                high_px = float(df_live["High"].iloc[-1]) if "High" in df_live.columns else last_close
+                low_px = float(df_live["Low"].iloc[-1]) if "Low" in df_live.columns else last_close
+                vol = float(df_live["Volume"].iloc[-1]) if "Volume" in df_live.columns else 0.0
+                quote = {
+                    "symbol": ticker,
+                    "price": round(last_close, 2),
+                    "previous_close": round(prev_close, 2),
+                    "open": round(open_px, 2),
+                    "high": round(high_px, 2),
+                    "low": round(low_px, 2),
+                    "day_high": round(high_px, 2),
+                    "day_low": round(low_px, 2),
+                    "volume": int(vol),
+                    "market_cap": int(last_close * vol * 50),
+                    "quote_date": last_dt.strftime("%Y-%m-%d"),
+                }
+                _QUOTE_CACHE[ticker] = (now_ts, quote)
+                return dict(quote)
+    except Exception as e:
+        logger.debug(f"Live 5d history fallback failed for {ticker}: {e}")
 
     df = _get_cached_history(ticker, period="5d")
     if not df.empty and "Close" in df.columns:
+        last_dt = pd.Timestamp(df.index[-1]).date()
+        is_stale_bar = (datetime.now().date() - last_dt).days > 5
+        if is_stale_bar:
+            logger.warning(f"⚠️ Ignoring stale local cache ({last_dt}) for {ticker}; live quote unavailable.")
+            return {"symbol": ticker, "error": "Quote unavailable (stale cache)", "is_stale": True, "quote_date": last_dt.strftime("%Y-%m-%d")}
         last_close = float(df["Close"].iloc[-1])
         prev_close = float(df["Close"].iloc[-2]) if len(df) > 1 else last_close
         open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else last_close
@@ -259,9 +295,10 @@ def fetch_live_quote(ticker: str) -> dict:
             "day_low": round(low_px, 2),
             "volume": int(vol),
             "market_cap": int(last_close * vol * 50),
+            "quote_date": last_dt.strftime("%Y-%m-%d"),
         }
 
-    return {"symbol": ticker, "error": "Quote unavailable"}
+    return {"symbol": ticker, "error": "Quote unavailable", "is_stale": True}
 
 
 def fetch_index_data(index_symbol: str, period: str = "1y") -> pd.DataFrame:

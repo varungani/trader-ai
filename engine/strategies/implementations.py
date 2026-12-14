@@ -206,18 +206,28 @@ class BaseApexCompounderStrategy(BaseStrategy):
             open_px = float(quote.get("open") or 0.0)
             high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
             low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
-            if cur_px <= 0:
-                df = _get_cached_history(ticker, "5d")
-                if not df.empty:
+            q_date = str(quote.get("quote_date") or "")[:10]
+            stale_q = bool(quote.get("is_stale")) or (bool(q_date) and bool(pos.entry_date) and q_date < str(pos.entry_date)[:10])
+
+            if stale_q or cur_px <= 0:
+                df = fetch_stock_history(ticker, period="5d", force_live=True)
+                if df is not None and not df.empty:
+                    import pandas as pd
+                    df = df.copy()
                     df.columns = [str(c).title() for c in df.columns]
-                    cur_px = float(df["Close"].iloc[-1])
-                    open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
-                    high_px = float(df["High"].iloc[-1])
-                    low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
-                else:
-                    cur_px = pos.entry_price
-                    high_px = pos.entry_price
-                    low_px = pos.entry_price
+                    last_dt = pd.Timestamp(df.index[-1]).date()
+                    is_fresh = (today - last_dt).days <= 5 and (not pos.entry_date or last_dt.strftime("%Y-%m-%d") >= str(pos.entry_date)[:10])
+                    if is_fresh:
+                        cur_px = float(df["Close"].iloc[-1])
+                        open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
+                        high_px = float(df["High"].iloc[-1])
+                        low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
+                        stale_q = False
+
+            if stale_q or cur_px <= 0:
+                logger.warning(f"⏸️ [Skipping Stale/Offline Open Audit] {ticker}: live quote unavailable (keeping position untouched).")
+                still_open.append(pos)
+                continue
 
             pos.update_quote(cur_px, high_px, low_px, today)
             gain_pct = (cur_px / pos.entry_price - 1.0) if pos.entry_price > 0 else 0.0

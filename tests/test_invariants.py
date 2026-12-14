@@ -285,3 +285,64 @@ def test_t1_harvest_same_bar_ignores_stale_earlier_low_but_respects_gap_down(tmp
     closed = updated2["track_c_dna_2slot_t1"]["closed_trades"]
     assert len(closed) == 1
     assert closed[0]["exit_price"] == round(2200.0 * (1.0 - 0.0025), 2)
+
+
+def test_stale_cache_quote_never_false_triggers_stop_loss(tmp_path, monkeypatch):
+    """
+    Regression (Dec 14 incident): If fetch_live_quote falls offline/fails or returns a stale
+    pre-entry quote_date (e.g. 2026-11-20), audit_open_positions MUST keep positions open rather
+    than triggering bogus stop-losses on weeks-old prices.
+    """
+    import pandas as pd
+    import engine.dual_tracker as dt
+    import engine.strategies.implementations as impl_mod
+
+    test_tracker_file = str(tmp_path / "dual_tracker.json")
+    monkeypatch.setattr(dt, "TRACKER_FILE", test_tracker_file)
+    monkeypatch.setattr("engine.domain.models.count_trading_days", lambda s, e: 1)
+    monkeypatch.setattr(impl_mod, "fetch_stock_history", lambda *a, **k: pd.DataFrame())
+
+    tracker = dt._default_tracker_state()
+    tracker["track_conviction_2slot"]["open_trades"] = [
+        {
+            "ticker": "CYIENT.NS",
+            "name": "CYIENT",
+            "shortlist_date": "2026-12-11",
+            "fill_date": "2026-12-14 09:30",
+            "entry_date": "2026-12-14",
+            "entry_price": 1445.76,
+            "current_price": 1465.20,
+            "target_price": 14457.60,
+            "stop_loss": 1341.20,
+            "shares": 6,
+            "orig_shares": 6,
+            "allocated_rupees": 8674.56,
+            "status": "TRIGGERED_ACTIVE",
+            "days_held": 1,
+        }
+    ]
+    tracker["track_conviction_2slot"]["pending_triggers"] = []
+    dt._save_tracker(tracker)
+
+    # Case 1: Explicitly flagged stale/unavailable quote
+    monkeypatch.setattr(
+        impl_mod,
+        "fetch_live_quote",
+        lambda t: {"symbol": t, "error": "Quote unavailable", "is_stale": True},
+    )
+    dt.audit_and_update_dual_tracker(force_market_open=True)
+    res1 = dt._load_tracker()
+    assert len(res1["track_conviction_2slot"]["open_trades"]) == 1
+    assert len(res1["track_conviction_2slot"]["closed_trades"]) == 0
+
+    # Case 2: Quote carries pre-entry date (2026-11-20) at a much lower historical price
+    monkeypatch.setattr(
+        impl_mod,
+        "fetch_live_quote",
+        lambda t: {"symbol": t, "price": 1155.5, "open": 1124.0, "day_low": 1109.5, "quote_date": "2026-11-20"},
+    )
+    dt.audit_and_update_dual_tracker(force_market_open=True)
+    res2 = dt._load_tracker()
+    assert len(res2["track_conviction_2slot"]["open_trades"]) == 1
+    assert len(res2["track_conviction_2slot"]["closed_trades"]) == 0
+    assert res2["track_conviction_2slot"]["open_trades"][0]["current_price"] == 1465.20
