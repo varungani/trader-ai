@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 19:20:40",
+  "updated_at": "2026-12-15 07:00:12",
   "track": {
     "name": "Track 16: Quick +7.5% & Move On (2S) [Silent]",
     "description": "[Take +7.5% Profit & Rotate | Muted] 2 Conviction Slots (\u20b910,000 each on \u20b920k), Quant EDA Shortlist, NO 72h churn bleed, -5% floor, Day-10 (<+2%) rotation \u2014 full 100% exit at +7.5% target.",
@@ -7,35 +7,6 @@
     "max_slots": 2,
     "slot_capital": 10000.0,
     "pending_triggers": [
-      {
-        "ticker": "SUBEXLTD.NS",
-        "name": "SUBEXLTD",
-        "shortlist_date": "2026-12-14",
-        "log_date": "2026-12-14",
-        "fill_date": "",
-        "scan_price": 22.01,
-        "pivot_trigger": 22.4,
-        "target_price": 24.08,
-        "stop_loss": 21.28,
-        "breakeven_lock": 23.52,
-        "shares": 446,
-        "planned_rupees": 9990.4,
-        "status": "PENDING_BREAKOUT_TRIGGER",
-        "pattern": "INSTITUTIONAL_IGNITION",
-        "readiness": "APEX_COMPOUNDER",
-        "sector": "General",
-        "composite_rs": 44.64,
-        "clv": 0.864,
-        "vol_asym": 5.02,
-        "market_breadth_pct": 50.8,
-        "natr14": 6.04,
-        "avg_value_cr": 26.48,
-        "gap_pct": 1.32,
-        "rs_pct_rank": 99.7,
-        "max_gap_pct": 0.025,
-        "atr14": 0.0,
-        "s2_bal_score": 0.0
-      },
       {
         "ticker": "CYIENT.NS",
         "name": "CYIENT",
