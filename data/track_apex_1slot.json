@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15 07:00:12",
+  "updated_at": "2026-12-15 07:02:31",
   "track": {
     "name": "Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR]",
     "description": "Single-stock 100% conviction allocation (\u20b920,000 all-in) into the #1 ranked Apex Rocket in India. Multi-stage base pyramiding on floating gains with Weekly 10W EMA trailing. Audited +66.91% 5Y CAGR, 8.25 Profit Factor.",
@@ -510,7 +510,7 @@
         "fill_date": "2026-11-26 09:30",
         "entry_date": "2026-11-26",
         "entry_price": 11763.39,
-        "current_price": 12852.0,
+        "current_price": 12856.0,
         "target_price": 11763390.0,
         "stop_loss": 10939.95,
         "breakeven_lock": 12351.56,
@@ -518,8 +518,8 @@
         "shares": 1,
         "orig_shares": 1,
         "allocated_rupees": 11763.39,
-        "pnl_pct": 9.25,
-        "pnl_rupees": 1088.61,
+        "pnl_pct": 9.29,
+        "pnl_rupees": 1092.61,
         "pattern": "PRE_IGNITION_COIL",
         "sector": "Pharma",
         "status": "TRIGGERED_ACTIVE",
