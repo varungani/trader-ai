@@ -141,3 +141,13 @@ date,track_id,track_key,track_name,available_cash,capital_deployed,floating_mtm_
 2026-12-17,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],5912.77,14175.08,-256.08,87.85,-168.23,-0.84,-1.19,2,7,1,100.0,99.0
 2026-12-17,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],11603.48,8686.68,-54.68,290.16,235.48,1.18,2.71,1,4,3,66.7,4.04
 2026-12-17,27,quick_7pct_2slot,Track 16: Quick +7.5% & Move On (2S) [Silent],668.69,19331.31,997.77,0.0,997.77,4.99,5.16,2,5,0,0.0,1.0
+2026-12-18,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],4424.69,15575.31,214.09,0.0,214.09,1.07,1.37,3,23,0,0.0,1.0
+2026-12-18,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],3252.4,16747.6,662.6,0.0,662.6,3.31,3.96,2,23,0,0.0,1.0
+2026-12-18,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],8236.61,11763.39,1011.61,0.0,1011.61,5.06,8.6,1,23,0,0.0,1.0
+2026-12-18,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],1154.25,18845.75,1157.65,0.0,1157.65,5.79,6.14,3,46,0,0.0,1.0
+2026-12-18,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],341.59,19658.41,1514.59,0.0,1514.59,7.57,7.7,2,33,0,0.0,1.0
+2026-12-18,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,1558.19,0.0,1558.19,7.79,7.8,1,18,0,0.0,1.0
+2026-12-18,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],7407.93,12770.95,579.05,178.88,757.93,3.79,5.93,1,2,1,100.0,99.0
+2026-12-18,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],5912.77,14175.08,-73.98,87.85,13.87,0.07,0.1,2,6,1,100.0,99.0
+2026-12-18,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],11603.48,8686.68,97.32,290.16,387.48,1.94,4.46,1,2,3,66.7,4.04
+2026-12-18,27,quick_7pct_2slot,Track 16: Quick +7.5% & Move On (2S) [Silent],2490.19,18174.13,55.17,664.32,719.49,3.6,3.96,2,3,1,100.0,99.0
