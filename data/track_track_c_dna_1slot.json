@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 10:13:19",
+  "updated_at": "2026-12-23 17:15:35",
   "track": {
     "name": "Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent]",
     "description": "[Tech C - Part-A DNA Shortlist + EP + GTT Hygiene | Muted] Mid/smallcap super-movers (\u20b92-75 Cr/day), dist200 >= 25%, NATR >= 2.5%, Episodic Pivots (+4-12%), Dip/Runaway GTT discard, Day-10 dead-money rotation.",
@@ -35,6 +35,35 @@
         "max_gap_pct": 0.025,
         "atr14": 53.32,
         "s2_bal_score": 68.66
+      },
+      {
+        "ticker": "CYIENTDLM.NS",
+        "name": "CYIENTDLM",
+        "shortlist_date": "2026-12-23",
+        "log_date": "2026-12-23",
+        "fill_date": "",
+        "scan_price": 962.75,
+        "pivot_trigger": 988.45,
+        "target_price": 9884.5,
+        "stop_loss": 919.26,
+        "breakeven_lock": 1037.87,
+        "shares": 20,
+        "planned_rupees": 19769.0,
+        "status": "PENDING_BREAKOUT_TRIGGER",
+        "pattern": "INSTITUTIONAL_IGNITION",
+        "readiness": "APEX_COMPOUNDER",
+        "sector": "General",
+        "composite_rs": 33.51,
+        "clv": 0.781,
+        "vol_asym": 8.27,
+        "market_breadth_pct": 38.8,
+        "natr14": 4.5,
+        "avg_value_cr": 30.39,
+        "gap_pct": 0.08,
+        "rs_pct_rank": 98.2,
+        "max_gap_pct": 0.025,
+        "atr14": 0.0,
+        "s2_bal_score": 0.0
       },
       {
         "ticker": "RUBICON.NS",
