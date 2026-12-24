@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 16:57:33",
+  "updated_at": "2026-12-24 17:15:51",
   "track": {
     "name": "Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12->5% [34.5% on 20k | Silent]",
     "description": "[Phase 7 \u20b920k Champion | Muted] 2 Equal Slots (\u20b910,000 on \u20b920k), Bhavcopy Delivery S2+EP ranked by R1 s2_bal_score, G4 macro shield, Late9 (15:15 IST close) entry, +12%->+5% profit ratchet + Weekly 10W EMA.",
@@ -67,6 +67,36 @@
         "max_gap_pct": 0.025,
         "atr14": 21.61,
         "s2_bal_score": 93.05
+      },
+      {
+        "ticker": "VIJAYA.NS",
+        "name": "VIJAYA",
+        "shortlist_date": "2026-12-24",
+        "log_date": "2026-12-24",
+        "scheduled_date": "2026-12-28",
+        "fill_date": "",
+        "scan_price": 1608.1,
+        "pivot_trigger": 1621.45,
+        "target_price": 16214.5,
+        "stop_loss": 1496.05,
+        "breakeven_lock": 1702.52,
+        "shares": 6,
+        "planned_rupees": 9728.7,
+        "status": "AWAITING_LATE9_CLOSE",
+        "pattern": "20EMA_SWEET_SPOT",
+        "readiness": "\ud83c\udfaf 20 EMA SPRINGBOARD (Dip Support)",
+        "sector": "General",
+        "composite_rs": 6.1,
+        "clv": 0.805,
+        "vol_asym": 2.32,
+        "market_breadth_pct": 35.1,
+        "natr14": 3.12,
+        "avg_value_cr": 17.34,
+        "gap_pct": -0.01,
+        "rs_pct_rank": 77.0,
+        "max_gap_pct": 0.025,
+        "atr14": 50.16,
+        "s2_bal_score": 92.72
       }
     ],
     "open_trades": [],

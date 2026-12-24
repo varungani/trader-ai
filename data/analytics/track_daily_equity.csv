@@ -171,3 +171,15 @@ date,track_id,track_key,track_name,available_cash,capital_deployed,floating_mtm_
 2026-12-23,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],5912.77,14175.08,311.22,87.85,399.07,2.0,2.82,2,9,1,100.0,99.0
 2026-12-23,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],11636.13,8686.68,-97.88,322.81,224.93,1.12,2.59,1,3,4,75.0,4.38
 2026-12-23,27,quick_7pct_2slot,Track 16: Quick +7.5% & Move On (2S) [Silent],2519.55,17645.21,400.69,164.76,565.45,2.83,3.2,2,9,2,50.0,1.33
+2026-12-24,6,track_apex_compounder,Track 6: Apex 3-Slot Compounder [57.9% CAGR],4424.69,15575.31,798.19,0.0,798.19,3.99,5.12,3,28,0,0.0,1.0
+2026-12-24,7,track_conviction_2slot,Track 7: 2-Slot Conviction Compounder [53.5% CAGR],3252.4,16747.6,1177.6,0.0,1177.6,5.89,7.03,2,28,0,0.0,1.0
+2026-12-24,8,track_apex_1slot,Track 8: 1-Slot Apex Leader Rocket [66.9% CAGR],8236.61,11763.39,1165.61,0.0,1165.61,5.83,9.91,1,31,0,0.0,1.0
+2026-12-24,16,track_apex_compounder_legacy,Track 6A (Legacy): Apex 3-Slot Compounder [57.9% CAGR] [Silent],1154.25,18845.75,236.35,0.0,236.35,1.18,1.25,3,55,0,0.0,1.0
+2026-12-24,17,track_conviction_2slot_legacy,Track 7A (Legacy): 2-Slot Conviction Compounder [53.5% CAGR] [Silent],341.59,19658.41,260.89,0.0,260.89,1.3,1.33,2,38,0,0.0,1.0
+2026-12-24,18,track_apex_1slot_legacy,Track 8A (Legacy): 1-Slot Apex Leader Rocket [66.9% CAGR] [Silent],23.19,19976.81,537.49,0.0,537.49,2.69,2.69,1,21,0,0.0,1.0
+2026-12-24,21,track_c_dna_1slot,Track 10 (Tech C): DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | Silent],7407.93,12770.95,487.05,178.88,665.93,3.33,5.21,1,4,1,100.0,99.0
+2026-12-24,22,track_c_eda_2slot_10d,Track 11 (Tech C): EDA 2-Slot + Day-10 Cut [62.9% CAGR | Silent],5912.77,14175.08,63.32,87.85,151.17,0.76,1.07,2,9,1,100.0,99.0
+2026-12-24,24,track_c_dna_2slot_t1,Track 13 (Tech C): DNA 2-Slot High-Win (T1+BE) [59.3% WR | Silent],11636.13,8686.68,-291.88,322.81,30.93,0.15,0.36,1,3,4,75.0,4.38
+2026-12-24,27,quick_7pct_2slot,Track 16: Quick +7.5% & Move On (2S) [Silent],2519.55,17645.21,572.39,164.76,737.15,3.69,4.18,2,8,2,50.0,1.33
+2026-12-24,28,phase7_ex1_3slot,Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA [42.8% CAGR | Silent],20000.0,0,0,0,0,0.0,0.0,0,3,0,0.0,1.0
+2026-12-24,29,phase7_2slot_r12,Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12->5% [34.5% on 20k | Silent],20000.0,0,0,0,0,0.0,0.0,0,3,0,0.0,1.0
