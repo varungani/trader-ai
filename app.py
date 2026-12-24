@@ -23,10 +23,14 @@ if ROOT not in sys.path:
 
 from config import ALLOCATION_PROFILES, MONTHLY_STOCK_BUDGET
 from portfolio.manager import (
+    TRACK_COACH_PROFILES,
     portfolio_summary,
     upsert_holding,
     remove_holding,
     sync_from_kotak,
+    update_portfolio_settings,
+    record_manual_exit,
+    refresh_and_advise_portfolio,
 )
 from engine.apex_engine import run_apex_scan
 from engine.dual_tracker import (
@@ -1018,65 +1022,210 @@ with tab_paper:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# TAB 3: DEMAT HOLDINGS & SIZING CALCULATOR
+# TAB 3: DEMAT HOLDINGS, MANUAL CO-PILOT & CAPITAL SIZING
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_portfolio:
-    st.subheader("💼 Demat Holdings & Capital Sizing")
+    st.subheader("💼 My Real Portfolio Daily Co-Pilot & Sizing")
+    st.caption("Log your real CNC buys/sells once, and get live daily **HOLD / SELL / RAISE SL** actions plus today's **15:20 Buy Checklist** sized to your real cash.")
 
-    k_col1, k_col2 = st.columns([3, 1])
-    with k_col1:
-        port = portfolio_summary()
-        st.caption(f"Data source: `{str(port.get('source', 'local')).upper()}` • Last updated: `{format_display_date(str(port.get('updated_at') or ''))}`")
-    with k_col2:
-        if st.button("🔄 Sync Kotak Neo Now", use_container_width=True, disabled=not is_configured()):
+    base_port = portfolio_summary()
+    track_opts = list(TRACK_COACH_PROFILES.keys())
+    cur_track = base_port.get("active_track") or "phase7_ex1_3slot"
+    if cur_track not in track_opts:
+        cur_track = track_opts[0]
+
+    cfg_c1, cfg_c2, cfg_c3, cfg_c4 = st.columns([2.2, 1.3, 1.2, 1.3])
+    with cfg_c1:
+        coach_track = st.selectbox(
+            "Strategy You Follow",
+            options=track_opts,
+            index=track_opts.index(cur_track),
+            format_func=lambda k: TRACK_COACH_PROFILES[k]["label"],
+            key="coach_track_sel",
+        )
+    with cfg_c2:
+        coach_corpus = st.number_input(
+            "Total Capital Deposited (₹)",
+            min_value=5000.0,
+            value=float(base_port.get("corpus") or 20000.0),
+            step=5000.0,
+            format="%.0f",
+            key="coach_corpus_in",
+            help="Update when you top up cash (e.g. ₹20k Jan -> ₹40k Feb -> ₹90k Mar)",
+        )
+    with cfg_c3:
+        st.write("")
+        st.write("")
+        if st.button("💾 Save Plan", use_container_width=True):
+            update_portfolio_settings(corpus=float(coach_corpus), active_track=coach_track)
+            st.success("Saved portfolio settings!")
+            st.rerun()
+    with cfg_c4:
+        st.write("")
+        st.write("")
+        refresh_coach = st.button("🔄 Refresh Prices & Advice", type="primary", use_container_width=True)
+
+    # Persist auto-selected track/corpus if user changed dropdown/input cleanly on refresh
+    if refresh_coach and (coach_track != cur_track or abs(float(coach_corpus) - float(base_port.get("corpus") or 20000.0)) > 1.0):
+        update_portfolio_settings(corpus=float(coach_corpus), active_track=coach_track)
+
+    if refresh_coach or "coach_advice_cache" not in st.session_state or st.session_state.get("coach_cache_track") != coach_track:
+        advice = refresh_and_advise_portfolio(strategy_track=coach_track, refresh_quotes=True)
+        st.session_state["coach_advice_cache"] = advice
+        st.session_state["coach_cache_track"] = coach_track
+    else:
+        advice = st.session_state["coach_advice_cache"]
+
+    pc1, pc2, pc3, pc4, pc5 = st.columns(5)
+    pc1.metric("Effective Equity", f"₹{advice['eff_equity']:,.0f}")
+    pc2.metric("Free Cash", f"₹{advice['free_cash']:,.0f}", f"Slot ₹{advice['slot_budget']:,.0f}")
+    pc3.metric("Banked Profit", f"₹{advice['realized_pnl']:+,.0f}")
+    pc4.metric("Floating MTM", f"₹{advice['unrealized_pnl']:+,.0f}")
+    pc5.metric("Open / Max Slots", f"{advice['max_slots'] - advice['free_slots']}/{advice['max_slots']}", f"{advice['free_slots']} Free")
+
+    # Daily Action Banner
+    urgent_actions = [h for h in advice["holding_advisories"] if not h["action"].startswith("🟢")]
+    if not advice["entry_allowed"]:
+        st.warning(f"🛡️ **Regime Shield Active ({advice['block_reason']})** — Do **not** open new buys today. Manage existing stops below.")
+    elif urgent_actions:
+        st.warning("🔔 **Action Needed Today:** " + " | ".join(f"**{h['ticker']}**: {h['action']}" for h in urgent_actions))
+    elif advice["free_slots"] > 0:
+        st.success(f"🟢 **Regime `{advice['regime_state']}` Clear** — You have **`{advice['free_slots']}` free slot(s)** (`~₹{advice['slot_budget']:,.0f}/slot`). Check Today's Buy Checklist below around `15:20 IST`.")
+    else:
+        st.info("⏸️ **All Slots Full & Healthy** — No buys needed; let active winners run above stops.")
+
+    st.caption(f"Last live check: `{advice['updated_at']}` •Kotak Source: `{str(base_port.get('source', 'local')).upper()}`")
+    if is_configured():
+        if st.button("🔄 Sync From Kotak Neo", key="tab3_kotak_sync"):
             sync_res = sync_from_kotak(totp=(totp.strip() or None), prompt=False)
             if sync_res.get("ok"):
-                st.success("Kotak Neo holdings refreshed!")
+                st.session_state.pop("coach_advice_cache", None)
+                st.success("Kotak Neo holdings synced!")
                 st.rerun()
             else:
                 st.error(sync_res.get("error", "Kotak sync failed"))
 
-    pc1, pc2, pc3 = st.columns(3)
-    pc1.metric("Holdings Count", port.get("holdings_count", 0))
-    pc2.metric("Portfolio Value", f"₹{float(port.get('total_value', 0)):,.2f}")
-    pc3.metric("Floating P&L", f"₹{float(port.get('total_pnl', 0)):+,.2f} ({float(port.get('total_pnl_percent', 0)):+.2f}%)")
-
-    holdings = port.get("holdings") or []
-    if holdings:
-        df_hold = pd.DataFrame([
-            {
-                "Ticker": str(h.get("symbol", "")).replace(".NS", ""),
-                "Sector": h.get("sector", "Unknown"),
-                "Qty": int(h.get("quantity") or 0),
-                "Avg Price": f"₹{float(h.get('avg_price') or 0.0):,.2f}",
-                "Current Price": f"₹{float(h.get('current_price') or h.get('avg_price') or 0.0):,.2f}",
-                "Market Value": f"₹{float(h.get('market_value') or (float(h.get('current_price') or h.get('avg_price') or 0.0) * float(h.get('quantity') or 0))):,.2f}",
-                "P&L (INR)": f"₹{float(h.get('pnl') or 0.0):+,.2f}",
-                "P&L (%)": f"{float(h.get('pnl_percent') or 0.0):+.2f}%",
-                "Timeframe": h.get("timeframe", "short_term"),
-                "Bought": format_display_date(str(h.get("purchase_date") or "")),
-            }
-            for h in holdings
-        ])
-        st.dataframe(df_hold, use_container_width=True, hide_index=True)
-
-        rem_col1, rem_col2 = st.columns([3, 1])
-        with rem_col1:
-            rem_sym = st.selectbox(
-                "Remove Holding from Local Journal",
-                options=[h.get("symbol", "") for h in holdings if h.get("symbol")],
-                key="rem_holding_sel",
-            )
-        with rem_col2:
-            st.write("")
-            st.write("")
-            if st.button("🗑️ Remove Holding", use_container_width=True):
-                if rem_sym:
-                    remove_holding(rem_sym)
-                    st.success(f"Removed {rem_sym}")
-                    st.rerun()
+    # 1. Holdings + Daily Exit/Trail Table
+    advisories = advice["holding_advisories"]
+    if advisories:
+        st.markdown("##### 📊 Active Holdings & Daily Strategy Signals")
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "Ticker": h["ticker"],
+                    "Qty": h["qty"],
+                    "Buy Px": f"₹{h['avg_price']:,.2f}",
+                    "LTP": f"₹{h['current_price']:,.2f}",
+                    "P&L": f"₹{h['pnl_inr']:+,.0f} ({h['pnl_pct']:+.2f}%)",
+                    "Stop Loss": f"₹{h['stop_loss']:,.2f}",
+                    "20-EMA / 10W": f"₹{(h['ema20'] or 0):,.1f} / ₹{(h['w10_ema'] or 0):,.1f}",
+                    "Days": h["days_held"],
+                    "Today's Action": h["action"],
+                    "Reason": h["reason"],
+                }
+                for h in advisories
+            ]),
+            use_container_width=True,
+            hide_index=True,
+        )
     else:
-        st.info("No active holdings recorded. Sync with Kotak Neo or add manually via the sidebar.")
+        st.info("No active real holdings yet. Use **➕ Log Buy** below whenever you buy a stock.")
+
+    # 2. Fast Manual Buy / Book Exit Controls
+    act_col1, act_col2 = st.columns(2)
+    with act_col1:
+        with st.expander("➕ Log Manual Buy (Add or Update Position)", expanded=not advisories):
+            b_tick = st.text_input("NSE Ticker (e.g. PRIVISCL or ACUTAAS.NS)", value="", key="buy_tick_in")
+            bc1, bc2 = st.columns(2)
+            with bc1:
+                b_qty = st.number_input("Shares Bought", min_value=1, value=1, step=1, key="buy_qty_in")
+                b_date = st.date_input("Buy Date", value=datetime.now().date(), key="buy_date_in")
+            with bc2:
+                b_px = st.number_input("Buy Price (₹)", min_value=1.0, value=500.0, step=1.0, key="buy_px_in")
+                b_sl = st.number_input("Stop Loss ₹ (0 = auto -7%)", min_value=0.0, value=0.0, step=1.0, key="buy_sl_in")
+            if st.button("✅ Save Real Buy", use_container_width=True, key="btn_save_real_buy"):
+                sym = b_tick.strip().upper()
+                if sym:
+                    if not sym.endswith(".NS") and not sym.endswith(".BO"):
+                        sym = f"{sym}.NS"
+                    upsert_holding(
+                        sym,
+                        int(b_qty),
+                        float(b_px),
+                        purchase_date=b_date.strftime("%Y-%m-%d"),
+                        stop_loss=float(b_sl) if b_sl > 0 else None,
+                        strategy_track=coach_track,
+                    )
+                    st.session_state.pop("coach_advice_cache", None)
+                    st.success(f"Logged {int(b_qty)} × {sym} @ ₹{float(b_px):,.2f}!")
+                    st.rerun()
+
+    with act_col2:
+        with st.expander("🏁 Log Exit / Update Stop / Remove", expanded=False):
+            if advisories:
+                e_sym = st.selectbox("Select Open Holding", options=[h["symbol"] for h in advisories], key="exit_sym_sel")
+                sel_h = next((h for h in advisories if h["symbol"] == e_sym), advisories[0])
+                ec1, ec2 = st.columns(2)
+                with ec1:
+                    e_px = st.number_input("Sell / Exit Price (₹)", min_value=1.0, value=float(sel_h["current_price"] or sel_h["avg_price"]), step=1.0, key="exit_px_in")
+                with ec2:
+                    new_sl_in = st.number_input("Update Stop Loss (₹)", min_value=0.0, value=float(sel_h["stop_loss"]), step=1.0, key="upd_sl_in")
+                eb1, eb2, eb3 = st.columns(3)
+                with eb1:
+                    if st.button("💰 Log Sell", use_container_width=True, key="btn_log_sell"):
+                        record_manual_exit(e_sym, float(e_px))
+                        st.session_state.pop("coach_advice_cache", None)
+                        st.success(f"Closed {e_sym} @ ₹{float(e_px):,.2f} & banked realized P&L!")
+                        st.rerun()
+                with eb2:
+                    if st.button("🛡️ Save SL", use_container_width=True, key="btn_upd_sl"):
+                        upsert_holding(
+                            e_sym,
+                            int(sel_h["qty"]),
+                            float(sel_h["avg_price"]),
+                            current_price=float(sel_h["current_price"]),
+                            stop_loss=float(new_sl_in),
+                        )
+                        st.session_state.pop("coach_advice_cache", None)
+                        st.success(f"Updated SL for {e_sym} -> ₹{float(new_sl_in):,.2f}")
+                        st.rerun()
+                with eb3:
+                    if st.button("🗑️ Delete", use_container_width=True, key="btn_del_hold"):
+                        remove_holding(e_sym)
+                        st.session_state.pop("coach_advice_cache", None)
+                        st.rerun()
+            else:
+                st.caption("No open holdings to exit or edit.")
+
+    # 3. Today's Buy Checklist
+    st.markdown(f"##### 🎯 Today's Buy Checklist ({advice['track_label']})")
+    chk_rows = advice["buy_checklist"]
+    if chk_rows:
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "Ticker": r["ticker"],
+                    "Score": r["score"],
+                    "LTP": f"₹{r['ltp']:,.2f}",
+                    "Pivot": f"₹{r['pivot']:,.2f}",
+                    "CLV": f"{r['clv']:.2f}",
+                    "Day %": f"{r['day_chg_pct']:+.2f}%",
+                    "Qty": r["qty"],
+                    "Est Cost": f"₹{r['est_cost']:,.0f}",
+                    "Rec SL (2.5xATR)": f"₹{r['rec_stop']:,.2f}",
+                    "Buy Status": r["status"],
+                }
+                for r in chk_rows
+            ]),
+            use_container_width=True,
+            hide_index=True,
+        )
+    else:
+        st.info("No pending buy candidates right now for this track.")
+
+    if advice["closed_trades"]:
+        with st.expander(f"📜 Realized Closed Trades History ({len(advice['closed_trades'])})", expanded=False):
+            st.dataframe(pd.DataFrame(advice["closed_trades"]), use_container_width=True, hide_index=True)
 
     st.divider()
     st.subheader("🎯 Instant Position Sizing Calculator")
