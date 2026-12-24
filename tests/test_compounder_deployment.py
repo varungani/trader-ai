@@ -195,6 +195,7 @@ def test_rs_priority_slot_auction_beats_fifo(monkeypatch):
 
     monkeypatch.setattr(base_mod, "fetch_live_quote", lambda t: {"price": 105.0, "day_high": 106.0, "day_low": 99.0, "open": 101.0})
     monkeypatch.setattr(base_mod, "get_ist_now", lambda: datetime(2026, 11, 25, 10, 30, tzinfo=ZoneInfo("Asia/Kolkata")))
+    monkeypatch.setattr(strat, "_resolve_live_breadth", lambda orders: 55.0)
 
     acc = PortfolioAccount(name="Test Auction", capital=100000.0, max_slots=1, slot_capital=100000.0)
     # Old weaker stock placed FIRST (index 0)
@@ -272,18 +273,24 @@ def test_breadth_shield_blocks_entry_below_45_pct(monkeypatch):
 
 
 def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
-    """Verify streamlined 10-track Elite Compounder roster (3 EDA + 3 Legacy A + 4 Tech C/Quick Challengers)."""
+    """Verify 12-track Elite Compounder roster (3 EDA + 3 Legacy A + 4 Tech C/Quick + 2 Phase 7 Frontier)."""
     all_strats = default_registry.all()
-    assert len(all_strats) == 10
+    assert len(all_strats) == 12
 
     b_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id <= 9]
     a_tracks = [s for s in all_strats if s.legacy_mode]
     c_tracks = [s for s in all_strats if not s.legacy_mode and 20 <= s.track_id <= 24]
-    q_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id >= 25]
+    q_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id == 27]
+    p7_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id in (28, 29)]
     assert len(b_tracks) == 3
     assert len(a_tracks) == 3
     assert len(c_tracks) == 3
     assert len(q_tracks) == 1
+    assert len(p7_tracks) == 2
+
+    for p7_s in p7_tracks:
+        assert p7_s.is_silent is True
+        assert p7_s.shortlist_mode == "phase7"
 
     for b_s in b_tracks:
         a_s = default_registry.get(f"{b_s.key}_legacy")
@@ -318,6 +325,7 @@ def test_group_c_challengers_dip_kill_runaway_kill_and_day10_rotation(monkeypatc
     acc.pending_triggers.append(GTTOrder(ticker="BROKEN.NS", shortlist_date="2026-11-25", pivot_trigger=100.0, stop_loss=93.0))
     monkeypatch.setattr(base_mod, "fetch_live_quote", lambda t: {"price": 91.0, "day_high": 94.0, "day_low": 90.0, "open": 93.5})
     monkeypatch.setattr(base_mod, "get_ist_now", lambda: datetime(2026, 11, 26, 10, 30, tzinfo=ZoneInfo("Asia/Kolkata")))
+    monkeypatch.setattr(s10, "_resolve_live_breadth", lambda orders: 55.0)
     s10.audit_pending(acc, "2026-11-26", date(2026, 11, 26), force_market_open=False)
     assert len(acc.pending_triggers) == 0
 

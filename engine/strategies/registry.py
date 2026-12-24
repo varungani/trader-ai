@@ -14,6 +14,8 @@ from engine.strategies.implementations import (
     EDA2SlotDeadCutStrategy,
     DNA2SlotHighWinStrategy,
     Quick7PctRotateStrategy,
+    Phase7EX1Strategy,
+    Phase7_10WR12Strategy,
 )
 
 
@@ -54,6 +56,8 @@ class StrategyRegistry:
             EDA2SlotDeadCutStrategy,
             DNA2SlotHighWinStrategy,
             Quick7PctRotateStrategy,
+            Phase7EX1Strategy,
+            Phase7_10WR12Strategy,
         ):
             reg.register(challenger_cls(legacy_mode=False))
 

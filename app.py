@@ -451,6 +451,8 @@ with tab_picks:
         ("Track 11 (Tech C): EDA 2-Slot 10D", tab1_summary.get("track_c_eda_2slot_10d", tab1_summary.get("track_11", {})), "2S EDA • Day-10 <+2% Cut", True, True),
         ("Track 13 (Tech C): DNA 2-Slot T1+BE", tab1_summary.get("track_c_dna_2slot_t1", tab1_summary.get("track_13", {})), "2S DNA • +5% 50% + BE", True, True),
         ("Track 16: Quick +7.5% Rotate", tab1_summary.get("quick_7pct_2slot", tab1_summary.get("track_16", {})), "2S EDA • +7.5% Full Exit", True, True),
+        ("Track 17 (Phase 7 EX1): 3S Late9", tab1_summary.get("phase7_ex1_3slot", tab1_summary.get("track_17", {})), "3S Phase 7 S2 • 15:20 Close + 20EMA", False, True),
+        ("Track 18 (Phase 7 R12): 2S Late9", tab1_summary.get("phase7_2slot_r12", tab1_summary.get("track_18", {})), "2S Phase 7 S2 • 15:20 Close + 10W +12→5%", False, True),
         ("Track 8 (EDA): Apex 1-Slot", tab1_summary.get("track_apex_1slot", tab1_summary.get("track_8", {})), "1S EDA • All-In Rocket", True, False),
         ("Track 8A (Legacy): Apex 1-Slot", tab1_summary.get("track_8_legacy", {}), "1S Legacy • All-In Rocket", True, False),
         ("Track 10 (Tech C): DNA 1-Slot EP", tab1_summary.get("track_c_dna_1slot", tab1_summary.get("track_10", {})), "1S DNA • EP + Day-10 Cut", True, False),
@@ -489,7 +491,11 @@ with tab_picks:
         open_names = ", ".join(o.get("ticker", "").replace(".NS", "") for o in (t_data.get("open_trades") or [])) or "—"
 
         queue = (t_data.get("pending_triggers") or []) if is_gtt_track else (t_data.get("pending_confirmations") or [])
-        queue_sorted = sorted(queue, key=lambda x: float(x.get("composite_rs", x.get("s2_bal_score", 0.0))), reverse=True)
+        queue_sorted = sorted(
+            queue,
+            key=lambda x: float(x.get("s2_bal_score") or x.get("composite_rs") or 0.0) if not is_gtt_track else float(x.get("composite_rs", x.get("s2_bal_score", 0.0))),
+            reverse=True,
+        )
 
         track_status_rows.append({
             "Track": t_label,
@@ -513,7 +519,7 @@ with tab_picks:
             elif free_slots == 0:
                 readiness = "⏸️ Slots Full (Backup)"
             elif not is_gtt_track:
-                readiness = "👁️ 9:20 Open Confirm"
+                readiness = "👁️ 15:20 Close Confirm (Free)"
             else:
                 readiness = "🔥 READY (Free Slot)"
 
@@ -522,8 +528,8 @@ with tab_picks:
                 "Free": f"{free_slots}/{m_slots}",
                 "Ticker": tick,
                 "Scan Px": f"₹{scan_px:,.2f}",
-                "GTT Trigger": f"₹{trig:,.2f}" if is_gtt_track else f"9:20 Open (~₹{scan_px:,.2f})",
-                "Max Buy (+2.5%)": f"₹{max_chase:,.2f}" if is_gtt_track else f"₹{scan_px * 1.025:,.2f}",
+                "GTT Trigger": f"₹{trig:,.2f}" if is_gtt_track else f"15:20 ≥ ₹{trig:,.2f}",
+                "Max Buy (+2.5%)": f"₹{max_chase:,.2f}" if is_gtt_track else f"≤ +9% (₹{scan_px * 1.09:,.2f})",
                 "Qty (₹20k)": qty,
                 "Est Cost": f"₹{qty * trig:,.0f}" if qty > 0 else "₹0",
                 "Target": _format_target_cell(float(q_item.get("target_price", 0.0)), trig),
@@ -584,7 +590,7 @@ with tab_picks:
             f"🔍 Raw Signal Pools — Phase 7 Bhavcopy S2+R1 ({len(phase7_shortlist)} • {p7_state}) | 🧬 Challenger DNA ({len(dna_candidates)}) & 🚀 Rockets ({len(rockets)})",
             expanded=False,
         ):
-            st.caption("Dedicated pools scanned across the full universe: Phase 7 `S2+R1` feeds Tracks 14–15 (`EX1`/`EX8`); Group C feeds Tracks 10–13; Compounder Rockets feed Tracks 6–8.")
+            st.caption("Dedicated pools scanned across the full universe: Phase 7 `S2+R1` feeds Tracks 17–18 (`EX1` / `10W-R12`); Group C feeds Tracks 10–13; Compounder Rockets feed Tracks 6–8.")
             p7_tab, dna_tab, rkt_tab = st.tabs(["🏛️ Phase 7 Bhavcopy S2+R1", "🧬 Part-A DNA & Episodic Pivots", "🚀 Stage-2 Compounder Rockets"])
             with p7_tab:
                 if phase7_regime:
@@ -732,12 +738,14 @@ with tab_paper:
     t11 = dual_summary.get("track_c_eda_2slot_10d", dual_summary.get("track_11", {}))
     t13 = dual_summary.get("track_c_dna_2slot_t1", dual_summary.get("track_13", {}))
     t16 = dual_summary.get("quick_7pct_2slot", dual_summary.get("track_16", {}))
+    t17 = dual_summary.get("phase7_ex1_3slot", dual_summary.get("track_17", {}))
+    t18 = dual_summary.get("phase7_2slot_r12", dual_summary.get("track_18", {}))
 
     with r_col1:
         st.info(
             f"### {dual_summary.get('winner', 'TIE (Evaluating)')}\n\n"
             f"Last auto-audited: **{dual_summary.get('updated_at')}** | "
-            "**10-Track Elite Compounder Roster (₹20k Corpus)**: 3 Quant EDA (`6–8`) + 3 Legacy Twins (`6A–8A`, Muted) + 3 DNA/10D Challengers (`10, 11, 13`) + `Track 16 (+7.5% Rotate)`."
+            "**12-Track Elite Compounder Roster (₹20k Corpus)**: 3 Quant EDA (`6–8`) + 3 Legacy Twins (`6A–8A`, Muted) + 4 Challengers (`10, 11, 13, 16`) + 2 Phase 7 Frontier (`17 EX1, 18 R12`)."
         )
 
     # 📖 Order & Table Guide for User Clarity
@@ -778,11 +786,13 @@ with tab_paper:
         })
     st.dataframe(pd.DataFrame(ab_rows), use_container_width=True, hide_index=True)
 
-    # ⚡ Surviving Challengers & Quick +7.5% Table (Tracks 10, 11, 13, 16)
-    st.markdown("### ⚡ Surviving Challengers: DNA, Day-10 Rotation & Quick +7.5% (`₹20k` Corpus)")
-    st.caption("Consistent positive compounders (`Track 10, 11, 13`) + `Track 16 (+7.5% & Move On)`. All intraday alerts muted.")
+    # ⚡ Surviving Challengers & Phase 7 Frontier Table (Tracks 10, 11, 13, 16, 17, 18)
+    st.markdown("### ⚡ Challengers & Phase 7 Verified Frontier (`₹20k` Corpus)")
+    st.caption("Consistent positive compounders (`Track 10, 11, 13, 16`) + **Phase 7 S2+R1 Late9 Frontier (`Track 17 EX1` & `Track 18 R12`)**. All muted on Telegram.")
     c_rows = []
     for c_label, c_d, ref_str in [
+        ("Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA", t17, "42.8% 10Y CAGR | +29.6% Blind 24-26"),
+        ("Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12→5%", t18, "₹20k 23-26 #1 (+34.5% CAGR, -24.1% DD)"),
         ("Track 10: DNA 1-Slot EP + Day-10 Cut", t10, "56.3% CAGR | 45.8% WR | DD -38.4%"),
         ("Track 11: EDA 2-Slot + Day-10 Cut", t11, "62.9% CAGR | -37.0% DD (vs -51.9%)"),
         ("Track 13: DNA 2-Slot High-Win (T1+BE)", t13, "59.3% WR | 26.5% CAGR"),
@@ -823,6 +833,11 @@ with tab_paper:
     _render_scorecard(sc7a, "📦 Track 7A (Legacy 2S)", "Legacy RVOL + FIFO 2-Slot Compounder [₹10k/slot].", t7_a, muted=True)
     _render_scorecard(sc8a, "📦 Track 8A (Legacy 1S)", "Legacy RVOL + FIFO 1-Slot Rocket [₹20k all-in].", t8_a, muted=True)
 
+    st.markdown("### 🏛️ Phase 7 Verified Frontier (`S2+R1 Bhavcopy + EP • 15:20 Late9`)")
+    sc17, sc18 = st.columns(2)
+    _render_scorecard(sc17, "🏛️ Track 17: Phase 7 EX1 (3S)", "42.8% 10Y CAGR | G4 shield + 15:20 Late9 + 2.5*ATR + Daily 20EMA.", t17, muted=True)
+    _render_scorecard(sc18, "🚀 Track 18: Phase 7 R12 (2S)", "₹20k #1 (₹20k->₹63.6k, -24% DD) | 15:20 Late9 + 10W EMA + +12%->+5% Ratchet.", t18, muted=True)
+
     st.markdown("### 🧬 Elite Challengers & Quick +7.5% Harvest (`₹20k` Corpus)")
     sc10, sc11, sc13, sc16 = st.columns(4)
     _render_scorecard(sc10, "👑 Track 10: DNA 1-Slot", "Part-A DNA + EP [56.3% CAGR]. Dip/Runaway GTT cleanup + Day-10 <+2% exit.", t10, muted=True)
@@ -832,8 +847,8 @@ with tab_paper:
 
     st.divider()
 
-    # Detailed Strategy Track Drilldowns (10 Elite Tracks)
-    def render_track_details(trk_data: dict, is_gtt: bool = True, is_silent: bool = False):
+    # Detailed Strategy Track Drilldowns (12 Elite Tracks)
+    def render_track_details(trk_data: dict, is_gtt: bool = True, is_silent: bool = False, confirm_label: str = "15:15–15:25 Close (Late9)"):
         desc = trk_data.get("description", "")
         if desc:
             st.info(f"**Strategy Blueprint**: {desc}")
@@ -877,18 +892,20 @@ with tab_paper:
         else:
             pends = trk_data.get("pending_confirmations", [])
             if pends:
-                st.markdown("##### ⏳ Pending 9:20 AM Confirmations (Awaiting Open):")
+                st.markdown(f"##### ⏳ Pending {confirm_label} Confirmations (Awaiting Close ≥ Pivot):")
                 df_pend = pd.DataFrame([
                     {
                         "Ticker": t["ticker"].replace(".NS", ""),
                         "Shortlisted": format_display_date(t.get("shortlist_date", "")),
-                        "Open Date": format_display_date(t.get("scheduled_date", "")),
+                        "Check Date": format_display_date(t.get("scheduled_date", "")),
                         "Scan Px": f"₹{float(t.get('scan_price', 0.0)):,.2f}",
-                        "Target": _format_target_cell(float(t.get("target_price", 0.0)), float(t.get("scan_price", 0.0))),
-                        "Stop": _format_stop_cell(float(t.get("stop_loss", 0.0)), float(t.get("scan_price", 0.0))),
-                        "Status": t.get("status", "AWAITING_920_OPEN"),
+                        "Pivot": f"₹{float(t.get('pivot_trigger', 0.0)):,.2f}",
+                        "S2 Score": f"{float(t.get('s2_bal_score', 0.0)):.1f}",
+                        "Target": _format_target_cell(float(t.get("target_price", 0.0)), float(t.get("pivot_trigger") or t.get("scan_price", 0.0))),
+                        "Stop (2.5xATR)": _format_stop_cell(float(t.get("stop_loss", 0.0)), float(t.get("pivot_trigger") or t.get("scan_price", 0.0))),
+                        "Status": t.get("status", "AWAITING_LATE9_CLOSE"),
                     }
-                    for t in pends
+                    for t in sorted(pends, key=lambda x: float(x.get("s2_bal_score", x.get("composite_rs", 0.0))), reverse=True)
                 ])
                 st.dataframe(df_pend, use_container_width=True, hide_index=True)
 
@@ -959,12 +976,22 @@ with tab_paper:
         with st.expander("📦 Technique A: Legacy Shortlist Twin (RVOL + FIFO | Telegram Muted)", expanded=False):
             render_track_details(a_data, is_gtt=is_gtt, is_silent=True)
 
-    tab_trk6, tab_trk7, tab_trk8, tab_trkc = st.tabs([
+    tab_p7, tab_trk6, tab_trk7, tab_trk8, tab_trkc = st.tabs([
+        "🏛️ Phase 7 Frontier (17 EX1, 18 R12)",
         "💎 Track 6 / 6A: Apex 3-Slot (57.9%)",
         "🔥 Track 7 / 7A: 2-Slot Conviction (53.5%)",
         "👑 Track 8 / 8A: 1-Slot Apex Rocket (66.9%)",
         "🧬 Challengers & Quick +7.5% (10, 11, 13, 16)",
     ])
+
+    with tab_p7:
+        st.markdown("#### 🏛️ Phase 7 S2+R1 (`Bhavcopy + EP • 15:20 Late9`)")
+        for p7_title, p7_d in [
+            ("🏛️ Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA [42.8% 10Y CAGR]", t17),
+            ("🚀 Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12->5% Ratchet [34.5% on ₹20k]", t18),
+        ]:
+            with st.expander(p7_title, expanded=True):
+                render_track_details(p7_d, is_gtt=False, is_silent=True)
 
     with tab_trk6:
         render_ab_pair(t6, t6_a, is_gtt=True, b_silent=False)

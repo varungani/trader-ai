@@ -274,3 +274,92 @@ def test_fetch_index_data_uses_force_live_and_track16_quick_7pct(monkeypatch):
     assert acc.closed_trades[0]["net_pnl_inr"] > 650.0
 
 
+def test_phase7_ex1_and_r12_late9_and_ratchet(monkeypatch):
+    """Verify Track 17 (EX1 Late9+20EMA) & Track 18 (R12 Late9+10W+12->5% Ratchet)."""
+    from datetime import date, datetime, time as dtime
+    from zoneinfo import ZoneInfo
+    import engine.strategies.implementations as impl_mod
+    from engine.execution.tournament_service import TournamentService
+    from engine.strategies.registry import default_registry
+
+    t17 = default_registry.get("phase7_ex1_3slot")
+    t18 = default_registry.get("phase7_2slot_r12")
+    assert t17 is not None and t18 is not None
+    assert (t17.max_slots, t18.max_slots) == (3, 2)
+
+    svc = TournamentService(default_registry)
+    svc.initialize_default()
+    summary = svc.compute_summary()
+    assert "track_17" in summary and "track_18" in summary
+
+    # Queue from phase7_shortlist (sorted by s2_bal_score)
+    svc.log_today_picks(
+        tier1_picks=[],
+        tier2_radar=[],
+        phase7_shortlist=[
+            {"ticker": "LOWSCORE.NS", "current_price": 500.0, "pivot_buy_stop": 505.0, "atr14": 10.0, "s2_bal_score": 80.0, "composite_rs": 12.0},
+            {"ticker": "LEADER.NS", "current_price": 500.0, "pivot_buy_stop": 505.0, "atr14": 10.0, "s2_bal_score": 96.0, "composite_rs": 20.0},
+        ],
+        phase7_regime={"g4_not_deep_bear": True},
+    )
+    acc18 = svc.accounts["phase7_2slot_r12"]
+    assert len(acc18.pending_confirmations) == 2
+    assert acc18.pending_confirmations[0].ticker == "LEADER.NS"
+    assert acc18.pending_confirmations[0].stop_loss == 480.0  # 505 - 2.5 * 10
+
+    # Late9 gating: mock 11:00 IST (too early) vs 15:20 IST (valid)
+    tz = ZoneInfo("Asia/Kolkata")
+    monkeypatch.setattr(impl_mod, "can_trigger_breakout", lambda sd, force=False: (True, "2026-12-24 15:20"))
+    monkeypatch.setattr(t18, "_resolve_g4_not_deep_bear", lambda: True)
+    monkeypatch.setattr(impl_mod, "fetch_live_quote", lambda t: {"price": 512.0, "day_high": 515.0, "day_low": 500.0})
+
+    monkeypatch.setattr(impl_mod, "get_ist_now", lambda: datetime(2026, 12, 24, 11, 0, tzinfo=tz))
+    acc18.pending_confirmations[0].scheduled_date = "2026-12-24"
+    acc18.pending_confirmations[1].scheduled_date = "2026-12-24"
+    t18.audit_pending(acc18, "2026-12-24", date(2026, 12, 24))
+    assert len(acc18.positions) == 0  # Blocked before 15:15 IST
+
+    # At 15:20 IST with CLV = (512-500)/(515-500) = 0.80 >= 0.60 and day_chg = +2.4% <= 9% -> fills!
+    monkeypatch.setattr(impl_mod, "get_ist_now", lambda: datetime(2026, 12, 24, 15, 20, tzinfo=tz))
+    t18.audit_pending(acc18, "2026-12-24", date(2026, 12, 24))
+    assert len(acc18.positions) == 2
+    pos = acc18.positions[0]
+    assert pos.ticker == "LEADER.NS"
+    ent = pos.entry_price
+
+    # Causal Ratchet (+12% -> +5% lock) in Track 18
+    idx = pd.bdate_range("2026-06-01", periods=60)
+    flat_hist = pd.DataFrame({"Close": np.full(60, ent * 1.15)}, index=idx)
+    monkeypatch.setattr(impl_mod, "_get_live_history_series", lambda t, period, cpx, td: flat_hist.copy())
+    # Bar hits +13% high -> raises SL to +5% at close (does not exit today)
+    acc18.positions = [pos]
+    pos.entry_date = "2026-12-10"
+    monkeypatch.setattr(impl_mod, "fetch_live_quote", lambda t: {"price": ent * 1.11, "day_high": ent * 1.13, "day_low": ent * 1.08})
+    t18.audit_open_positions(acc18, "2026-12-24", date(2026, 12, 24))
+    assert len(acc18.positions) == 1
+    assert acc18.positions[0].is_breakeven_locked is True
+    assert acc18.positions[0].stop_loss == round(ent * 1.05, 2)
+
+    # Also verify post-close log_picks schedules next trading day cleanly (tuple unpack)
+    acc17 = svc.accounts["phase7_ex1_3slot"]
+    acc17.pending_confirmations.clear()
+    t17.log_picks(
+        acc17,
+        [],
+        [{"ticker": "NEXTDAY.NS", "current_price": 400.0, "pivot_buy_stop": 404.0, "atr14": 8.0, "s2_bal_score": 90.0}],
+        "2026-12-23",
+        True,
+        dtime(15, 35),
+    )
+    assert acc17.pending_confirmations[0].ticker == "NEXTDAY.NS"
+    assert acc17.pending_confirmations[0].scheduled_date == "2026-12-24"
+
+    # Next close falls below locked +5% floor -> closes with RATCHET_PROFIT_LOCK_HIT
+    monkeypatch.setattr(impl_mod, "fetch_live_quote", lambda t: {"price": ent * 1.04, "day_high": ent * 1.08, "day_low": ent * 1.03})
+    t18.audit_open_positions(acc18, "2026-12-28", date(2026, 12, 28))
+    assert len(acc18.positions) == 0
+    assert "RATCHET_PROFIT_LOCK_HIT" in acc18.closed_trades[0]["exit_reason"]
+    assert acc18.closed_trades[0]["net_pnl_inr"] > 0
+
+
+

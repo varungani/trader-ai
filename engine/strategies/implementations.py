@@ -47,6 +47,34 @@ def _get_live_history_series(ticker: str, period: str, cur_px: float, today: dat
     return df_hist
 
 
+def _fetch_fresh_position_quote(ticker: str, entry_date: str, today: date):
+    """Fetch fresh intraday/EOD bar for an open position, guarding against stale cache."""
+    quote = fetch_live_quote(ticker)
+    cur_px = float(quote.get("price") or 0.0)
+    open_px = float(quote.get("open") or 0.0)
+    high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
+    low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
+    q_date = str(quote.get("quote_date") or "")[:10]
+    stale_q = bool(quote.get("is_stale")) or (bool(q_date) and bool(entry_date) and q_date < str(entry_date)[:10])
+
+    if stale_q or cur_px <= 0:
+        df = fetch_stock_history(ticker, period="5d", force_live=True)
+        if df is not None and not df.empty:
+            import pandas as pd
+            df = df.copy()
+            df.columns = [str(c).title() for c in df.columns]
+            last_dt = pd.Timestamp(df.index[-1]).date()
+            is_fresh = (today - last_dt).days <= 5 and (not entry_date or last_dt.strftime("%Y-%m-%d") >= str(entry_date)[:10])
+            if is_fresh:
+                cur_px = float(df["Close"].iloc[-1])
+                open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
+                high_px = float(df["High"].iloc[-1])
+                low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
+                stale_q = False
+
+    return stale_q, quote, cur_px, open_px, high_px, low_px
+
+
 # ==============================================================================
 # AUDITED HIGH-CAGR EMPIRICAL COMPOUNDING STRATEGIES (2021-2026 AUDITED)
 # ==============================================================================
@@ -201,28 +229,9 @@ class BaseApexCompounderStrategy(BaseStrategy):
         is_friday = (today.weekday() == 4)
         for pos in account.positions:
             ticker = pos.ticker
-            quote = fetch_live_quote(ticker)
-            cur_px = float(quote.get("price") or 0.0)
-            open_px = float(quote.get("open") or 0.0)
-            high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
-            low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
-            q_date = str(quote.get("quote_date") or "")[:10]
-            stale_q = bool(quote.get("is_stale")) or (bool(q_date) and bool(pos.entry_date) and q_date < str(pos.entry_date)[:10])
-
-            if stale_q or cur_px <= 0:
-                df = fetch_stock_history(ticker, period="5d", force_live=True)
-                if df is not None and not df.empty:
-                    import pandas as pd
-                    df = df.copy()
-                    df.columns = [str(c).title() for c in df.columns]
-                    last_dt = pd.Timestamp(df.index[-1]).date()
-                    is_fresh = (today - last_dt).days <= 5 and (not pos.entry_date or last_dt.strftime("%Y-%m-%d") >= str(pos.entry_date)[:10])
-                    if is_fresh:
-                        cur_px = float(df["Close"].iloc[-1])
-                        open_px = float(df["Open"].iloc[-1]) if "Open" in df.columns else 0.0
-                        high_px = float(df["High"].iloc[-1])
-                        low_px = float(df["Low"].iloc[-1]) if "Low" in df.columns else cur_px
-                        stale_q = False
+            stale_q, quote, cur_px, open_px, high_px, low_px = _fetch_fresh_position_quote(
+                ticker, pos.entry_date, today
+            )
 
             if stale_q or cur_px <= 0:
                 logger.warning(f"⏸️ [Skipping Stale/Offline Open Audit] {ticker}: live quote unavailable (keeping position untouched).")
@@ -501,4 +510,340 @@ class Quick7PctRotateStrategy(Conviction2SlotStrategy):
     enable_runaway_kill: bool = True
     dead_money_days: int = 10
     dead_money_min_pnl: float = 2.0
+
+
+# ==============================================================================
+# PHASE 7 S2+R1 (BHAVCOPY DELIVERY + EP) + LATE9 CLOSING CONFIRMATION TRACKS
+# ==============================================================================
+
+class Phase7BaseStrategy(BaseStrategy):
+    """
+    Phase 7 Bhavcopy Institutional Delivery + Episodic Pivot Strategy Base:
+      - Ranks strictly by R1 Balanced Institutional Score (`s2_bal_score`).
+      - Uses G4 (`Not_DeepBear`) cash shield and Deep Bear `10-EMA` exit (`days >= 3`).
+      - Executes `Late9` (`>= 15:15 IST`) closing confirmation (`close >= pivot`,
+        `CLV >= 0.60`, `day_chg <= +9.0%`) in `account.pending_confirmations`.
+      - Uses `2.5 * ATR14` initial close stop and subclass exit trails / causal ratchets.
+    """
+    shortlist_mode: str = "phase7"
+    is_silent: bool = True
+    stop_loss_pct: float = 0.07
+    target_pct: float = 999.0
+    stale_expiry_days: int = 5
+    min_breadth_gate: float = 0.0
+    min_entry_clv: float = 0.60
+    max_entry_day_chg_pct: float = 9.0
+    late_confirm_time: dtime = dtime(15, 15)
+    trail_mode: str = "e20"   # "e20" or "10w"
+    ratchets: tuple = ()      # e.g., ((0.12, 0.05),)
+
+    @staticmethod
+    def _resolve_g4_not_deep_bear() -> bool:
+        """Resolve latest G4 (`Not_DeepBear`) state from latest_scan.json; defaults True if unavailable."""
+        try:
+            import json
+            import os
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            scan_path = os.path.join(root, "data", "latest_scan.json")
+            if os.path.exists(scan_path):
+                with open(scan_path, "r", encoding="utf-8") as f:
+                    p7_reg = json.load(f).get("phase7_regime") or {}
+                    if "g4_not_deep_bear" in p7_reg:
+                        return bool(p7_reg["g4_not_deep_bear"])
+        except Exception:
+            pass
+        return True
+
+    @staticmethod
+    def _compute_atr_stop(ref_px: float, atr14: float, fallback_pct: float) -> float:
+        if atr14 > 0:
+            return max(round(ref_px - 2.5 * atr14, 2), round(ref_px * 0.85, 2))
+        return round(ref_px * (1.0 - fallback_pct), 2)
+
+    def get_slot_allocation(self, rank_idx: int, active_slots: int, total_capital: float) -> float:
+        return total_capital / max(1, self.max_slots)
+
+    def log_picks(
+        self,
+        account: PortfolioAccount,
+        tier1_picks: List[Dict[str, Any]],
+        tier2_radar: List[Dict[str, Any]],
+        today_str: str,
+        is_td: bool,
+        now_time: dtime,
+    ) -> None:
+        pool = list(tier2_radar or []) + list(tier1_picks or [])
+        pool.sort(
+            key=lambda x: (
+                float(x.get("s2_bal_score", 0.0)),
+                float(x.get("composite_rs", 0.0)),
+            ),
+            reverse=True,
+        )
+        chosen = self._prepare_shortlist_pool(
+            account,
+            pool,
+            fallback_pool=pool,
+            preserve_order=True,
+        )[:15]
+        if not chosen:
+            return
+
+        base_d = datetime.strptime(today_str[:10], "%Y-%m-%d").date()
+        is_post_close = (not is_td) or (now_time >= dtime(15, 30))
+        sched_d = get_next_trading_day(base_d)[0].strftime("%Y-%m-%d") if is_post_close else today_str
+
+        for a in chosen:
+            cur_px = float(a.get("current_price") or 0.0)
+            pivot_trigger = float(a.get("pivot_buy_stop") or (cur_px * 1.002))
+            if pivot_trigger <= 0:
+                continue
+            atr14 = float(a.get("atr14") or 0.0)
+            stop_px = self._compute_atr_stop(pivot_trigger, atr14, self.stop_loss_pct)
+            target_px = round(pivot_trigger * 10.0, 2)
+            alloc_amt = account.get_effective_capital() / max(1, self.max_slots)
+            shares = int(alloc_amt // pivot_trigger)
+            if shares <= 0:
+                continue
+            account.pending_confirmations.append(
+                self._build_gtt_order(
+                    a,
+                    today_str,
+                    pivot_trigger,
+                    target_px,
+                    stop_px,
+                    round(pivot_trigger * 1.05, 2),
+                    shares,
+                    default_pattern="STAGE2_S2_BREAKOUT",
+                    default_readiness="LATE9_CONFIRM",
+                    scheduled_date=sched_d,
+                    status="AWAITING_LATE9_CLOSE",
+                )
+            )
+
+    def audit_pending(
+        self,
+        account: PortfolioAccount,
+        today_str: str,
+        today: date,
+        force_market_open: bool = False,
+        alert_callback: Optional[Callable[..., Any]] = None,
+    ) -> None:
+        ordered = sorted(
+            list(account.pending_confirmations),
+            key=lambda x: (float(getattr(x, "s2_bal_score", 0.0)), float(getattr(x, "composite_rs", 0.0))),
+            reverse=True,
+        )
+        still_pending: List[GTTOrder] = []
+        now_ist = get_ist_now()
+        g4_ok = True if force_market_open else self._resolve_g4_not_deep_bear()
+        in_late_window = force_market_open or (now_ist.time() >= self.late_confirm_time)
+
+        for pending in ordered:
+            ticker = pending.ticker
+            trig_px = float(pending.pivot_trigger or 0.0)
+            shortlist_d = pending.shortlist_date or pending.log_date or today_str
+            sched_d = pending.scheduled_date or shortlist_d
+
+            if self.stale_expiry_days > 0 and not force_market_open and shortlist_d:
+                try:
+                    if count_trading_days(shortlist_d, today) > self.stale_expiry_days:
+                        continue
+                except Exception:
+                    pass
+
+            if not force_market_open and sched_d and today_str < sched_d:
+                still_pending.append(pending)
+                continue
+
+            can_exec, fill_ts = can_trigger_breakout(shortlist_d, force_market_open)
+            if not (can_exec and in_late_window):
+                still_pending.append(pending)
+                continue
+
+            if not g4_ok:
+                pending.status = "PENDING_G4_BEAR_SHIELD"
+                still_pending.append(pending)
+                continue
+
+            quote = fetch_live_quote(ticker)
+            cur_px = float(quote.get("price") or 0.0)
+            high_px = float(quote.get("day_high") or quote.get("high") or cur_px)
+            low_px = float(quote.get("day_low") or quote.get("low") or cur_px)
+            if cur_px <= 0 or trig_px <= 0:
+                still_pending.append(pending)
+                continue
+
+            # Late9 confirmation: must hold >= pivot at close check, strong CLV >= 0.60, not overextended <= +9%
+            if high_px < trig_px or cur_px < trig_px:
+                still_pending.append(pending)
+                continue
+
+            if high_px > low_px > 0:
+                live_clv = (cur_px - low_px) / (high_px - low_px)
+                if live_clv < self.min_entry_clv:
+                    pending.status = "PENDING_CLV_CONFIRMATION"
+                    still_pending.append(pending)
+                    continue
+
+            scan_px = float(pending.scan_price or 0.0)
+            if scan_px > 0 and self.max_entry_day_chg_pct is not None:
+                day_chg_pct = ((cur_px / scan_px) - 1.0) * 100.0
+                if day_chg_pct > self.max_entry_day_chg_pct:
+                    pending.status = "ABORTED_EXTENDED_CLOSE"
+                    d_abort = pending.to_dict()
+                    d_abort.update({
+                        "abort_date": today_str,
+                        "abort_price": cur_px,
+                        "abort_reason": f"Late9 +9% day-cap exceeded ({day_chg_pct:+.1f}%)",
+                    })
+                    account.aborted_trades.append(d_abort)
+                    continue
+
+            can_fill, _ = account.can_fill_trade()
+            if not can_fill:
+                pending.status = "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+
+            fill_price = round(cur_px * (1.0 + self.slippage_pct), 2)
+            slot_budget = min(account.get_effective_capital() / max(1, self.max_slots), account.get_free_cash())
+            shares = int(slot_budget // fill_price)
+            if shares <= 0:
+                pending.status = "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+
+            atr14 = float(getattr(pending, "atr14", 0.0))
+            stop_px = self._compute_atr_stop(fill_price, atr14, self.stop_loss_pct)
+            target_px = round(fill_price * 10.0, 2)
+            pos = Position(
+                ticker=ticker,
+                name=pending.name,
+                shortlist_date=shortlist_d,
+                fill_date=fill_ts,
+                entry_date=fill_ts[:10],
+                entry_price=fill_price,
+                current_price=cur_px,
+                target_price=target_px,
+                stop_loss=stop_px,
+                breakeven_lock=round(fill_price * 1.05, 2),
+                shares=shares,
+                allocated_rupees=round(shares * fill_price, 2),
+                pattern=pending.pattern or "STAGE2_S2_BREAKOUT",
+                sector=pending.sector or "General",
+                status="TRIGGERED_ACTIVE",
+                days_held=0,
+            )
+            account.positions.append(pos)
+
+        account.pending_confirmations = still_pending
+
+    def audit_open_positions(
+        self,
+        account: PortfolioAccount,
+        today_str: str,
+        today: date,
+        alert_callback: Optional[Callable[..., Any]] = None,
+    ) -> None:
+        still_open = []
+        now_ist = get_ist_now()
+        is_close_check = (now_ist.time() >= dtime(15, 15)) or (today < now_ist.date())
+        is_friday = (today.weekday() == 4)
+        g4_ok = self._resolve_g4_not_deep_bear()
+
+        for pos in account.positions:
+            ticker = pos.ticker
+            stale_q, _quote, cur_px, _open_px, high_px, low_px = _fetch_fresh_position_quote(
+                ticker, pos.entry_date, today
+            )
+            if stale_q or cur_px <= 0:
+                still_open.append(pos)
+                continue
+
+            pos.update_quote(cur_px, high_px, low_px, today)
+            is_closed = False
+            exit_reason = ""
+            exit_px = round(cur_px * (1.0 - self.slippage_pct), 2)
+
+            if is_close_check:
+                # 1. Pre-ratchet close stop check (causal: strictly before updating today's ratchet)
+                if cur_px <= pos.stop_loss:
+                    is_closed = True
+                    exit_reason = "RATCHET_PROFIT_LOCK_HIT" if pos.is_breakeven_locked else "ATR_STOP_LOSS_HIT"
+                else:
+                    df_hist = _get_live_history_series(ticker, "1y", cur_px, today)
+                    if not df_hist.empty and "Close" in df_hist.columns:
+                        closes = df_hist["Close"].dropna()
+                        if (not g4_ok) and pos.days_held >= 3 and len(closes) >= 10:
+                            e10 = float(closes.ewm(span=10, adjust=False).mean().iloc[-1])
+                            if cur_px < e10:
+                                is_closed = True
+                                exit_reason = "DEEP_BEAR_EMA10_EXIT"
+                        if not is_closed and self.trail_mode == "e20" and pos.days_held >= 5 and len(closes) >= 20:
+                            e20 = float(closes.ewm(span=20, adjust=False).mean().iloc[-1])
+                            if cur_px < e20:
+                                is_closed = True
+                                exit_reason = "DAILY_20EMA_TRAIL (Trend Exit)"
+                        elif not is_closed and self.trail_mode == "10w" and is_friday and pos.days_held >= 7 and len(closes) >= 50:
+                            w_c = closes.resample("W-FRI").last().dropna()
+                            if len(w_c) >= 10:
+                                w_10 = float(w_c.ewm(span=10, adjust=False).mean().iloc[-1])
+                                if cur_px < w_10:
+                                    is_closed = True
+                                    exit_reason = "WEEKLY_10W_EMA_TRAIL (Trend Exit)"
+
+                # 2. Causal EOD profit ratchet update for next session
+                if not is_closed and self.ratchets and pos.entry_price > 0 and pos.highest_since_entry > pos.entry_price:
+                    peak_gain = (pos.highest_since_entry / pos.entry_price) - 1.0
+                    for trig_g, lock_g in self.ratchets:
+                        if peak_gain >= trig_g:
+                            new_sl = round(pos.entry_price * (1.0 + lock_g), 2)
+                            if new_sl > pos.stop_loss:
+                                pos.stop_loss = new_sl
+                                pos.is_breakeven_locked = True
+
+            if is_closed:
+                closed_d = pos.close(exit_px, exit_reason, exit_date=today_str)
+                account.closed_trades.append(closed_d)
+            else:
+                still_open.append(pos)
+
+        account.positions = still_open
+
+
+class Phase7EX1Strategy(Phase7BaseStrategy):
+    """
+    Track 17 (Phase 7 EX1): S2+R1 3-Slot Late9 + 20EMA [42.8% 10Y CAGR | Silent]
+    Audited 10Y +42.8% CAGR (-41.8% DD, LOTO PF 1.92, Blind 24-26 +29.6% CAGR).
+    """
+    track_id: int = 28
+    key: str = "phase7_ex1_3slot"
+    name: str = "Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA [42.8% CAGR | Silent]"
+    description: str = (
+        "[Phase 7 Verified Frontier | Muted] 3 Equal Slots (₹6,667 on ₹20k), Bhavcopy Delivery S2+EP "
+        "ranked by R1 s2_bal_score, G4 macro shield, Late9 (15:15 IST close) entry, 2.5x ATR stop, Daily 20EMA trail."
+    )
+    max_slots: int = 3
+    slot_capital: float = 6666.67
+    trail_mode: str = "e20"
+    ratchets: tuple = ()
+
+
+class Phase7_10WR12Strategy(Phase7BaseStrategy):
+    """
+    Track 18 (Phase 7 R12): S2+R1 2-Slot Late9 + 10W +12->5% Ratchet [34.5% on ₹20k | Silent]
+    Tested ₹20k 2023-26 winner: ₹20k -> ₹63,608 (+34.5% CAGR, -24.1% MaxDD, 10Y PF 2.84).
+    """
+    track_id: int = 29
+    key: str = "phase7_2slot_r12"
+    name: str = "Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12->5% [34.5% on 20k | Silent]"
+    description: str = (
+        "[Phase 7 ₹20k Champion | Muted] 2 Equal Slots (₹10,000 on ₹20k), Bhavcopy Delivery S2+EP "
+        "ranked by R1 s2_bal_score, G4 macro shield, Late9 (15:15 IST close) entry, +12%->+5% profit ratchet + Weekly 10W EMA."
+    )
+    max_slots: int = 2
+    slot_capital: float = 10000.0
+    trail_mode: str = "10w"
+    ratchets: tuple = ((0.12, 0.05),)
 
