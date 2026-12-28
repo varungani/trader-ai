@@ -86,7 +86,7 @@ def test_legacy_tracks_equity_populated_and_hawk_target_locked(temp_analytics_di
 
     fake_summary = {
         "tracks": {
-            "track_apex_compounder_legacy": {
+            "phase7_ex1_3slot": {
                 "cash_free": 12000.0,
                 "capital_deployed": 8000.0,
                 "floating_pnl_inr": 1250.0,
@@ -105,7 +105,7 @@ def test_legacy_tracks_equity_populated_and_hawk_target_locked(temp_analytics_di
     monkeypatch.setattr("engine.analytics.evening_collector.compute_dual_summary", lambda: fake_summary)
     archive_evening_snapshot(output_dir=temp_analytics_dir, perform_audit=False, custom_date="2026-11-26")
     df_eq = load_equity_df(temp_analytics_dir)
-    leg_row = df_eq[df_eq["track_key"] == "track_apex_compounder_legacy"].iloc[0]
-    assert float(leg_row["capital_deployed"]) == 8000.0
-    assert int(leg_row["open_positions_count"]) == 2
-    assert float(leg_row["total_net_pnl_inr"]) == 803.0
+    p7_row = df_eq[df_eq["track_key"] == "phase7_ex1_3slot"].iloc[0]
+    assert float(p7_row["capital_deployed"]) == 8000.0
+    assert int(p7_row["open_positions_count"]) == 2
+    assert float(p7_row["total_net_pnl_inr"]) == 803.0

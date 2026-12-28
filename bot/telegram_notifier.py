@@ -317,44 +317,33 @@ class TelegramNotifier:
         self,
         summary: dict,
     ) -> bool:
-        """Dispatches an end-of-day trading recap to Telegram across the 10 active Compounder tracks."""
-        t6 = summary.get("track_apex_compounder", summary.get("track_6", {}))
-        t7 = summary.get("track_conviction_2slot", summary.get("track_7", {}))
-        t8 = summary.get("track_apex_1slot", summary.get("track_8", {}))
+        """Dispatches an end-of-day trading recap to Telegram across the Core 4 tracks."""
+        t20 = summary.get("track_20", {})
+        t19 = summary.get("track_19", {})
+        t17 = summary.get("track_17", {})
+        t18 = summary.get("track_18", {})
 
-        def _line(badge: str, label: str, b_d: dict, a_d: dict | None, detail: bool = True) -> str:
-            b_pnl = b_d.get("total_pnl_inr", 0.0)
-            b_pct = b_d.get("total_pnl_pct", 0.0)
-            a_pnl = a_d.get("total_pnl_inr", 0.0) if a_d else None
-            vs_str = f" | Legacy A: ₹{a_pnl:+,.0f}" if a_pnl is not None else ""
-            s = f"{badge} *{label}:* ₹{b_pnl:+,.0f} ({b_pct:+.2f}%){vs_str}\n"
-            if detail:
-                s += f"   • Open: {b_d.get('open_count', 0)} | Closed: {b_d.get('closed_count', 0)} | Pend: {b_d.get('pending_count', 0)} | WR: {b_d.get('win_rate', 0.0):.1f}%\n"
-            return s
-
-        t6_a = summary.get("track_6_legacy", {})
-        t7_a = summary.get("track_7_legacy", {})
-        t8_a = summary.get("track_8_legacy", {})
-
-        t10 = summary.get("track_c_dna_1slot", summary.get("track_10", {}))
-        t11 = summary.get("track_c_eda_2slot_10d", summary.get("track_11", {}))
-        t13 = summary.get("track_c_dna_2slot_t1", summary.get("track_13", {}))
-        t16 = summary.get("quick_7pct_2slot", summary.get("track_16", {}))
+        def _line(badge: str, label: str, d: dict) -> str:
+            pnl = float(d.get("total_pnl_inr", 0.0))
+            pct = float(d.get("total_pnl_pct", 0.0))
+            eq_open = int(d.get("equity_open_count", d.get("open_count", 0)) or 0)
+            gold_dep = float(d.get("gold_deployed", 0.0) or 0.0)
+            gold_tag = f" + ₹{gold_dep:,.0f} Gold" if gold_dep > 0 else ""
+            return (
+                f"{badge} *{label}:* ₹{pnl:+,.0f} ({pct:+.2f}%)\n"
+                f"   • Eq Open: {eq_open}{gold_tag} | Closed: {d.get('closed_count', 0)} | Pend: {d.get('pending_count', 0)} | WR: {d.get('win_rate', 0.0):.1f}%\n"
+            )
 
         msg = (
-            f"📊 *[NSE MARKET CLOSE: ELITE COMPOUNDERS (10-TRACK)]*\n"
+            f"📊 *[NSE MARKET CLOSE: CORE 4 TOURNAMENT]*\n"
             f"━━━━━━━━━━━━━━━━━━━\n"
             f"🏆 *Leader:* {summary.get('winner', 'Evaluating')}\n\n"
-            + _line("💎", "Track 6 (Apex 3-Slot)", t6, t6_a)
-            + _line("🔥", "Track 7 (2-Slot Conviction)", t7, t7_a)
-            + _line("👑", "Track 8 (1-Slot Rocket)", t8, t8_a)
-            + "\n🧬 *Elite Challengers & Quick +7.5% (Muted):*\n"
-            + _line("10.", "DNA 1-Slot EP+10d", t10, None, detail=False)
-            + _line("11.", "EDA 2-Slot +10d Cut", t11, None, detail=False)
-            + _line("13.", "DNA 2-Slot High-Win", t13, None, detail=False)
-            + _line("16.", "Quick +7.5% Rotate", t16, None, detail=False)
+            + _line("⚡", "Track 20 (ML Bag5 C1T Thrust)", t20)
+            + _line("🤖", "Track 19 (ML Bag5 G4)", t19)
+            + _line("🏛️", "Track 17 (Phase 7 EX1 3S)", t17)
+            + _line("🚀", "Track 18 (Phase 7 R12 2S)", t18)
             + f"━━━━━━━━━━━━━━━━━━━\n"
-            f"✨ _Session closed. All 10 elite compounder tracks synced cleanly._"
+            f"✨ _Session closed. Core 4 tracks synced cleanly._"
         )
         return self.send_message(msg)
 

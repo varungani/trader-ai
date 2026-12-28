@@ -131,7 +131,7 @@ def _load_recent_analytics_snapshots(limit: int = 10) -> list[dict]:
 h_col1, h_col2 = st.columns([3, 1])
 with h_col1:
     st.title("TraderAI ⚡ Apex Super-Movers")
-    st.caption("High-Velocity Indian Momentum Engine • 🇮🇳 NSE Cash Delivery (CNC Only) • 14-Track Elite Compounders (₹20k Corpus)")
+    st.caption("High-Velocity Indian Momentum Engine • 🇮🇳 NSE Cash Delivery (CNC Only) • Core 4 Verified Tracks (₹20k Corpus)")
 
 with h_col2:
     m_status = get_market_status()
@@ -449,44 +449,30 @@ with tab_picks:
 
     st.divider()
 
-    # 3. All-Track Shortlists & Pending GTTs Directly on Page 1 (14 Elite Compounders: EDA + Legacy + Tech C + Track 16 + Phase 7 + Phase 10/11B ML)
-    st.subheader("🎯 Elite Compounder Shortlists: EDA, Legacy, Phase 7 & ML Full-EQ (14 Tracks)")
+    # 3. Core 4 Verified Track Shortlists Directly on Page 1
+    st.subheader("🎯 Core 4 Verified Track Shortlists (Phase 7 + Full-EQ ML)")
     st.caption(
-        f"Chronic losers removed. Direct view of what **every winning track (EDA Tech B, Legacy Tech A, Challengers, Phase 7 & ML Full-EQ)** "
-        f"has shortlisted & queued right now for **₹{swing_capital:,.0f}**."
+        f"Legacy/losing tracks removed. Direct view of **Tracks 17–20** queued right now for **₹{swing_capital:,.0f}**."
     )
     tab1_summary = get_fast_tournament_summary()
     t1_trk_catalog = [
-        ("Track 6 (EDA): Apex 3-Slot", tab1_summary.get("track_apex_compounder", tab1_summary.get("track_6", {})), "3S EDA • +20–25% / 10W EMA", True, True),
-        ("Track 6A (Legacy): Apex 3-Slot", tab1_summary.get("track_6_legacy", {}), "3S Legacy • RVOL + FIFO", True, True),
-        ("Track 7 (EDA): Conviction 2-Slot", tab1_summary.get("track_conviction_2slot", tab1_summary.get("track_7", {})), "2S EDA • 50/50 Focused", True, True),
-        ("Track 7A (Legacy): Conviction 2-Slot", tab1_summary.get("track_7_legacy", {}), "2S Legacy • RVOL + FIFO", True, True),
-        ("Track 11 (Tech C): EDA 2-Slot 10D", tab1_summary.get("track_c_eda_2slot_10d", tab1_summary.get("track_11", {})), "2S EDA • Day-10 <+2% Cut", True, True),
-        ("Track 13 (Tech C): DNA 2-Slot T1+BE", tab1_summary.get("track_c_dna_2slot_t1", tab1_summary.get("track_13", {})), "2S DNA • +5% 50% + BE", True, True),
-        ("Track 16: Quick +7.5% Rotate", tab1_summary.get("quick_7pct_2slot", tab1_summary.get("track_16", {})), "2S EDA • +7.5% Full Exit", True, True),
-        ("Track 17 (Phase 7 EX1): 3S Late9", tab1_summary.get("phase7_ex1_3slot", tab1_summary.get("track_17", {})), "3S Phase 7 S2 • 15:20 Close + 20EMA", False, True),
-        ("Track 18 (Phase 7 R12): 2S Late9", tab1_summary.get("phase7_2slot_r12", tab1_summary.get("track_18", {})), "2S Phase 7 S2 • 15:20 Close + 10W +12→5%", False, True),
-        ("Track 19 (ML Bag5 Full-EQ): 3S G4+Gold", tab1_summary.get("track_19", {}), "3S Full-EQ ML • G4 + 20EMA + GOLDBEES", False, True),
-        ("Track 20 (ML Bag5 C1T): 3S Thrust+Gold", tab1_summary.get("track_20", {}), "3S Full-EQ ML • Thrust + 20EMA + GOLDBEES", False, True),
-        ("Track 8 (EDA): Apex 1-Slot", tab1_summary.get("track_apex_1slot", tab1_summary.get("track_8", {})), "1S EDA • All-In Rocket", True, False),
-        ("Track 8A (Legacy): Apex 1-Slot", tab1_summary.get("track_8_legacy", {}), "1S Legacy • All-In Rocket", True, False),
-        ("Track 10 (Tech C): DNA 1-Slot EP", tab1_summary.get("track_c_dna_1slot", tab1_summary.get("track_10", {})), "1S DNA • EP + Day-10 Cut", True, False),
+        ("Track 20 (ML Bag5 C1T): 3S Thrust+Gold", tab1_summary.get("track_20", {}), "3S Full-EQ ML • Zweig Thrust + 20EMA + GOLDBEES", False, True),
+        ("Track 19 (ML Bag5 G4): 3S G4+Gold", tab1_summary.get("track_19", {}), "3S Full-EQ ML • G4 + 20EMA + GOLDBEES", False, True),
+        ("Track 17 (Phase 7 EX1): 3S Late9", tab1_summary.get("track_17", {}), "3S Phase 7 S2 • 15:20 Close + 20EMA", False, True),
+        ("Track 18 (Phase 7 R12): 2S Late9", tab1_summary.get("track_18", {}), "2S Phase 7 S2 • 15:20 Close + 10W +12→5%", False, True),
     ]
 
     filter_mode = st.radio(
         "Shortlist Filter",
         options=[
-            "⭐ 2-Slot & 3-Slot Winners (Best for ₹20k)",
-            "📋 All 14 Winning Compounders (1S + 2S + 3S)",
+            "⭐ All Core 4 Tracks (17–20)",
             "🔎 Single Track Inspector",
         ],
         horizontal=True,
         key="tab1_shortlist_filter",
     )
 
-    if filter_mode.startswith("⭐"):
-        selected_catalog = [row for row in t1_trk_catalog if row[4]]
-    elif filter_mode == "🔎 Single Track Inspector":
+    if filter_mode == "🔎 Single Track Inspector":
         chosen_label = st.selectbox(
             "Select Track",
             options=[row[0] for row in t1_trk_catalog],
@@ -762,11 +748,11 @@ with tab_picks:
                         m4.metric("Win Rate", f"{bt_res.get('win_rate', 0):.1f}%")
 
 # ─────────────────────────────────────────────────────────────────────────────
-# TAB 2: AUTOMATED LIVE PAPER TRACKER (10-TRACK ELITE COMPOUNDERS)
+# TAB 2: AUTOMATED LIVE PAPER TRACKER (CORE 4 VERIFIED TRACKS)
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_paper:
     st.subheader("🛡️ Automated Paper Testing Journal")
-    st.caption("100% automated forward-tracking across the 10 surviving Elite Compounder winners (3 Quant EDA + 3 Legacy A Twins + 3 Tech C Challengers + Track 16 Quick-7.5%) on a ₹20k corpus.")
+    st.caption("100% automated forward-tracking across the **Core 4 Verified Tracks** (`17 EX1`, `18 R12`, `19 ML G4`, `20 ML C1T Thrust`) on a ₹20k corpus.")
 
     force_audit_clicked = False
     r_col1, r_col2 = st.columns([3, 1])
@@ -775,28 +761,16 @@ with tab_paper:
             force_audit_clicked = True
 
     if force_audit_clicked:
-        with st.spinner("Auditing live prices, GTT triggers & stops across all 10 elite compounder tracks…"):
+        with st.spinner("Auditing live prices, 15:20 close triggers, stops & GOLDBEES sleeve across Core 4 tracks…"):
             dual_summary = audit_and_update_dual_tracker()
             st.cache_data.clear()
             st.rerun()
     else:
         dual_summary = get_fast_tournament_summary()
 
-    t6 = dual_summary.get("track_apex_compounder", dual_summary.get("track_6", {}))
-    t7 = dual_summary.get("track_conviction_2slot", dual_summary.get("track_7", {}))
-    t8 = dual_summary.get("track_apex_1slot", dual_summary.get("track_8", {}))
-
     tracks_map = dual_summary.get("tracks") or {}
-    t6_a = dual_summary.get("track_6_legacy", tracks_map.get("track_apex_compounder_legacy", {}))
-    t7_a = dual_summary.get("track_7_legacy", tracks_map.get("track_conviction_2slot_legacy", {}))
-    t8_a = dual_summary.get("track_8_legacy", tracks_map.get("track_apex_1slot_legacy", {}))
-
-    t10 = dual_summary.get("track_c_dna_1slot", dual_summary.get("track_10", {}))
-    t11 = dual_summary.get("track_c_eda_2slot_10d", dual_summary.get("track_11", {}))
-    t13 = dual_summary.get("track_c_dna_2slot_t1", dual_summary.get("track_13", {}))
-    t16 = dual_summary.get("quick_7pct_2slot", dual_summary.get("track_16", {}))
-    t17 = dual_summary.get("phase7_ex1_3slot", dual_summary.get("track_17", {}))
-    t18 = dual_summary.get("phase7_2slot_r12", dual_summary.get("track_18", {}))
+    t17 = dual_summary.get("track_17", tracks_map.get("phase7_ex1_3slot", {}))
+    t18 = dual_summary.get("track_18", tracks_map.get("phase7_2slot_r12", {}))
     t19 = dual_summary.get("track_19", tracks_map.get("ml_b40_m40_e20_3slot", {}))
     t20 = dual_summary.get("track_20", tracks_map.get("ml_b40_m40_thrust_3slot", {}))
     ds_ml_reg = dual_summary.get("ml_regime") or {}
@@ -806,7 +780,7 @@ with tab_paper:
         st.info(
             f"### {dual_summary.get('winner', 'TIE (Evaluating)')}\n\n"
             f"Last auto-audited: **{dual_summary.get('updated_at')}** | "
-            "**14-Track Elite Compounder Roster (₹20k Corpus)**: 3 Quant EDA (`6–8`) + 3 Legacy Twins (`6A–8A`, Muted) + 4 Challengers (`10, 11, 13, 16`) + 2 Phase 7 (`17, 18`) + 2 ML Full-EQ (`19 G4+Gold, 20 C1T Thrust+Gold`)."
+            "**Core 4 Roster (₹20k Corpus)**: `17 EX1` & `18 R12` (Phase 7 Bhavcopy) + `19 G4` & `20 C1T Thrust` (Full-EQ ML + `GOLDBEES` ETF)."
         )
         if ds_ml_reg or ds_gold_sig:
             st.caption(
@@ -815,70 +789,30 @@ with tab_paper:
                 f"Gold Sleeve Signal: **`{ds_gold_sig.get('idle_asset', 'LIQUIDBEES')}`**"
             )
 
-    # 📖 Order & Table Guide for User Clarity
-    with st.expander("📖 Order Guide: How to Read Tables & When to Place Orders", expanded=False):
-        g1, g2, g3 = st.columns(3)
-        with g1:
-            st.markdown("##### 1️⃣ Shortlisted Date (Radar)")
-            st.caption("When the AI algorithm discovered the setup. Pending triggers sit on radar awaiting breakout confirmation.")
-        with g2:
-            st.markdown("##### 2️⃣ When to Place GTT Orders")
-            st.caption("Place **GTT Buy-Stop** orders on Zerodha / Kotak Neo in the evening at the specified **Trigger Price** under **CNC / Delivery**.")
-        with g3:
-            st.markdown("##### 3️⃣ Bought On (Market Hours Fill)")
-            st.caption("Orders **ONLY execute during live NSE hours (09:15 AM – 03:30 PM IST)** when price crosses the trigger. If flat, zero risk & zero loss!")
-
-    # ⚔️ Live A/B Shortlist Comparison Table (Elite Compounders)
-    st.markdown("### ⚔️ Live A/B Shortlist Duel: EDA (Tech B) vs Legacy (Tech A)")
-    st.caption("Directly compares **Upgraded Quant EDA Shortlist (`Composite RS + CLV + 45% Breadth + RS Auction`)** against **Legacy Shortlist (`RVOL + FIFO`)** across the 3 surviving Compounder engines. Legacy A tracks stay muted on Telegram.")
-    ab_pairs = [
-        ("Track 6: Apex 3-Slot Compounder", t6, t6_a),
-        ("Track 7: 2-Slot Conviction", t7, t7_a),
-        ("Track 8: 1-Slot Apex Rocket", t8, t8_a),
-    ]
-    ab_rows = []
-    for label, b_d, a_d in ab_pairs:
-        b_pnl = float(b_d.get("total_pnl_inr", 0.0))
-        a_pnl = float(a_d.get("total_pnl_inr", 0.0))
-        delta = b_pnl - a_pnl
-        edge_winner = "🚀 Tech B (EDA)" if delta > 0.01 else ("📦 Tech A (Legacy)" if delta < -0.01 else "⚖️ Tie")
-        ab_rows.append({
-            "Strategy Track": label,
-            "Tech B (EDA) P&L": f"₹{b_pnl:+,.2f} ({b_d.get('total_pnl_pct', 0.0):+.2f}%)",
-            "B Open/Cls/Pend": f"{b_d.get('open_count', 0)}/{b_d.get('closed_count', 0)}/{b_d.get('pending_count', 0)}",
-            "Tech A (Legacy) P&L": f"₹{a_pnl:+,.2f} ({a_d.get('total_pnl_pct', 0.0):+.2f}%)",
-            "A Open/Cls/Pend": f"{a_d.get('open_count', 0)}/{a_d.get('closed_count', 0)}/{a_d.get('pending_count', 0)}",
-            "EDA Alpha Edge (B - A)": f"₹{delta:+,.2f}",
-            "A/B Leader": edge_winner,
-        })
-    st.dataframe(pd.DataFrame(ab_rows), use_container_width=True, hide_index=True)
-
-    # ⚡ Surviving Challengers, Phase 7 & ML Full-EQ Frontier Table (Tracks 10, 11, 13, 16, 17, 18, 19, 20)
-    st.markdown("### ⚡ Challengers, Phase 7 & ML Full-EQ Frontier (`₹20k` Corpus)")
-    st.caption("Consistent positive compounders (`Track 10, 11, 13, 16`) + **Phase 7 S2+R1 (`17 EX1, 18 R12`)** + **Phase 10/11B Full-EQ ML + Real GOLDBEES (`19 G4, 20 C1T Thrust`)**. All muted on Telegram.")
+    # Core 4 Leaderboard Table
+    st.markdown("### ⚡ Core 4 Verified Frontier (`₹20k` Corpus)")
     c_rows = []
     for c_label, c_d, ref_str in [
-        ("Track 20 (ML Bag5 C1T): Full-EQ 3S + Thrust + Gold", t20, "Full-EQ C1T | Zweig Thrust + Real GOLDBEES"),
-        ("Track 19 (ML Bag5 Full-EQ): Full-EQ 3S + G4 + Gold", t19, "Full-EQ Lean5 | G4 + 20EMA + Real GOLDBEES"),
-        ("Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA", t17, "42.8% 10Y CAGR | +29.6% Blind 24-26"),
-        ("Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12→5%", t18, "₹20k 23-26 #1 (+34.5% CAGR, -24.1% DD)"),
-        ("Track 10: DNA 1-Slot EP + Day-10 Cut", t10, "56.3% CAGR | 45.8% WR | DD -38.4%"),
-        ("Track 11: EDA 2-Slot + Day-10 Cut", t11, "62.9% CAGR | -37.0% DD (vs -51.9%)"),
-        ("Track 13: DNA 2-Slot High-Win (T1+BE)", t13, "59.3% WR | 26.5% CAGR"),
-        ("Track 16: Quick +7.5% & Move On (2S)", t16, "2S @ ₹10k | +7.5% Rotate | No 72h Churn"),
+        ("Track 20 (ML Bag5 C1T): Full-EQ 3S + Thrust + Gold", t20, "+61.5% (₹1L) | +55.7% ₹20k post-tax | −36.4% DD"),
+        ("Track 19 (ML Bag5 G4): Full-EQ 3S + G4 + Gold", t19, "+48.0% (₹1L) | +42.9% ₹20k post-tax | −43.8% DD"),
+        ("Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA", t17, "42.8% 10Y CAGR | +29.6% Blind 24–26"),
+        ("Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12→5%", t18, "₹20k 23–26 #1 (+34.5% CAGR, −24.1% DD)"),
     ]:
         c_pnl = float(c_d.get("total_pnl_inr", 0.0))
+        eq_open = int(c_d.get("equity_open_count", c_d.get("open_count", 0)) or 0)
+        gold_dep = float(c_d.get("gold_deployed", 0.0) or 0.0)
+        open_str = f"{eq_open}" + (f" (+₹{gold_dep:,.0f} Gold)" if gold_dep > 0 else "")
         c_rows.append({
-            "Challenger Track": c_label,
-            "Profile / Edge": ref_str,
+            "Track": c_label,
+            "Verified Research Ref": ref_str,
             "Live P&L (INR)": f"₹{c_pnl:+,.2f} ({c_d.get('total_pnl_pct', 0.0):+.2f}%)",
-            "Open / Cls / Pend": f"{c_d.get('open_count', 0)}/{c_d.get('closed_count', 0)}/{c_d.get('pending_count', 0)}",
+            "Eq Open / Cls / Pend": f"{open_str} / {c_d.get('closed_count', 0)} / {c_d.get('pending_count', 0)}",
             "Win Rate": f"{c_d.get('win_rate', 0.0):.1f}%" if c_d.get("closed_count", 0) > 0 else "—",
             "Free Cash": f"₹{c_d.get('cash_free', 20000.0):,.0f}",
         })
     st.dataframe(pd.DataFrame(c_rows), use_container_width=True, hide_index=True)
 
-    def _render_scorecard(col, title: str, caption: str, stats: dict, muted: bool = False):
+    def _render_scorecard(col, title: str, caption: str, stats: dict, muted: bool = True):
         with col:
             with st.container(border=True):
                 st.markdown(f"#### {title}")
@@ -887,37 +821,21 @@ with tab_paper:
                 closed_cnt = stats.get("closed_count", 0)
                 st.metric("Win Rate", f"{stats.get('win_rate', 0.0):.1f}%" if closed_cnt > 0 else "— (0 Closed)")
                 st.metric("Profit Factor", f"{stats.get('profit_factor', 1.0):.2f}" if closed_cnt > 0 else "—")
-                slot_cap_str = f"{stats.get('open_count', 0)}/{stats.get('max_slots', '?')} open"
+                eq_open = int(stats.get("equity_open_count", stats.get("open_count", 0)) or 0)
+                gold_dep = float(stats.get("gold_deployed", 0.0) or 0.0)
+                slot_cap_str = f"{eq_open}/{stats.get('max_slots', '?')} eq" + (f" + Gold" if gold_dep > 0 else "")
                 st.metric("Active Trades", slot_cap_str, f"{stats.get('pending_count', 0)} pending")
                 st.caption("🔇 Telegram: **Muted**" if muted else "🔔 Telegram: **Armed**")
 
-    st.markdown("### 💎 Core Apex Compounders (EDA Tech B vs Legacy Tech A)")
-    sc6, sc7, sc8 = st.columns(3)
-    _render_scorecard(sc6, "💎 Track 6: Apex 3-Slot", "Apex 3-Slot Compounder [57.9% CAGR]. 10W EMA trail + base-on-base pyramid. Slots: 40/30/30.", t6)
-    _render_scorecard(sc7, "🔥 Track 7: 2-Slot Conviction", "2-Slot Conviction Compounder [53.5% CAGR]. 50% capital per slot (₹10k on ₹20k).", t7)
-    _render_scorecard(sc8, "👑 Track 8: 1-Slot Apex Rocket", "1-Slot Apex Leader Rocket [66.9% CAGR]. 100% all-in single monster trend rider.", t8)
-
-    sc6a, sc7a, sc8a = st.columns(3)
-    _render_scorecard(sc6a, "📦 Track 6A (Legacy 3S)", "Legacy RVOL + FIFO 3-Slot Compounder [Outperforming in chop].", t6_a, muted=True)
-    _render_scorecard(sc7a, "📦 Track 7A (Legacy 2S)", "Legacy RVOL + FIFO 2-Slot Compounder [₹10k/slot].", t7_a, muted=True)
-    _render_scorecard(sc8a, "📦 Track 8A (Legacy 1S)", "Legacy RVOL + FIFO 1-Slot Rocket [₹20k all-in].", t8_a, muted=True)
-
-    st.markdown("### 🤖 Phase 10 / 11B ML Full-EQ Frontier (`B40+Mon40 • Real GOLDBEES Sleeve`)")
+    st.markdown("### 🤖 Phase 10 / 11B ML Full-EQ Frontier (`B40+Mon40 • Real GOLDBEES ETF Sleeve`)")
     sc19, sc20 = st.columns(2)
-    _render_scorecard(sc19, "🤖 Track 19: ML Bag5 Full-EQ (3S)", "Full liquid EQ (>=₹2 Cr) | G4 shield + 2.5x ATR + 20EMA + real GOLDBEES > EMA50.", t19, muted=True)
-    _render_scorecard(sc20, "⚡ Track 20: ML Bag5 C1T (3S)", "Full liquid EQ (>=₹2 Cr) | Zweig Breadth Thrust + 2.5x ATR + 20EMA + real GOLDBEES > EMA50.", t20, muted=True)
+    _render_scorecard(sc19, "🤖 Track 19: ML Bag5 G4 (3S)", "Full liquid EQ (≥₹2 Cr) | G4 shield + 2.5×ATR + 20EMA + GOLDBEES ±1%/5d.", t19, muted=True)
+    _render_scorecard(sc20, "⚡ Track 20: ML Bag5 C1T (3S)", "Full liquid EQ (≥₹2 Cr) | Zweig Thrust + 2.5×ATR + 20EMA + GOLDBEES ±1%/5d.", t20, muted=True)
 
-    st.markdown("### 🏛️ Phase 7 Verified Frontier (`S2+R1 Bhavcopy + EP • 15:20 Late9`)")
+    st.markdown("### 🏛️ Phase 7 Verified Baseline (`S2+R1 Bhavcopy + EP • 15:20 Late9`)")
     sc17, sc18 = st.columns(2)
-    _render_scorecard(sc17, "🏛️ Track 17: Phase 7 EX1 (3S)", "42.8% 10Y CAGR | G4 shield + 15:20 Late9 + 2.5*ATR + Daily 20EMA.", t17, muted=True)
-    _render_scorecard(sc18, "🚀 Track 18: Phase 7 R12 (2S)", "₹20k #1 (₹20k->₹63.6k, -24% DD) | 15:20 Late9 + 10W EMA + +12%->+5% Ratchet.", t18, muted=True)
-
-    st.markdown("### 🧬 Elite Challengers & Quick +7.5% Harvest (`₹20k` Corpus)")
-    sc10, sc11, sc13, sc16 = st.columns(4)
-    _render_scorecard(sc10, "👑 Track 10: DNA 1-Slot", "Part-A DNA + EP [56.3% CAGR]. Dip/Runaway GTT cleanup + Day-10 <+2% exit.", t10, muted=True)
-    _render_scorecard(sc11, "🔥 Track 11: EDA 2-Slot 10D", "EDA 2-Slot + Day-10 Rotation [62.9% CAGR | -37% DD]. Dynamic dead-money purge.", t11, muted=True)
-    _render_scorecard(sc13, "🎯 Track 13: DNA High-Win", "DNA 2-Slot T1+BE [59.3% WR | 26.5% CAGR]. Banks 50% at +5% + locks +0.6% BE.", t13, muted=True)
-    _render_scorecard(sc16, "⚡ Track 16: Quick +7.5% Rotate", "2 Slots @ ₹10k. Quant EDA shortlist, NO 72h churn, -5% floor, Day-10 cut, +7.5% full exit.", t16, muted=True)
+    _render_scorecard(sc17, "🏛️ Track 17: Phase 7 EX1 (3S)", "42.8% 10Y CAGR | G4 shield + 15:20 Late9 + 2.5×ATR + Daily 20EMA.", t17, muted=True)
+    _render_scorecard(sc18, "🚀 Track 18: Phase 7 R12 (2S)", "₹20k 23–26 #1 | 15:20 Late9 + 10W EMA + +12%→+5% Ratchet.", t18, muted=True)
 
     st.divider()
 
@@ -1050,20 +968,16 @@ with tab_paper:
         with st.expander("📦 Technique A: Legacy Shortlist Twin (RVOL + FIFO | Telegram Muted)", expanded=False):
             render_track_details(a_data, is_gtt=is_gtt, is_silent=True)
 
-    tab_ml, tab_p7, tab_trk6, tab_trk7, tab_trk8, tab_trkc = st.tabs([
+    tab_ml, tab_p7 = st.tabs([
         "🤖 ML Full-EQ + Gold (19 G4, 20 C1T)",
-        "🏛️ Phase 7 Frontier (17 EX1, 18 R12)",
-        "💎 Track 6 / 6A: Apex 3-Slot (57.9%)",
-        "🔥 Track 7 / 7A: 2-Slot Conviction (53.5%)",
-        "👑 Track 8 / 8A: 1-Slot Apex Rocket (66.9%)",
-        "🧬 Challengers & Quick +7.5% (10, 11, 13, 16)",
+        "🏛️ Phase 7 Baseline (17 EX1, 18 R12)",
     ])
 
     with tab_ml:
-        st.markdown("#### 🤖 Phase 10 / 11B Walk-Forward ML (`Full Liquid NSE EQ >= ₹2 Cr • Real GOLDBEES Sleeve`)")
+        st.markdown("#### 🤖 Phase 10 / 11B Walk-Forward ML (`Full Liquid NSE EQ >= ₹2 Cr • Real GOLDBEES ETF ±1%/5d`)")
         for ml_title, ml_d in [
-            ("🤖 Track 19 (ML Bag5 Full-EQ): B40+Mon40 3S + G4 + Real GOLDBEES", t19),
             ("⚡ Track 20 (ML Bag5 C1T): B40+Mon40 3S + Zweig Thrust + Real GOLDBEES", t20),
+            ("🤖 Track 19 (ML Bag5 G4): B40+Mon40 3S + G4 + Real GOLDBEES", t19),
         ]:
             with st.expander(ml_title, expanded=True):
                 render_track_details(ml_d, is_gtt=False, is_silent=True)
@@ -1076,23 +990,6 @@ with tab_paper:
         ]:
             with st.expander(p7_title, expanded=True):
                 render_track_details(p7_d, is_gtt=False, is_silent=True)
-
-    with tab_trk6:
-        render_ab_pair(t6, t6_a, is_gtt=True, b_silent=False)
-    with tab_trk7:
-        render_ab_pair(t7, t7_a, is_gtt=True, b_silent=False)
-    with tab_trk8:
-        render_ab_pair(t8, t8_a, is_gtt=True, b_silent=False)
-    with tab_trkc:
-        st.markdown("#### 🧬 Surviving Challengers & Quick +7.5% Harvest (`₹20k` Corpus)")
-        for c_title, c_d in [
-            ("👑 Track 10: DNA 1-Slot EP + Day-10 Cut [56.3% CAGR | 45.8% WR]", t10),
-            ("🔥 Track 11: EDA 2-Slot + Day-10 Cut [62.9% CAGR | -37% DD]", t11),
-            ("🎯 Track 13: DNA 2-Slot High-Win (T1+BE) [59.3% WR | 26.5% CAGR]", t13),
-            ("⚡ Track 16: Quick +7.5% & Move On (2-Slot @ ₹10k | No 72h Churn)", t16),
-        ]:
-            with st.expander(c_title, expanded=True):
-                render_track_details(c_d, is_gtt=True, is_silent=True)
 
     snap_rows = _load_recent_analytics_snapshots()
     if snap_rows:

@@ -92,18 +92,13 @@ class TournamentService:
         with open(primary_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, default=str)
 
-        # Conflict-free individual state file sync (10 Elite Compounders)
-        legacy_filename_map = {
-            "track_apex_compounder": "track_apex_compounder.json",
-            "track_conviction_2slot": "track_conviction_2slot.json",
-            "track_apex_1slot": "track_apex_1slot.json",
-        }
+        # Conflict-free individual state file sync (Core 4 tracks)
         base_dir = os.path.dirname(primary_file)
         for strat in self.registry.all():
             content = data.get(strat.key, {})
             if not content:
                 continue
-            fname = legacy_filename_map.get(strat.key, f"track_{strat.key}.json")
+            fname = f"track_{strat.key}.json"
             p = os.path.join(base_dir, fname)
             try:
                 with open(p, "w", encoding="utf-8") as f:
@@ -259,22 +254,6 @@ class TournamentService:
             "updated_at": self.updated_at,
             "winner": winner,
             "tracks": track_stats,
-            "track_apex_compounder": track_stats.get("track_apex_compounder", {}),
-            "track_conviction_2slot": track_stats.get("track_conviction_2slot", {}),
-            "track_apex_1slot": track_stats.get("track_apex_1slot", {}),
-            # Numbered track aliases (Group B: Quant EDA Compounders)
-            "track_6": track_stats.get("track_apex_compounder", {}),
-            "track_7": track_stats.get("track_conviction_2slot", {}),
-            "track_8": track_stats.get("track_apex_1slot", {}),
-            # Numbered track aliases (Group A: Legacy Shortlist Twins)
-            "track_6_legacy": track_stats.get("track_apex_compounder_legacy", {}),
-            "track_7_legacy": track_stats.get("track_conviction_2slot_legacy", {}),
-            "track_8_legacy": track_stats.get("track_apex_1slot_legacy", {}),
-            # Group C & Quick-7.5% Elite Compounders + Phase 7 Verified Frontier
-            "track_10": track_stats.get("track_c_dna_1slot", {}),
-            "track_11": track_stats.get("track_c_eda_2slot_10d", {}),
-            "track_13": track_stats.get("track_c_dna_2slot_t1", {}),
-            "track_16": track_stats.get("quick_7pct_2slot", {}),
             "track_17": track_stats.get("phase7_ex1_3slot", {}),
             "track_18": track_stats.get("phase7_2slot_r12", {}),
             "track_19": track_stats.get("ml_b40_m40_e20_3slot", {}),

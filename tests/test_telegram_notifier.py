@@ -166,27 +166,18 @@ def test_telegram_notifier_notify_live_buy_signal(configured_notifier):
         assert "CNC (Delivery / Cash)" in sent_text
 
 
-def test_telegram_notifier_notify_daily_recap_includes_all_9_tracks(configured_notifier):
+def test_telegram_notifier_notify_daily_recap_core4(configured_notifier):
     sample_summary = {
-        "winner": "Track 6 Leading",
-        "track_apex_compounder": {"total_pnl_inr": 1324.64, "total_pnl_pct": 6.62, "open_count": 2, "closed_count": 0, "pending_count": 18, "win_rate": 0.0},
-        "track_conviction_2slot": {"total_pnl_inr": 1140.02, "total_pnl_pct": 5.70, "open_count": 1, "closed_count": 0, "pending_count": 15, "win_rate": 0.0},
-        "track_apex_1slot": {"total_pnl_inr": 957.61, "total_pnl_pct": 4.79, "open_count": 1, "closed_count": 0, "pending_count": 20, "win_rate": 0.0},
-        "track_c_dna_1slot": {"total_pnl_inr": 1013.93, "total_pnl_pct": 5.07},
-        "track_c_eda_2slot_10d": {"total_pnl_inr": 43.69, "total_pnl_pct": 0.22},
-        "track_c_dna_2slot_t1": {"total_pnl_inr": 465.79, "total_pnl_pct": 2.33},
-        "quick_7pct_2slot": {"total_pnl_inr": 0.0, "total_pnl_pct": 0.0},
+        "winner": "Track 20 Leading",
+        "track_20": {"total_pnl_inr": 1520.0, "total_pnl_pct": 7.6, "equity_open_count": 2, "gold_deployed": 6500.0, "closed_count": 1, "pending_count": 5, "win_rate": 100.0},
+        "track_19": {"total_pnl_inr": 900.0, "total_pnl_pct": 4.5, "equity_open_count": 1, "gold_deployed": 12000.0, "closed_count": 0, "pending_count": 4, "win_rate": 0.0},
+        "track_17": {"total_pnl_inr": 400.0, "total_pnl_pct": 2.0, "open_count": 1, "closed_count": 0, "pending_count": 3, "win_rate": 0.0},
+        "track_18": {"total_pnl_inr": 0.0, "total_pnl_pct": 0.0, "open_count": 0, "closed_count": 0, "pending_count": 2, "win_rate": 0.0},
     }
     with patch.object(configured_notifier, "send_message", return_value=True) as mock_send:
         success = configured_notifier.notify_daily_recap(sample_summary)
         assert success is True
         sent_text = mock_send.call_args[0][0]
-        assert "ELITE COMPOUNDERS (10-TRACK)" in sent_text
-        for label in ["Track 6", "Track 7", "Track 8", "DNA 1-Slot EP+10d", "Quick +7.5% Rotate"]:
+        assert "CORE 4 TOURNAMENT" in sent_text
+        for label in ["Track 20", "Track 19", "Track 17", "Track 18", "Gold"]:
             assert label in sent_text
-
-        # Verify A/B Legacy comparison renders when legacy summaries exist
-        sample_summary["track_6_legacy"] = {"total_pnl_inr": 1143.50, "total_pnl_pct": 5.72}
-        configured_notifier.notify_daily_recap(sample_summary)
-        sent_ab = mock_send.call_args[0][0]
-        assert "Legacy A:" in sent_ab

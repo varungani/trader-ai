@@ -219,12 +219,8 @@ def test_select_phase7_shortlist_and_s2_r1_filters(monkeypatch):
     assert shortlist[0]["s2_bal_score"] >= shortlist[1]["s2_bal_score"]
 
 
-def test_fetch_index_data_uses_force_live_and_track16_quick_7pct(monkeypatch):
-    from datetime import date
+def test_fetch_index_data_uses_force_live(monkeypatch):
     import data.market_data as md
-    import engine.strategies.implementations as impl_mod
-    from engine.domain.models import PortfolioAccount, Position
-    from engine.strategies.registry import default_registry
 
     called_flags = []
     idx = pd.bdate_range("2026-11-01", periods=5)
@@ -238,40 +234,6 @@ def test_fetch_index_data_uses_force_live_and_track16_quick_7pct(monkeypatch):
     out = md.fetch_index_data("^NSEI", period="2y")
     assert not out.empty
     assert called_flags == [("^NSEI", True)]
-
-    # Verify Track 16 (+7.5% Target & Rotate on ₹20k corpus, no 72h churn bleed)
-    t16 = default_registry.get("quick_7pct_2slot")
-    assert t16 is not None
-    assert t16.is_silent is True
-    assert t16.slot_capital == 10000.0
-    assert t16.target_pct == 0.075
-    assert t16.enable_velocity_kill is False
-
-    acc = PortfolioAccount(name=t16.name, capital=20000.0, max_slots=2, slot_capital=10000.0)
-    acc.positions.append(
-        Position(
-            ticker="QUICKWIN.NS",
-            entry_date="2026-12-01",
-            entry_price=100.0,
-            target_price=107.5,
-            stop_loss=95.0,
-            shares=100,
-            allocated_rupees=10000.0,
-            days_held=2,
-        )
-    )
-    # Day 4 flat (+0.5%): must NOT churn out on 72h velocity kill
-    monkeypatch.setattr(impl_mod, "fetch_live_quote", lambda t: {"price": 100.5, "day_high": 101.0, "day_low": 99.5})
-    t16.audit_open_positions(acc, "2026-12-07", date(2026, 12, 7))
-    assert len(acc.positions) == 1
-
-    # Breakout reaches +7.5% target -> full 100% exit & rotate
-    monkeypatch.setattr(impl_mod, "fetch_live_quote", lambda t: {"price": 107.8, "day_high": 108.0, "day_low": 102.0})
-    t16.audit_open_positions(acc, "2026-12-08", date(2026, 12, 8))
-    assert len(acc.positions) == 0
-    assert len(acc.closed_trades) == 1
-    assert "TARGET_HIT (+7.5% Rotate)" in acc.closed_trades[0]["exit_reason"]
-    assert acc.closed_trades[0]["net_pnl_inr"] > 650.0
 
 
 def test_phase7_ex1_and_r12_late9_and_ratchet(monkeypatch):

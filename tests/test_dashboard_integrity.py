@@ -53,35 +53,35 @@ def test_broker_configuration_check():
     assert isinstance(configured, bool)
 
 
-def test_dashboard_has_all_9_tournament_tracks():
-    """Verify app.py references all 10 elite compounder tracks (EDA, Legacy & Challengers) in the dashboard."""
+def test_dashboard_has_core4_tournament_tracks():
+    """Verify app.py references all Core 4 verified tracks (17 EX1, 18 R12, 19 ML G4, 20 ML C1T)."""
     app_path = os.path.join(ROOT, "app.py")
     with open(app_path, "r", encoding="utf-8") as f:
         code = f.read()
 
-    for var in ("t6", "t7", "t8", "t6_a", "t7_a", "t8_a", "t10", "t11", "t13", "t16"):
+    for var in ("t17", "t18", "t19", "t20"):
         assert var in code, f"Track variable {var} not referenced in app.py"
-    assert "Track 6: Apex 3-Slot" in code
-    assert "Track 7: 2-Slot Conviction" in code
-    assert "Track 8: 1-Slot Apex Rocket" in code
-    assert "Track 16: Quick +7.5%" in code
+    assert "Track 17: Phase 7 EX1" in code
+    assert "Track 18: Phase 7 R12" in code
+    assert "Track 19: ML Bag5 G4" in code
+    assert "Track 20: ML Bag5 C1T" in code
     assert "dna_candidates" in code
     assert "sync_from_kotak" in code
     assert "remove_holding" in code
     assert code.count('http-equiv="refresh"') == 1
 
 
-def test_tournament_summary_exposes_track9_legacy_and_effective_capital():
-    """Verify compute_dual_summary exposes track_6_legacy, track_16, max_slots, and effective_capital."""
+def test_tournament_summary_exposes_core4_and_effective_capital():
+    """Verify compute_dual_summary exposes track_17..20, max_slots, and effective_capital."""
     from engine.dual_tracker import compute_dual_summary
 
     summary = compute_dual_summary()
-    assert "track_6_legacy" in summary
-    assert "track_16" in summary
-    assert isinstance(summary["track_6_legacy"], dict)
-    assert summary["track_6_legacy"].get("name")
-    assert "max_slots" in summary["track_6_legacy"]
-    assert "effective_capital" in summary["track_6_legacy"]
+    for alias in ("track_17", "track_18", "track_19", "track_20"):
+        assert alias in summary
+        assert isinstance(summary[alias], dict)
+        assert summary[alias].get("name")
+        assert "max_slots" in summary[alias]
+        assert "effective_capital" in summary[alias]
 
 
 def test_streamlit_apptest_renders_cleanly_without_exceptions():
