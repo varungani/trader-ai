@@ -145,6 +145,8 @@ class BaseStrategy(ABC):
                     reverse=True,
                 )
             return filtered[: max(10, self.max_slots * 3)]
+        if self.shortlist_mode in ("phase7", "ml_bag5"):
+            return filtered[: max(15, self.max_slots * 5)]
 
         return filtered[:legacy_limit]
 

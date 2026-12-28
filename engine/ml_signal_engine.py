@@ -731,9 +731,19 @@ def score_ml_candidates_with_regime(
 
         df["ml_p_b40"] = p_b40
         df["ml_p_mon40"] = p_mon
-        df["ml_score"] = (
-            0.50 * df["ml_p_b40"].rank(pct=True) + 0.50 * df["ml_p_mon40"].rank(pct=True)
-        ) * 100.0
+        s_gbdt = 0.50 * df["ml_p_b40"].rank(pct=True) + 0.50 * df["ml_p_mon40"].rank(pct=True)
+
+        ridge_model = bundle.get("ridge_model")
+        w_ridge = float(bundle.get("w_ridge", 0.0) or 0.0)
+        if ridge_model is not None and w_ridge > 0.0:
+            p_ridge = ridge_model.predict(X)
+            df["ml_p_ridge"] = p_ridge
+            df["ml_score"] = (
+                (1.0 - w_ridge) * s_gbdt.rank(pct=True) + w_ridge * df["ml_p_ridge"].rank(pct=True)
+            ) * 100.0
+        else:
+            df["ml_p_ridge"] = np.nan
+            df["ml_score"] = s_gbdt * 100.0
         df = df.sort_values("ml_score", ascending=False).head(limit)
 
         out: List[Dict[str, Any]] = []
@@ -747,10 +757,11 @@ def score_ml_candidates_with_regime(
                 "ml_score": round(float(row["ml_score"]), 2),
                 "ml_p_b40": round(float(row["ml_p_b40"]), 4),
                 "ml_p_mon40": round(float(row["ml_p_mon40"]), 4),
+                "ml_p_ridge": round(float(row["ml_p_ridge"]), 4) if pd.notna(row.get("ml_p_ridge")) else None,
                 "s2_bal_score": round(float(row["ml_score"]), 2),
                 "setup_pattern": "ML_BAG5_B40_MON40",
                 "pattern": "ML_BAG5_B40_MON40",
-                "readiness": "🤖 ML TOP-RANKED (Full-EQ 5-Seed Bag)",
+                "readiness": "🤖 ML TOP-RANKED (Full-EQ GBDT+Ridge)" if (ridge_model is not None and w_ridge > 0.0) else "🤖 ML TOP-RANKED (Full-EQ 5-Seed Bag)",
                 "sector": TICKER_TO_SECTOR.get(t, "General"),
                 "current_price": row["current_price"],
                 "pivot_buy_stop": row["pivot_buy_stop"],

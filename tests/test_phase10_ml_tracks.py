@@ -279,3 +279,11 @@ def test_etf_stt_same_day_regime_and_fail_closed_staleness(monkeypatch, tmp_path
     idx = pd.bdate_range("2026-01-01", periods=80)
     assert compute_goldbees_signal(pd.DataFrame({"Close": np.linspace(80.0, 110.0, 80)}, index=idx))["idle_asset"] == "GOLDBEES"
     assert compute_goldbees_signal(pd.DataFrame({"Close": np.linspace(110.0, 80.0, 80)}, index=idx))["idle_asset"] == "LIQUIDBEES"
+
+    # 7. Verify production bundle embeds Ridge(5000) 80/20 blend cleanly and infers offline
+    prod_bundle = ml_mod.load_ml_bundle()
+    assert prod_bundle is not None
+    assert prod_bundle.get("ridge_model") is not None
+    assert abs(float(prod_bundle.get("w_ridge", 0.0)) - 0.20) < 1e-6
+    X_rnd = np.random.randn(50, len(prod_bundle["all_feats"])).astype(np.float32)
+    assert np.isfinite(prod_bundle["ridge_model"].predict(X_rnd)).all()
