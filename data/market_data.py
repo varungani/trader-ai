@@ -10,15 +10,37 @@ import pandas as pd
 from datetime import datetime, timedelta
 import yfinance as yf
 
+from data.market_calendar import get_ist_now
+
 logger = logging.getLogger(__name__)
 
 _CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache")
 _LOADED_CACHE: dict[str, pd.DataFrame] | None = None
-_LIVE_NETWORK_AVAILABLE: bool | None = None
+_LIVE_COOLDOWN_UNTIL: float = 0.0
+_CONSECUTIVE_NET_FAILS: int = 0
+_NET_COOLDOWN_SEC: float = 60.0
 _QUOTE_CACHE: dict[str, tuple[float, dict]] = {}
-_QUOTE_CACHE_TTL_SEC = 45.0
+_QUOTE_CACHE_TTL_SEC = 15.0
 _HISTORY_CACHE: dict[tuple[str, str], tuple[float, pd.DataFrame]] = {}
 _HISTORY_CACHE_TTL_SEC = 60.0
+
+
+def _live_network_allowed() -> bool:
+    """Short cooldown circuit breaker (60s after 3 consecutive failures) instead of permanent latch."""
+    return time.time() >= _LIVE_COOLDOWN_UNTIL
+
+
+def _record_live_success() -> None:
+    global _LIVE_COOLDOWN_UNTIL, _CONSECUTIVE_NET_FAILS
+    _CONSECUTIVE_NET_FAILS = 0
+    _LIVE_COOLDOWN_UNTIL = 0.0
+
+
+def _record_live_failure() -> None:
+    global _LIVE_COOLDOWN_UNTIL, _CONSECUTIVE_NET_FAILS
+    _CONSECUTIVE_NET_FAILS += 1
+    if _CONSECUTIVE_NET_FAILS >= 3:
+        _LIVE_COOLDOWN_UNTIL = time.time() + _NET_COOLDOWN_SEC
 
 
 def _load_all_caches() -> dict[str, pd.DataFrame]:
@@ -103,20 +125,19 @@ def fetch_stock_history(ticker: str, period: str = "1y", interval: str = "1d", f
         if cached_hist and (now_ts - cached_hist[0]) < _HISTORY_CACHE_TTL_SEC:
             return cached_hist[1].copy()
 
-    global _LIVE_NETWORK_AVAILABLE
-    if _LIVE_NETWORK_AVAILABLE is not False:
+    if _live_network_allowed():
         try:
             stock = yf.Ticker(ticker)
             df = stock.history(period=period, interval=interval)
             if df is not None and not df.empty:
                 df = df.dropna(subset=["Close"])
                 df.index = df.index.tz_localize(None) if df.index.tz else df.index
-                _LIVE_NETWORK_AVAILABLE = True
+                _record_live_success()
                 _HISTORY_CACHE[(ticker, f"{period}_{interval}")] = (time.time(), df.copy())
                 return df
         except Exception as e:
-            logger.debug(f"Live fetch failed for {ticker}: {e}, disabling live attempts and falling back to cache")
-            _LIVE_NETWORK_AVAILABLE = False
+            logger.debug(f"Live fetch failed for {ticker}: {e}, falling back to cache")
+            _record_live_failure()
 
     # Final cache fallback
     cached = _get_cached_history(ticker, period=period)
@@ -132,13 +153,12 @@ def fetch_stock_info(ticker: str, force_live: bool = False) -> dict:
     Fetch fundamental info for a stock (P/E, market cap, sector, etc.)
     Falls back to synthetic info from cached price action if live info is unavailable.
     """
-    global _LIVE_NETWORK_AVAILABLE
-    if force_live and _LIVE_NETWORK_AVAILABLE is not False:
+    if force_live and _live_network_allowed():
         try:
             stock = yf.Ticker(ticker)
             info = stock.info
             if info and (info.get("currentPrice") or info.get("regularMarketPrice")):
-                _LIVE_NETWORK_AVAILABLE = True
+                _record_live_success()
                 return {
                     "symbol": ticker,
                     "name": info.get("longName", ticker.replace(".NS", "")),
@@ -163,10 +183,10 @@ def fetch_stock_info(ticker: str, force_live: bool = False) -> dict:
                     "promoter_holding": info.get("heldPercentInsiders", None),
                 }
         except Exception as e:
-            logger.debug(f"Live info failed for {ticker}: {e}, disabling live attempts")
-            _LIVE_NETWORK_AVAILABLE = False
+            logger.debug(f"Live info failed for {ticker}: {e}")
+            _record_live_failure()
 
-    # Fallback to cached history
+    # Fallback to cached history (do not fabricate synthetic fundamental ratios)
     df = _get_cached_history(ticker, period="1y")
     if not df.empty and "Close" in df.columns:
         last_close = float(df["Close"].iloc[-1])
@@ -187,22 +207,23 @@ def fetch_stock_info(ticker: str, force_live: bool = False) -> dict:
             "sector": sec,
             "industry": sec,
             "market_cap": int(last_close * avg_vol * 100),
-            "pe_ratio": 22.5,
-            "forward_pe": 20.0,
-            "peg_ratio": 1.2,
-            "price_to_book": 3.0,
-            "roe": 16.5,
-            "roce": 18.0,
-            "debt_to_equity": 0.35,
-            "revenue_growth": 0.12,
-            "earnings_growth": 0.15,
-            "dividend_yield": 0.012,
+            "pe_ratio": None,
+            "forward_pe": None,
+            "peg_ratio": None,
+            "price_to_book": None,
+            "roe": None,
+            "roce": None,
+            "debt_to_equity": None,
+            "revenue_growth": None,
+            "earnings_growth": None,
+            "dividend_yield": None,
             "current_price": round(last_close, 2),
             "fifty_two_week_high": round(high_52w, 2),
             "fifty_two_week_low": round(low_52w, 2),
             "avg_volume": int(avg_vol),
-            "beta": 1.1,
-            "promoter_holding": 0.52,
+            "beta": None,
+            "promoter_holding": None,
+            "error": "Live fundamentals unavailable",
         }
 
     return {"symbol": ticker, "error": "No fundamental data available"}
@@ -234,7 +255,7 @@ def fetch_live_quote(ticker: str) -> dict:
                 "day_low": fast_info.get("dayLow", 0),
                 "volume": fast_info.get("lastVolume", 0),
                 "market_cap": fast_info.get("marketCap", 0),
-                "quote_date": datetime.now().strftime("%Y-%m-%d"),
+                "quote_date": get_ist_now().strftime("%Y-%m-%d"),
             }
             _QUOTE_CACHE[ticker] = (now_ts, quote)
             return dict(quote)
@@ -246,7 +267,7 @@ def fetch_live_quote(ticker: str) -> dict:
         df_live = yf.Ticker(ticker).history(period="5d", interval="1d")
         if df_live is not None and not df_live.empty and "Close" in df_live.columns:
             last_dt = pd.Timestamp(df_live.index[-1]).date()
-            if (datetime.now().date() - last_dt).days <= 5:
+            if (get_ist_now().date() - last_dt).days <= 5:
                 last_close = float(df_live["Close"].iloc[-1])
                 prev_close = float(df_live["Close"].iloc[-2]) if len(df_live) > 1 else last_close
                 open_px = float(df_live["Open"].iloc[-1]) if "Open" in df_live.columns else last_close
@@ -274,7 +295,7 @@ def fetch_live_quote(ticker: str) -> dict:
     df = _get_cached_history(ticker, period="5d")
     if not df.empty and "Close" in df.columns:
         last_dt = pd.Timestamp(df.index[-1]).date()
-        is_stale_bar = (datetime.now().date() - last_dt).days > 5
+        is_stale_bar = (get_ist_now().date() - last_dt).days > 5
         if is_stale_bar:
             logger.warning(f"⚠️ Ignoring stale local cache ({last_dt}) for {ticker}; live quote unavailable.")
             return {"symbol": ticker, "error": "Quote unavailable (stale cache)", "is_stale": True, "quote_date": last_dt.strftime("%Y-%m-%d")}
@@ -303,8 +324,8 @@ def fetch_live_quote(ticker: str) -> dict:
 
 def fetch_index_data(index_symbol: str, period: str = "1y") -> pd.DataFrame:
     """
-    Fetch historical data for a market index with ETF and cache fallbacks.
-    Uses force_live=True (15m cached) so ^NSEI never stalls on stale pickle snapshots.
+    Fetch historical data for a market index with matching ETF and cache fallbacks.
+    Uses force_live=True (cached) so indices never stall on stale pickle snapshots.
     """
     df = fetch_stock_history(index_symbol, period=period, force_live=True)
     if df.empty:
@@ -316,16 +337,13 @@ def fetch_index_data(index_symbol: str, period: str = "1y") -> pd.DataFrame:
             "^CNXPHARMA": "PHARMABEES.NS",
             "^CNXENERGY": "CPSEETF.NS",
             "^CNXINFRA": "MID150BEES.NS",
-            "^CNXFIN": "BANKBEES.NS",
-            "^CNXFMCG": "NIFTYBEES.NS",
-            "^CNXMETAL": "NIFTYBEES.NS",
         }
         fallback_sym = fallbacks.get(index_symbol)
         if fallback_sym:
             df = fetch_stock_history(fallback_sym, period=period, force_live=True)
     if df.empty:
         df = _get_cached_history(index_symbol, period=period)
-    if df.empty:
+    if df.empty and index_symbol == "^NSEI":
         df = _get_cached_history("^NSEI", period=period)
     return df
 
@@ -359,13 +377,15 @@ def batch_prefetch_quotes(tickers: list[str], ttl_sec: float = _QUOTE_CACHE_TTL_
         if not cached or (now_ts - cached[0]) >= ttl_sec:
             unique.append(t)
 
-    if not unique or _LIVE_NETWORK_AVAILABLE is False:
+    if not unique or not _live_network_allowed():
         return 0
 
     try:
         data = yf.download(unique, period="5d", interval="1d", group_by="ticker", auto_adjust=True, progress=False, threads=True)
+        _record_live_success()
     except Exception as e:
         logger.debug(f"Batch quote prefetch failed: {e}")
+        _record_live_failure()
         return 0
 
     if data is None or data.empty:
@@ -384,6 +404,8 @@ def batch_prefetch_quotes(tickers: list[str], ttl_sec: float = _QUOTE_CACHE_TTL_
             if df is None or df.empty:
                 continue
             df.columns = [str(c).title() for c in df.columns]
+            last_dt = pd.Timestamp(df.index[-1]).date()
+            is_stale_bar = (get_ist_now().date() - last_dt).days > 5
             last_close = float(df["Close"].iloc[-1])
             if last_close <= 0:
                 continue
@@ -403,6 +425,8 @@ def batch_prefetch_quotes(tickers: list[str], ttl_sec: float = _QUOTE_CACHE_TTL_
                 "day_low": low_px,
                 "volume": int(vol) if pd.notna(vol) else 0,
                 "market_cap": int(last_close * (vol if pd.notna(vol) else 0) * 50),
+                "quote_date": last_dt.strftime("%Y-%m-%d"),
+                "is_stale": is_stale_bar,
             }
             _QUOTE_CACHE[t] = (now_ts, quote)
             seeded += 1

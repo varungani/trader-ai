@@ -25,7 +25,7 @@ class TournamentService:
     def __init__(self, registry: Optional[StrategyRegistry] = None):
         self.registry = registry or default_registry
         self.accounts: Dict[str, PortfolioAccount] = {}
-        self.updated_at: str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.updated_at: str = get_ist_now().strftime("%Y-%m-%d %H:%M:%S")
         self.created_at: str = self.updated_at
         self.extra_meta: Dict[str, Any] = {}
 
@@ -44,11 +44,14 @@ class TournamentService:
 
     def load_from_dict(self, data: Dict[str, Any]) -> None:
         """Loads accounts from dictionary structure while preserving top-level metadata."""
-        self.updated_at = data.get("updated_at", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+        self.updated_at = data.get("updated_at", get_ist_now().strftime("%Y-%m-%d %H:%M:%S"))
         self.created_at = data.get("created_at", self.updated_at)
         for meta_key in ("alerted_buy_signals", "daily_recap_sent_date", "phase7_regime"):
             if meta_key in data and data[meta_key] is not None:
-                self.extra_meta[meta_key] = data[meta_key]
+                val = data[meta_key]
+                if meta_key == "alerted_buy_signals" and isinstance(val, dict):
+                    val = {k: v for k, v in val.items() if isinstance(v, str)}
+                self.extra_meta[meta_key] = val
         for strat in self.registry.all():
             strat_data = data.get(strat.key)
             if strat_data:
@@ -82,7 +85,7 @@ class TournamentService:
 
     def save_to_files(self, primary_file: str) -> None:
         """Persists primary tournament file and syncs dedicated per-algo state files."""
-        self.updated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.updated_at = get_ist_now().strftime("%Y-%m-%d %H:%M:%S")
         data = self.to_dict()
 
         os.makedirs(os.path.dirname(primary_file), exist_ok=True)

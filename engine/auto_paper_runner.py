@@ -15,6 +15,7 @@ import os
 import sys
 import time
 from datetime import datetime
+from typing import Optional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
@@ -174,8 +175,9 @@ def run_hawk_surveillance(
     logger.info(f"   • Session Mode: {'ACTIVE (' + session_target + ')' if session_mode else 'Continuous Daemon'}")
 
     tracker = _load_tracker()
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    alerted_signals = tracker.setdefault("alerted_buy_signals", {})
+    today_str = get_ist_now().strftime("%Y-%m-%d")
+    raw_alerted = tracker.setdefault("alerted_buy_signals", {})
+    alerted_signals = {k: v for k, v in raw_alerted.items() if isinstance(v, str)}
     alerted_today: set[str] = {t for t, d in alerted_signals.items() if d == today_str}
 
     target_time, is_eod = resolve_session_target(session_target, get_ist_now().time())
@@ -287,8 +289,9 @@ def run_hawk_surveillance(
                             phase7_shortlist=scan_res.get("phase7_shortlist"),
                             phase7_regime=scan_res.get("phase7_regime"),
                         )
-                        tracker["alerted_buy_signals"] = alerted_signals
-                        _save_tracker(tracker)
+                        fresh_tracker = _load_tracker()
+                        fresh_tracker["alerted_buy_signals"] = alerted_signals
+                        _save_tracker(fresh_tracker)
                         logger.info(f"Registered {len(fresh_radar)} fresh ignition picks into live tracking radar.")
                 except Exception as scan_err:
                     logger.warning(f"Intraday Apex scan error (will retry next interval): {scan_err}")

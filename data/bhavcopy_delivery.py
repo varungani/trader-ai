@@ -50,7 +50,7 @@ def _recent_trading_dates(lookback_sessions: int = 30) -> List[str]:
     cur = today_d
     # Look back up to 65 calendar days to cover holidays/weekends
     for _ in range(65):
-        if is_trading_day(cur):
+        if is_trading_day(cur)[0]:
             dates.append(cur.strftime("%Y-%m-%d"))
             if len(dates) >= lookback_sessions:
                 break
