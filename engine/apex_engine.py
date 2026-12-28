@@ -364,6 +364,23 @@ def run_apex_scan(
         for h in select_phase7_shortlist(all_screen_hits, limit=20)
     ]
 
+    # Phase 10 / 11B Walk-Forward 5-Seed Bagged ML Shortlist (Full Liquid NSE EQ >= ₹2 Cr) & GOLDBEES > 50-EMA Idle Signal
+    ml_shortlist: list[dict] = []
+    ml_regime: dict = {"ml_status": "UNAVAILABLE", "universe_count": 0}
+    goldbees_signal: dict = {"idle_asset": "LIQUIDBEES", "gold_above_ema50": False}
+    try:
+        from engine.ml_signal_engine import score_ml_candidates_with_regime, compute_goldbees_signal
+        goldbees_signal = compute_goldbees_signal()
+        ml_shortlist, ml_regime = score_ml_candidates_with_regime(
+            tickers=None,
+            breadth_50=market_breadth_pct,
+            breadth_200=market_breadth_200_pct,
+            limit=20,
+            require_bhavcopy=True,
+        )
+    except Exception as ml_err:
+        logger.debug(f"Phase 10/11B ML shortlist skipped cleanly: {ml_err}")
+
     cash_remaining = round(capital - total_deployed, 2)
 
     return {
@@ -377,6 +394,9 @@ def run_apex_scan(
         "market_breadth_200_pct": market_breadth_200_pct,
         "phase7_regime": phase7_regime,
         "phase7_shortlist": phase7_shortlist,     # Phase 7 Verified S2 + R1 Delivery Shortlist
+        "ml_regime": ml_regime,                   # Phase 10/11B Full-EQ ML regime + Zweig Thrust status
+        "ml_shortlist": ml_shortlist,             # Phase 10 5-Seed Bagged B40+Mon40 Full-EQ ML Shortlist
+        "goldbees_signal": goldbees_signal,       # GOLDBEES > 50-EMA idle-cash regime signal
         "capital": capital,
         "total_deployed": round(total_deployed, 2),
         "cash_remaining": cash_remaining,
@@ -417,6 +437,9 @@ if __name__ == "__main__":
                 dna_candidates=res.get("dna_candidates"),
                 phase7_shortlist=res.get("phase7_shortlist"),
                 phase7_regime=res.get("phase7_regime"),
+                ml_shortlist=res.get("ml_shortlist"),
+                goldbees_signal=res.get("goldbees_signal"),
+                ml_regime=res.get("ml_regime"),
             )
             print("✅ Queued picks, radar, DNA, Phase 7 & Quick-7.5% across all 25 tournament tracks.")
         except Exception as q_err:

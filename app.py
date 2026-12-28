@@ -131,7 +131,7 @@ def _load_recent_analytics_snapshots(limit: int = 10) -> list[dict]:
 h_col1, h_col2 = st.columns([3, 1])
 with h_col1:
     st.title("TraderAI ⚡ Apex Super-Movers")
-    st.caption("High-Velocity Indian Momentum Engine • 🇮🇳 NSE Cash Delivery (CNC Only) • 10-Track Elite Compounders (₹20k Corpus)")
+    st.caption("High-Velocity Indian Momentum Engine • 🇮🇳 NSE Cash Delivery (CNC Only) • 14-Track Elite Compounders (₹20k Corpus)")
 
 with h_col2:
     m_status = get_market_status()
@@ -271,13 +271,16 @@ with tab_picks:
             st.session_state["brief"] = res
             t1_picks = res.get("picks") or res.get("top_picks") or []
             t2_radar = res.get("radar_watchlist") or []
-            if t1_picks or t2_radar or res.get("dna_candidates") or res.get("phase7_shortlist"):
+            if t1_picks or t2_radar or res.get("dna_candidates") or res.get("phase7_shortlist") or res.get("ml_shortlist"):
                 log_today_picks(
                     t1_picks,
                     t2_radar,
                     dna_candidates=res.get("dna_candidates"),
                     phase7_shortlist=res.get("phase7_shortlist"),
                     phase7_regime=res.get("phase7_regime"),
+                    ml_shortlist=res.get("ml_shortlist"),
+                    goldbees_signal=res.get("goldbees_signal"),
+                    ml_regime=res.get("ml_regime"),
                 )
             try:
                 latest_scan_path = os.path.join(ROOT, "data", "latest_scan.json")
@@ -313,13 +316,16 @@ with tab_picks:
             brief = res
             t1_picks = res.get("picks") or res.get("top_picks") or []
             t2_radar = res.get("radar_watchlist") or []
-            if t1_picks or t2_radar or res.get("dna_candidates") or res.get("phase7_shortlist"):
+            if t1_picks or t2_radar or res.get("dna_candidates") or res.get("phase7_shortlist") or res.get("ml_shortlist"):
                 log_today_picks(
                     t1_picks,
                     t2_radar,
                     dna_candidates=res.get("dna_candidates"),
                     phase7_shortlist=res.get("phase7_shortlist"),
                     phase7_regime=res.get("phase7_regime"),
+                    ml_shortlist=res.get("ml_shortlist"),
+                    goldbees_signal=res.get("goldbees_signal"),
+                    ml_regime=res.get("ml_regime"),
                 )
 
     picks = brief.get("picks") or brief.get("top_picks") or []
@@ -327,6 +333,9 @@ with tab_picks:
     dna_candidates = brief.get("dna_candidates") or []
     phase7_shortlist = brief.get("phase7_shortlist") or []
     phase7_regime = brief.get("phase7_regime") or {}
+    ml_shortlist = brief.get("ml_shortlist") or []
+    ml_regime = brief.get("ml_regime") or {}
+    goldbees_signal = brief.get("goldbees_signal") or {}
     rockets = brief.get("compounder_rockets") or []
     macro = brief.get("macro") or {
         "regime": brief.get("regime", "BULLISH"),
@@ -440,10 +449,10 @@ with tab_picks:
 
     st.divider()
 
-    # 3. All-Track Shortlists & Pending GTTs Directly on Page 1 (10 Elite Compounders: EDA + Legacy + Tech C + Track 16)
-    st.subheader("🎯 Elite Compounder Shortlists: EDA vs Legacy & Challengers (All 10 Winners)")
+    # 3. All-Track Shortlists & Pending GTTs Directly on Page 1 (14 Elite Compounders: EDA + Legacy + Tech C + Track 16 + Phase 7 + Phase 10/11B ML)
+    st.subheader("🎯 Elite Compounder Shortlists: EDA, Legacy, Phase 7 & ML Full-EQ (14 Tracks)")
     st.caption(
-        f"Chronic losers removed. Direct view of what **every winning track (EDA Tech B, Legacy Tech A, DNA/Challengers & Track 16)** "
+        f"Chronic losers removed. Direct view of what **every winning track (EDA Tech B, Legacy Tech A, Challengers, Phase 7 & ML Full-EQ)** "
         f"has shortlisted & queued right now for **₹{swing_capital:,.0f}**."
     )
     tab1_summary = get_fast_tournament_summary()
@@ -457,6 +466,8 @@ with tab_picks:
         ("Track 16: Quick +7.5% Rotate", tab1_summary.get("quick_7pct_2slot", tab1_summary.get("track_16", {})), "2S EDA • +7.5% Full Exit", True, True),
         ("Track 17 (Phase 7 EX1): 3S Late9", tab1_summary.get("phase7_ex1_3slot", tab1_summary.get("track_17", {})), "3S Phase 7 S2 • 15:20 Close + 20EMA", False, True),
         ("Track 18 (Phase 7 R12): 2S Late9", tab1_summary.get("phase7_2slot_r12", tab1_summary.get("track_18", {})), "2S Phase 7 S2 • 15:20 Close + 10W +12→5%", False, True),
+        ("Track 19 (ML Bag5 Full-EQ): 3S G4+Gold", tab1_summary.get("track_19", {}), "3S Full-EQ ML • G4 + 20EMA + GOLDBEES", False, True),
+        ("Track 20 (ML Bag5 C1T): 3S Thrust+Gold", tab1_summary.get("track_20", {}), "3S Full-EQ ML • Thrust + 20EMA + GOLDBEES", False, True),
         ("Track 8 (EDA): Apex 1-Slot", tab1_summary.get("track_apex_1slot", tab1_summary.get("track_8", {})), "1S EDA • All-In Rocket", True, False),
         ("Track 8A (Legacy): Apex 1-Slot", tab1_summary.get("track_8_legacy", {}), "1S Legacy • All-In Rocket", True, False),
         ("Track 10 (Tech C): DNA 1-Slot EP", tab1_summary.get("track_c_dna_1slot", tab1_summary.get("track_10", {})), "1S DNA • EP + Day-10 Cut", True, False),
@@ -465,8 +476,8 @@ with tab_picks:
     filter_mode = st.radio(
         "Shortlist Filter",
         options=[
-            "⭐ 2-Slot & 3-Slot Winners (EDA + Legacy • Best for ₹20k)",
-            "📋 All 10 Winning Compounders (1S + 2S + 3S)",
+            "⭐ 2-Slot & 3-Slot Winners (Best for ₹20k)",
+            "📋 All 14 Winning Compounders (1S + 2S + 3S)",
             "🔎 Single Track Inspector",
         ],
         horizontal=True,
@@ -489,10 +500,14 @@ with tab_picks:
     shortlist_rows = []
     for t_label, t_data, t_rule, is_gtt_track, _is_23s in selected_catalog:
         m_slots = max(1, int(t_data.get("max_slots") or 5))
-        o_cnt = int(t_data.get("open_count") or 0)
+        o_cnt = int(t_data.get("equity_open_count", t_data.get("open_count")) or 0)
+        gold_dep = float(t_data.get("gold_deployed") or 0.0)
         free_slots = max(0, m_slots - o_cnt)
         slot_cap_est = float(swing_capital) / m_slots
-        open_names = ", ".join(o.get("ticker", "").replace(".NS", "") for o in (t_data.get("open_trades") or [])) or "—"
+        open_names = ", ".join(
+            f"{o.get('ticker', '').replace('.NS', '')}(Gold)" if o.get("pattern") == "IDLE_GOLD_SLEEVE" else o.get("ticker", "").replace(".NS", "")
+            for o in (t_data.get("open_trades") or [])
+        ) or "—"
 
         queue = (t_data.get("pending_triggers") or []) if is_gtt_track else (t_data.get("pending_confirmations") or [])
         queue_sorted = sorted(
@@ -504,7 +519,7 @@ with tab_picks:
         track_status_rows.append({
             "Track": t_label,
             "Rule": t_rule,
-            "Open / Max": f"{o_cnt}/{m_slots} ({free_slots} Free)",
+            "Open / Max": f"{o_cnt}/{m_slots} ({free_slots} Free)" + (f" + ₹{gold_dep:,.0f} Gold" if gold_dep > 0 else ""),
             "Slot ₹": f"₹{slot_cap_est:,.0f}",
             "Queued": len(queue_sorted),
             "Active Holdings": open_names,
@@ -587,15 +602,53 @@ with tab_picks:
         st.dataframe(pd.DataFrame(radar_table), use_container_width=True, hide_index=True)
         st.info("💡 **Execution Guide**: Place a **GTT Buy-Stop** order overnight in your broker app (Zerodha, Kotak Neo, Groww) at the **Pivot Trigger** under **CNC / Delivery**. The order will **ONLY execute during live market hours (09:15 AM – 03:30 PM IST)** if the price breaks above the trigger.")
 
-    # 4B. Raw Signal Pools (Phase 7 Bhavcopy S2+R1, Group C DNA & Compounder Rockets)
-    if phase7_shortlist or dna_candidates or rockets:
+    # 4B. Raw Signal Pools (Phase 10/11B Full-EQ ML, Phase 7 Bhavcopy S2+R1, Group C DNA & Compounder Rockets)
+    if ml_shortlist or ml_regime or goldbees_signal or phase7_shortlist or dna_candidates or rockets:
         p7_state = phase7_regime.get("regime_state", "BULL") if phase7_regime else "—"
+        ml_st = ml_regime.get("ml_status", "—") if ml_regime else "—"
+        g_idle = goldbees_signal.get("idle_asset", "LIQUIDBEES") if goldbees_signal else "LIQUIDBEES"
         with st.expander(
-            f"🔍 Raw Signal Pools — Phase 7 Bhavcopy S2+R1 ({len(phase7_shortlist)} • {p7_state}) | 🧬 Challenger DNA ({len(dna_candidates)}) & 🚀 Rockets ({len(rockets)})",
+            f"🔍 Raw Signal Pools — 🤖 ML Full-EQ ({len(ml_shortlist)} • {ml_st} • Idle:{g_idle}) | Phase 7 ({len(phase7_shortlist)} • {p7_state}) | 🧬 DNA ({len(dna_candidates)}) & 🚀 Rockets ({len(rockets)})",
             expanded=False,
         ):
-            st.caption("Dedicated pools scanned across the full universe: Phase 7 `S2+R1` feeds Tracks 17–18 (`EX1` / `10W-R12`); Group C feeds Tracks 10–13; Compounder Rockets feed Tracks 6–8.")
-            p7_tab, dna_tab, rkt_tab = st.tabs(["🏛️ Phase 7 Bhavcopy S2+R1", "🧬 Part-A DNA & Episodic Pivots", "🚀 Stage-2 Compounder Rockets"])
+            st.caption("Dedicated pools scanned across the full universe: ML Full-EQ (`>= ₹2 Cr` Bhavcopy) feeds Tracks 19–20; Phase 7 `S2+R1` feeds Tracks 17–18; Group C feeds Tracks 10–13; Rockets feed Tracks 6–8.")
+            ml_tab, p7_tab, dna_tab, rkt_tab = st.tabs([
+                "🤖 Phase 10/11B ML Full-EQ + Gold",
+                "🏛️ Phase 7 Bhavcopy S2+R1",
+                "🧬 Part-A DNA & Episodic Pivots",
+                "🚀 Stage-2 Compounder Rockets",
+            ])
+            with ml_tab:
+                if ml_regime or goldbees_signal:
+                    st.caption(
+                        f"**ML Status**: `{ml_regime.get('ml_status', '—')}` | "
+                        f"Universe: `{ml_regime.get('universe_mode', '—')}` (`{ml_regime.get('universe_count', 0)}` EQ scored) | "
+                        f"B50/B200: `{ml_regime.get('b50_pct', 0.0)}% / {ml_regime.get('b200_pct', 0.0)}%` | "
+                        f"B50 Δ5D: `{ml_regime.get('b50_chg5_pct', '—')}` | "
+                        f"G4: `{ml_regime.get('g4_not_deep_bear', False)}` | "
+                        f"Thrust(C1T): `{ml_regime.get('thrust_on', False)}` | "
+                        f"Gold Idle: **`{goldbees_signal.get('idle_asset', 'LIQUIDBEES')}`** "
+                        f"(₹{float(goldbees_signal.get('gold_close') or 0.0):,.2f} vs EMA50 ₹{float(goldbees_signal.get('gold_ema50') or 0.0):,.2f})"
+                    )
+                if ml_shortlist:
+                    df_ml = pd.DataFrame([
+                        {
+                            "Ticker": d["ticker"].replace(".NS", ""),
+                            "ML Score": f"{float(d.get('ml_score', 0.0)):.2f}",
+                            "P(B40)": f"{float(d.get('ml_p_b40', 0.0)):+.4f}",
+                            "P(Mon40)": f"{float(d.get('ml_p_mon40', 0.0)):.4f}",
+                            "Price": f"₹{float(d.get('current_price', 0.0)):,.2f}",
+                            "Stop (2.5xATR)": f"₹{float(d.get('stop_loss', 0.0)):,.2f}",
+                            "NATR14": f"{float(d.get('natr14', 0.0)):.2f}%",
+                            "Deliv 5D": f"{float(d.get('deliv_5d', 0.0)):.1f}%",
+                            "Turn (Cr)": f"₹{float(d.get('avg_value_cr', 0.0)):.1f}",
+                            "Comp RS": f"{float(d.get('composite_rs', 0.0)):+.1f}%",
+                        }
+                        for d in ml_shortlist
+                    ])
+                    st.dataframe(df_ml, use_container_width=True, hide_index=True)
+                else:
+                    st.info("No ML Full-EQ candidates available (fails closed cleanly if Bhavcopy delivery data is unavailable).")
             with p7_tab:
                 if phase7_regime:
                     st.caption(
@@ -744,13 +797,23 @@ with tab_paper:
     t16 = dual_summary.get("quick_7pct_2slot", dual_summary.get("track_16", {}))
     t17 = dual_summary.get("phase7_ex1_3slot", dual_summary.get("track_17", {}))
     t18 = dual_summary.get("phase7_2slot_r12", dual_summary.get("track_18", {}))
+    t19 = dual_summary.get("track_19", tracks_map.get("ml_b40_m40_e20_3slot", {}))
+    t20 = dual_summary.get("track_20", tracks_map.get("ml_b40_m40_thrust_3slot", {}))
+    ds_ml_reg = dual_summary.get("ml_regime") or {}
+    ds_gold_sig = dual_summary.get("goldbees_signal") or {}
 
     with r_col1:
         st.info(
             f"### {dual_summary.get('winner', 'TIE (Evaluating)')}\n\n"
             f"Last auto-audited: **{dual_summary.get('updated_at')}** | "
-            "**12-Track Elite Compounder Roster (₹20k Corpus)**: 3 Quant EDA (`6–8`) + 3 Legacy Twins (`6A–8A`, Muted) + 4 Challengers (`10, 11, 13, 16`) + 2 Phase 7 Frontier (`17 EX1, 18 R12`)."
+            "**14-Track Elite Compounder Roster (₹20k Corpus)**: 3 Quant EDA (`6–8`) + 3 Legacy Twins (`6A–8A`, Muted) + 4 Challengers (`10, 11, 13, 16`) + 2 Phase 7 (`17, 18`) + 2 ML Full-EQ (`19 G4+Gold, 20 C1T Thrust+Gold`)."
         )
+        if ds_ml_reg or ds_gold_sig:
+            st.caption(
+                f"🤖 **ML Regime**: `{ds_ml_reg.get('ml_status', '—')}` (`{ds_ml_reg.get('universe_count', 0)}` EQ) | "
+                f"G4: `{ds_ml_reg.get('g4_not_deep_bear', False)}` | Thrust(C1T): `{ds_ml_reg.get('thrust_on', False)}` | "
+                f"Gold Sleeve Signal: **`{ds_gold_sig.get('idle_asset', 'LIQUIDBEES')}`**"
+            )
 
     # 📖 Order & Table Guide for User Clarity
     with st.expander("📖 Order Guide: How to Read Tables & When to Place Orders", expanded=False):
@@ -790,11 +853,13 @@ with tab_paper:
         })
     st.dataframe(pd.DataFrame(ab_rows), use_container_width=True, hide_index=True)
 
-    # ⚡ Surviving Challengers & Phase 7 Frontier Table (Tracks 10, 11, 13, 16, 17, 18)
-    st.markdown("### ⚡ Challengers & Phase 7 Verified Frontier (`₹20k` Corpus)")
-    st.caption("Consistent positive compounders (`Track 10, 11, 13, 16`) + **Phase 7 S2+R1 Late9 Frontier (`Track 17 EX1` & `Track 18 R12`)**. All muted on Telegram.")
+    # ⚡ Surviving Challengers, Phase 7 & ML Full-EQ Frontier Table (Tracks 10, 11, 13, 16, 17, 18, 19, 20)
+    st.markdown("### ⚡ Challengers, Phase 7 & ML Full-EQ Frontier (`₹20k` Corpus)")
+    st.caption("Consistent positive compounders (`Track 10, 11, 13, 16`) + **Phase 7 S2+R1 (`17 EX1, 18 R12`)** + **Phase 10/11B Full-EQ ML + Real GOLDBEES (`19 G4, 20 C1T Thrust`)**. All muted on Telegram.")
     c_rows = []
     for c_label, c_d, ref_str in [
+        ("Track 20 (ML Bag5 C1T): Full-EQ 3S + Thrust + Gold", t20, "Full-EQ C1T | Zweig Thrust + Real GOLDBEES"),
+        ("Track 19 (ML Bag5 Full-EQ): Full-EQ 3S + G4 + Gold", t19, "Full-EQ Lean5 | G4 + 20EMA + Real GOLDBEES"),
         ("Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA", t17, "42.8% 10Y CAGR | +29.6% Blind 24-26"),
         ("Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12→5%", t18, "₹20k 23-26 #1 (+34.5% CAGR, -24.1% DD)"),
         ("Track 10: DNA 1-Slot EP + Day-10 Cut", t10, "56.3% CAGR | 45.8% WR | DD -38.4%"),
@@ -836,6 +901,11 @@ with tab_paper:
     _render_scorecard(sc6a, "📦 Track 6A (Legacy 3S)", "Legacy RVOL + FIFO 3-Slot Compounder [Outperforming in chop].", t6_a, muted=True)
     _render_scorecard(sc7a, "📦 Track 7A (Legacy 2S)", "Legacy RVOL + FIFO 2-Slot Compounder [₹10k/slot].", t7_a, muted=True)
     _render_scorecard(sc8a, "📦 Track 8A (Legacy 1S)", "Legacy RVOL + FIFO 1-Slot Rocket [₹20k all-in].", t8_a, muted=True)
+
+    st.markdown("### 🤖 Phase 10 / 11B ML Full-EQ Frontier (`B40+Mon40 • Real GOLDBEES Sleeve`)")
+    sc19, sc20 = st.columns(2)
+    _render_scorecard(sc19, "🤖 Track 19: ML Bag5 Full-EQ (3S)", "Full liquid EQ (>=₹2 Cr) | G4 shield + 2.5x ATR + 20EMA + real GOLDBEES > EMA50.", t19, muted=True)
+    _render_scorecard(sc20, "⚡ Track 20: ML Bag5 C1T (3S)", "Full liquid EQ (>=₹2 Cr) | Zweig Breadth Thrust + 2.5x ATR + 20EMA + real GOLDBEES > EMA50.", t20, muted=True)
 
     st.markdown("### 🏛️ Phase 7 Verified Frontier (`S2+R1 Bhavcopy + EP • 15:20 Late9`)")
     sc17, sc18 = st.columns(2)
@@ -980,13 +1050,23 @@ with tab_paper:
         with st.expander("📦 Technique A: Legacy Shortlist Twin (RVOL + FIFO | Telegram Muted)", expanded=False):
             render_track_details(a_data, is_gtt=is_gtt, is_silent=True)
 
-    tab_p7, tab_trk6, tab_trk7, tab_trk8, tab_trkc = st.tabs([
+    tab_ml, tab_p7, tab_trk6, tab_trk7, tab_trk8, tab_trkc = st.tabs([
+        "🤖 ML Full-EQ + Gold (19 G4, 20 C1T)",
         "🏛️ Phase 7 Frontier (17 EX1, 18 R12)",
         "💎 Track 6 / 6A: Apex 3-Slot (57.9%)",
         "🔥 Track 7 / 7A: 2-Slot Conviction (53.5%)",
         "👑 Track 8 / 8A: 1-Slot Apex Rocket (66.9%)",
         "🧬 Challengers & Quick +7.5% (10, 11, 13, 16)",
     ])
+
+    with tab_ml:
+        st.markdown("#### 🤖 Phase 10 / 11B Walk-Forward ML (`Full Liquid NSE EQ >= ₹2 Cr • Real GOLDBEES Sleeve`)")
+        for ml_title, ml_d in [
+            ("🤖 Track 19 (ML Bag5 Full-EQ): B40+Mon40 3S + G4 + Real GOLDBEES", t19),
+            ("⚡ Track 20 (ML Bag5 C1T): B40+Mon40 3S + Zweig Thrust + Real GOLDBEES", t20),
+        ]:
+            with st.expander(ml_title, expanded=True):
+                render_track_details(ml_d, is_gtt=False, is_silent=True)
 
     with tab_p7:
         st.markdown("#### 🏛️ Phase 7 S2+R1 (`Bhavcopy + EP • 15:20 Late9`)")

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, asdict
 from datetime import date, datetime
 from typing import Optional, Dict, Any, List, Tuple
 
-from data.costs import compute_indian_delivery_costs
+from data.costs import compute_indian_delivery_costs, DEFAULT_SLIPPAGE_RATE
 from data.market_calendar import count_trading_days
 
 logger = logging.getLogger(__name__)
@@ -289,16 +289,26 @@ class Position:
 
         return False, "", 0.0
 
-    def close(self, exit_price: float, exit_reason: str, exit_date: str) -> Dict[str, Any]:
+    def close(
+        self,
+        exit_price: float,
+        exit_reason: str,
+        exit_date: str,
+        is_etf: bool = False,
+        slippage_pct: Optional[float] = None,
+    ) -> Dict[str, Any]:
         """
         Computes remaining delivery friction, realized PnL, and closes position.
         """
         curr_shares = self.shares
+        eff_slip = DEFAULT_SLIPPAGE_RATE if slippage_pct is None else slippage_pct
         if curr_shares > 0:
             costs = compute_indian_delivery_costs(
                 buy_price=self.entry_price,
                 sell_price=exit_price,
                 quantity=curr_shares,
+                slippage_pct=eff_slip,
+                is_etf=is_etf,
             )
             rem_pnl_inr = round((exit_price - self.entry_price) * curr_shares - costs.total_friction_rupees, 2)
             friction_inr = round(costs.total_friction_rupees + self.t1_friction_inr, 2)

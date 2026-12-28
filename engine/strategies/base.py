@@ -88,7 +88,7 @@ class BaseStrategy(ABC):
             self.min_breadth_gate = 0.0
             self.min_entry_clv = 0.0
         else:
-            if self.shortlist_mode not in ("dna", "eda_10d", "phase7"):
+            if self.shortlist_mode not in ("dna", "eda_10d", "phase7", "ml_bag5"):
                 self.shortlist_mode = "eda"
             self.prioritize_by_composite_rs = True
             self.stale_expiry_days = 5

@@ -131,6 +131,9 @@ def log_today_picks(
     dna_candidates: Optional[list[dict]] = None,
     phase7_shortlist: Optional[list[dict]] = None,
     phase7_regime: Optional[dict] = None,
+    ml_shortlist: Optional[list[dict]] = None,
+    goldbees_signal: Optional[dict] = None,
+    ml_regime: Optional[dict] = None,
 ) -> dict:
     """Route today's picks into all parallel tournament tracks and perform audit."""
     service = TournamentService(default_registry)
@@ -142,6 +145,9 @@ def log_today_picks(
         dna_candidates=dna_candidates,
         phase7_shortlist=phase7_shortlist,
         phase7_regime=phase7_regime,
+        ml_shortlist=ml_shortlist,
+        goldbees_signal=goldbees_signal,
+        ml_regime=ml_regime,
     )
     service.save_to_files(TRACKER_FILE)
     return audit_and_update_dual_tracker()
@@ -165,6 +171,28 @@ def audit_and_update_dual_tracker(force_market_open: bool = False) -> dict:
 
     import data.market_data as md_mod
     if fetch_live_quote is _ORIG_FETCH_LIVE_QUOTE and getattr(md_mod, "fetch_live_quote", None) is _ORIG_FETCH_LIVE_QUOTE:
+        # Refresh SAME-DAY (d) ML regime at >= 15:15 IST so Tracks 19 & 20 never use yesterday's latest_scan.json!
+        try:
+            from datetime import time as dtime
+            from data.market_calendar import get_ist_now, is_trading_day
+            now_ist = get_ist_now()
+            today_str = now_ist.strftime("%Y-%m-%d")
+            if is_trading_day(now_ist.date())[0] and now_ist.time() >= dtime(15, 15):
+                live_reg_path = os.path.join(os.path.dirname(TRACKER_FILE), "ml_live_regime.json")
+                cur_reg = service.extra_meta.get("ml_regime") or {}
+                cur_d = str(cur_reg.get("as_of_date") or "")[:10]
+                cur_t = str(cur_reg.get("as_of_time") or "")
+                if cur_d != today_str or cur_t < "15:15":
+                    from engine.ml_signal_engine import refresh_live_ml_regime
+                    fresh_reg = refresh_live_ml_regime()
+                    if fresh_reg.get("ml_status") == "OK":
+                        service.extra_meta["ml_regime"] = fresh_reg
+                        os.makedirs(os.path.dirname(live_reg_path), exist_ok=True)
+                        with open(live_reg_path, "w", encoding="utf-8") as f:
+                            json.dump(fresh_reg, f, indent=2)
+        except Exception as reg_err:
+            logger.debug(f"Same-day ML regime refresh skipped: {reg_err}")
+
         unique_tickers = list({
             item.ticker
             for acc in service.accounts.values()

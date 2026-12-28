@@ -273,20 +273,26 @@ def test_breadth_shield_blocks_entry_below_45_pct(monkeypatch):
 
 
 def test_registry_has_18_ab_paired_tracks_and_muted_legacy():
-    """Verify 12-track Elite Compounder roster (3 EDA + 3 Legacy A + 4 Tech C/Quick + 2 Phase 7 Frontier)."""
+    """Verify 14-track Elite Compounder roster (3 EDA + 3 Legacy A + 4 Tech C/Quick + 2 Phase 7 + 2 Phase 10 ML)."""
     all_strats = default_registry.all()
-    assert len(all_strats) == 12
+    assert len(all_strats) == 14
 
     b_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id <= 9]
     a_tracks = [s for s in all_strats if s.legacy_mode]
     c_tracks = [s for s in all_strats if not s.legacy_mode and 20 <= s.track_id <= 24]
     q_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id == 27]
     p7_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id in (28, 29)]
+    p10_tracks = [s for s in all_strats if not s.legacy_mode and s.track_id in (30, 31)]
     assert len(b_tracks) == 3
     assert len(a_tracks) == 3
     assert len(c_tracks) == 3
     assert len(q_tracks) == 1
     assert len(p7_tracks) == 2
+    assert len(p10_tracks) == 2
+
+    for p10_s in p10_tracks:
+        assert p10_s.is_silent is True
+        assert p10_s.shortlist_mode == "ml_bag5"
 
     for p7_s in p7_tracks:
         assert p7_s.is_silent is True

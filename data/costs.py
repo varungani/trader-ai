@@ -16,6 +16,8 @@ from dataclasses import dataclass
 # Regulatory tax rates (NSE Delivery CNC)
 STT_BUY_RATE = 0.001       # 0.1%
 STT_SELL_RATE = 0.001      # 0.1%
+ETF_STT_BUY_RATE = 0.0     # 0% STT on Gold/ETF buy
+ETF_STT_SELL_RATE = 0.00001  # 0.001% conservative ETF sell STT (Gold ETF is 0%)
 STAMP_DUTY_BUY_RATE = 0.00015  # 0.015%
 NSE_TXN_RATE = 0.0000345   # 0.00345%
 SEBI_TURNOVER_RATE = 0.000001  # 0.0001%
@@ -53,6 +55,7 @@ def compute_indian_delivery_costs(
     brokerage_pct: float = 0.0,  # 0.0% for Kotak Neo Delivery CNC Free Plan
     slippage_pct: float = DEFAULT_SLIPPAGE_RATE,
     apply_stcg: bool = True,
+    is_etf: bool = False,
 ) -> TradeFrictionBreakdown:
     """
     Computes exact Indian statutory taxes, exchange fees, slippage, and net post-tax P&L.
@@ -71,9 +74,11 @@ def compute_indian_delivery_costs(
     if buy_turnover <= 0:
         return TradeFrictionBreakdown(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
-    # 1. STT
-    stt_buy = round(buy_turnover * STT_BUY_RATE, 2)
-    stt_sell = round(sell_turnover * STT_SELL_RATE, 2)
+    # 1. STT (0% buy / 0.001% sell for ETFs like GOLDBEES; 0.1%/leg for EQ CNC)
+    stt_buy_r = ETF_STT_BUY_RATE if is_etf else STT_BUY_RATE
+    stt_sell_r = ETF_STT_SELL_RATE if is_etf else STT_SELL_RATE
+    stt_buy = round(buy_turnover * stt_buy_r, 2)
+    stt_sell = round(sell_turnover * stt_sell_r, 2)
     total_stt = stt_buy + stt_sell
 
     # 2. Stamp Duty (Buy side only)

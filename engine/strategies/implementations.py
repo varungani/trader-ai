@@ -539,7 +539,7 @@ class Phase7BaseStrategy(BaseStrategy):
 
     @staticmethod
     def _resolve_g4_not_deep_bear() -> bool:
-        """Resolve latest G4 (`Not_DeepBear`) state from latest_scan.json; defaults True if unavailable."""
+        """Resolve latest G4 (`Not_DeepBear`) state from latest_scan.json; fails closed (False) if unavailable."""
         try:
             import json
             import os
@@ -552,7 +552,7 @@ class Phase7BaseStrategy(BaseStrategy):
                         return bool(p7_reg["g4_not_deep_bear"])
         except Exception:
             pass
-        return True
+        return False
 
     @staticmethod
     def _compute_atr_stop(ref_px: float, atr14: float, fallback_pct: float) -> float:
@@ -846,4 +846,544 @@ class Phase7_10WR12Strategy(Phase7BaseStrategy):
     slot_capital: float = 10000.0
     trail_mode: str = "10w"
     ratchets: tuple = ((0.12, 0.05),)
+
+
+# ==============================================================================
+# PHASE 10 WALK-FORWARD ML 5-SEED BAGGED SWING STRATEGIES (B40 + MON40 + GOLD)
+# ==============================================================================
+
+class MLBag5BaseStrategy(Phase7BaseStrategy):
+    """
+    Phase 10 / 11B 5-Seed Bagged HistGradientBoosting Swing Strategy:
+      - Scores the FULL liquid NSE EQ universe (`avg_turn20 >= ₹2.0 Cr`, close in [20, 8000])
+        from real Bhavcopy delivery data (fails closed if Bhavcopy coverage is missing).
+      - Ranks by 50/50 cross-sectional rank of:
+          * B40   (40D return ranker)
+          * Mon40 (P(fwd40 >= +20% AND min_low20 > -8%) clean right-tail classifier)
+      - Entry regime gate:
+          * Track 19 (`use_thrust=False`): G4 (`Not_DeepBear`: Midcap100 >= 200EMA & B200 >= 40%)
+          * Track 20 C1T (`use_thrust=True`): Zweig Breadth Thrust (`G4 OR (b50_chg5 >= 7% AND b50 >= 30%)`)
+      - Executes a REAL `GOLDBEES.NS` (`pattern="IDLE_GOLD_SLEEVE"`) idle-cash sleeve:
+          * Buys `GOLDBEES.NS` at close (`>= 15:15 IST`) with idle free cash (`>= ₹2,000`) when `GOLDBEES > EMA50`.
+          * Liquidates `GOLDBEES.NS` back to cash if `GOLDBEES < EMA50` at close.
+          * Trims/sells `GOLDBEES.NS` automatically to fund qualifying equity entries.
+          * `IDLE_GOLD_SLEEVE` never consumes an equity slot (`max_slots == 3`).
+      - Enters equities at >= 15:15 IST close confirmation (`day_chg <= +9.0%`),
+        2.5x ATR14 initial close stop (-15% floor), Deep Bear 10-EMA exit (days >= 3),
+        Daily 20-EMA trail (days >= 5), and optional hard max-hold swing ceiling.
+    """
+    GOLD_TICKER: str = "GOLDBEES.NS"
+    GOLD_PATTERN: str = "IDLE_GOLD_SLEEVE"
+    GOLD_MIN_DEPLOY_INR: float = 2000.0
+    GOLD_EMA_BAND: float = 0.01          # +1% buy / -1% sell EMA50 hysteresis (Phase 12B verified)
+    GOLD_MIN_HOLD_DAYS: int = 5          # Min 5 trading days before EMA50 exit or re-entry
+
+    shortlist_mode: str = "ml_bag5"
+    is_silent: bool = True
+    max_slots: int = 3
+    slot_capital: float = 6666.67
+    stale_expiry_days: int = 3
+    max_entry_day_chg_pct: float = 9.0
+    slippage_pct: float = 0.0020
+    trail_mode: str = "e20"
+    use_thrust: bool = False
+    hard_max_hold_days: int = 0  # 0 = uncapped E20 trail
+
+    @staticmethod
+    def _load_latest_scan_json() -> Dict[str, Any]:
+        try:
+            import json
+            import os
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            scan_path = os.path.join(root, "data", "latest_scan.json")
+            if os.path.exists(scan_path):
+                with open(scan_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    return data if isinstance(data, dict) else {}
+        except Exception:
+            pass
+        return {}
+
+    @staticmethod
+    def _load_live_ml_regime_json() -> Dict[str, Any]:
+        try:
+            import json
+            import os
+            root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            p = os.path.join(root, "data", "ml_live_regime.json")
+            if os.path.exists(p):
+                with open(p, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    return data if isinstance(data, dict) else {}
+        except Exception:
+            pass
+        return {}
+
+    @classmethod
+    def _resolve_ml_regime(cls, today_str: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Prefer same-day `data/ml_live_regime.json` (written at >= 15:15 IST by Hawk/dual_tracker),
+        falling back to `data/latest_scan.json["ml_regime"]` only when NOT stale (date >= today_str).
+        Unstamped mocked dicts in unit tests are accepted hermetically.
+        """
+        live_reg = cls._load_live_ml_regime_json()
+        if live_reg and live_reg.get("ml_status") == "OK":
+            live_d = str(live_reg.get("as_of_date") or "")[:10]
+            if (not today_str) or (not live_d) or (live_d >= today_str[:10]):
+                return live_reg
+
+        scan = cls._load_latest_scan_json()
+        reg = scan.get("ml_regime")
+        if not isinstance(reg, dict) or not reg:
+            return {}
+
+        if today_str:
+            reg_d = str(reg.get("as_of_date") or scan.get("generated_at") or "")[:10]
+            if len(reg_d) == 10 and reg_d[4] == "-" and reg_d < today_str[:10]:
+                # Yesterday's (d-1) regime is stale — fail closed instead of lagging entries/exits by 1 day!
+                logger.warning(f"ML regime stale ({reg_d} < {today_str[:10]}); failing closed.")
+                return {}
+        return reg
+
+    @classmethod
+    def _resolve_goldbees_signal(cls) -> Dict[str, Any]:
+        sig = cls._load_latest_scan_json().get("goldbees_signal")
+        if isinstance(sig, dict) and "gold_above_ema50" in sig:
+            return sig
+        return {"idle_asset": "LIQUIDBEES", "gold_above_ema50": False, "gold_close": 0.0, "gold_ema50": 0.0}
+
+    def _resolve_entry_regime_ok(self, today_str: Optional[str] = None) -> bool:
+        """Resolve same-day G4 (Track 19) or Zweig Breadth Thrust (Track 20 C1T); fails closed (False) if missing/stale."""
+        ml_reg = self._resolve_ml_regime(today_str=today_str)
+        if not self.use_thrust:
+            if "g4_not_deep_bear" in ml_reg:
+                return bool(ml_reg["g4_not_deep_bear"])
+            return False
+
+        if "thrust_on" in ml_reg:
+            return bool(ml_reg["thrust_on"])
+        if "g4_not_deep_bear" in ml_reg:
+            from engine.ml_signal_engine import compute_breadth_thrust_flag
+            b50 = ml_reg.get("b50_pct")
+            chg5 = ml_reg.get("b50_chg5_pct")
+            return compute_breadth_thrust_flag(
+                bool(ml_reg["g4_not_deep_bear"]),
+                float(b50) if b50 is not None else float("nan"),
+                float(chg5) if chg5 is not None else float("nan"),
+            )
+        return False
+
+    @classmethod
+    def _get_gold_positions(cls, account: PortfolioAccount) -> List[Position]:
+        return [p for p in account.positions if p.pattern == cls.GOLD_PATTERN]
+
+    @classmethod
+    def _get_equity_positions(cls, account: PortfolioAccount) -> List[Position]:
+        return [p for p in account.positions if p.pattern != cls.GOLD_PATTERN]
+
+    @classmethod
+    def _total_account_equity(cls, account: PortfolioAccount) -> float:
+        cash = account.get_free_cash()
+        mtm = sum(
+            (p.current_price if p.current_price > 0 else p.entry_price) * p.shares
+            for p in account.positions
+        )
+        return max(0.0, round(cash + mtm, 2))
+
+    def _sell_gold_shares(
+        self,
+        account: PortfolioAccount,
+        shares_to_sell: int,
+        cur_px: float,
+        reason: str,
+        today_str: str,
+    ) -> float:
+        """Sell full or partial GOLDBEES idle sleeve with exact friction and cash conservation."""
+        import math
+        from data.costs import compute_indian_delivery_costs
+
+        gold_positions = self._get_gold_positions(account)
+        if not gold_positions or shares_to_sell <= 0 or cur_px <= 0:
+            return 0.0
+
+        sold_total = 0
+        exit_px = round(cur_px * (1.0 - self.slippage_pct), 2)
+        remaining_to_sell = int(shares_to_sell)
+        updated_positions: List[Position] = []
+
+        for pos in account.positions:
+            if pos.pattern != self.GOLD_PATTERN or remaining_to_sell <= 0:
+                updated_positions.append(pos)
+                continue
+
+            sell_qty = min(remaining_to_sell, pos.shares)
+            if sell_qty >= pos.shares:
+                account.closed_trades.append(
+                    pos.close(exit_px, reason, exit_date=today_str, is_etf=True, slippage_pct=0.0)
+                )
+            else:
+                costs = compute_indian_delivery_costs(
+                    buy_price=pos.entry_price,
+                    sell_price=exit_px,
+                    quantity=sell_qty,
+                    slippage_pct=0.0,
+                    is_etf=True,
+                )
+                part_pnl = round((exit_px - pos.entry_price) * sell_qty - costs.total_friction_rupees, 2)
+                pos.realized_pnl_inr = round(pos.realized_pnl_inr + part_pnl, 2)
+                pos.t1_friction_inr = round(pos.t1_friction_inr + costs.total_friction_rupees, 2)
+                pos.shares -= sell_qty
+                pos.allocated_rupees = round(pos.shares * pos.entry_price, 2)
+                pos.current_price = cur_px
+                pos.pnl_rupees = round((cur_px - pos.entry_price) * pos.shares, 2)
+                pos.pnl_pct = round(((cur_px - pos.entry_price) / pos.entry_price) * 100.0, 2) if pos.entry_price > 0 else 0.0
+                updated_positions.append(pos)
+            sold_total += sell_qty
+            remaining_to_sell -= sell_qty
+
+        account.positions = updated_positions
+        return float(math.floor(sold_total * exit_px * 100.0) / 100.0)
+
+    def _fund_cash_from_gold(self, account: PortfolioAccount, target_cash: float, today_str: str) -> None:
+        """Trim or liquidate IDLE_GOLD_SLEEVE so free cash can cover a qualifying equity slot."""
+        import math
+
+        free_cash = account.get_free_cash()
+        if free_cash >= target_cash:
+            return
+        gold_positions = self._get_gold_positions(account)
+        if not gold_positions:
+            return
+
+        quote = fetch_live_quote(self.GOLD_TICKER)
+        gold_px = float(quote.get("price") or 0.0)
+        if gold_px <= 0:
+            gold_px = float(gold_positions[0].current_price or gold_positions[0].entry_price or 0.0)
+        if gold_px <= 0:
+            return
+
+        shortfall = target_cash - free_cash
+        est_net_per_sh = gold_px * (1.0 - self.slippage_pct) * 0.9995
+        if est_net_per_sh <= 0:
+            return
+        total_gold_sh = sum(p.shares for p in gold_positions)
+        shares_needed = min(total_gold_sh, int(math.ceil((shortfall + 25.0) / est_net_per_sh)))
+        reason = "GOLD_LIQUIDATE_FOR_EQUITY_ENTRY" if shares_needed >= total_gold_sh else "GOLD_TRIM_FOR_EQUITY_ENTRY"
+        self._sell_gold_shares(account, shares_needed, gold_px, reason, today_str)
+
+    def _rebalance_gold_sleeve(self, account: PortfolioAccount, today_str: str, today: date) -> None:
+        """At close check (>= 15:15 IST), hold GOLDBEES.NS with +/-1% EMA50 band & 5d min-hold hysteresis."""
+        gold_positions = self._get_gold_positions(account)
+        free_cash = account.get_free_cash()
+        if not gold_positions and free_cash < self.GOLD_MIN_DEPLOY_INR:
+            return
+
+        quote = fetch_live_quote(self.GOLD_TICKER)
+        gold_px = float(quote.get("price") or 0.0)
+        if gold_px <= 0 and gold_positions:
+            gold_px = float(gold_positions[0].current_price or gold_positions[0].entry_price or 0.0)
+        if gold_px <= 0:
+            return
+
+        e50 = 0.0
+        df_gold = _get_live_history_series(self.GOLD_TICKER, "1y", gold_px, today)
+        if not df_gold.empty and "Close" in df_gold.columns:
+            closes = df_gold["Close"].dropna()
+            if len(closes) >= 50:
+                e50 = float(closes.ewm(span=50, adjust=False).mean().iloc[-1])
+
+        if gold_positions:
+            # Gold -> Cash: require close < EMA50 * (1 - 1%) AND >= 5 trading days held
+            gp = gold_positions[0]
+            try:
+                held_days = count_trading_days(gp.entry_date[:10], today)
+            except Exception:
+                held_days = int(gp.days_held or 0)
+            below_band = (gold_px < e50 * (1.0 - self.GOLD_EMA_BAND)) if e50 > 0 else (
+                not bool(self._resolve_goldbees_signal().get("gold_above_ema50", False))
+            )
+            if below_band and held_days >= self.GOLD_MIN_HOLD_DAYS:
+                total_sh = sum(p.shares for p in gold_positions)
+                self._sell_gold_shares(account, total_sh, gold_px, "GOLD_SLEEVE_EMA50_EXIT", today_str)
+                return
+            # Already holding gold above band (or within min-hold): top up any new idle cash >= ₹2k
+            above_buy = (gold_px > e50 * (1.0 + self.GOLD_EMA_BAND)) if e50 > 0 else bool(
+                self._resolve_goldbees_signal().get("gold_above_ema50", False)
+            )
+            if not above_buy:
+                return
+        else:
+            # Cash -> Gold: require close > EMA50 * (1 + 1%) AND >= 5 trading days since last EMA50 exit
+            above_buy = (gold_px > e50 * (1.0 + self.GOLD_EMA_BAND)) if e50 > 0 else bool(
+                self._resolve_goldbees_signal().get("gold_above_ema50", False)
+            )
+            if not above_buy:
+                return
+            last_ema_exits = [
+                str(t.get("exit_date") or "")[:10]
+                for t in account.closed_trades
+                if t.get("exit_reason") == "GOLD_SLEEVE_EMA50_EXIT" and t.get("exit_date")
+            ]
+            if last_ema_exits:
+                try:
+                    cooldown_d = count_trading_days(max(last_ema_exits), today)
+                    if cooldown_d < self.GOLD_MIN_HOLD_DAYS:
+                        return
+                except Exception:
+                    pass
+
+        free_cash = account.get_free_cash()
+        if free_cash < self.GOLD_MIN_DEPLOY_INR:
+            return
+
+        fill_px = round(gold_px * (1.0 + self.slippage_pct), 2)
+        buy_shares = int(free_cash // fill_px)
+        if buy_shares <= 0:
+            return
+
+        if gold_positions:
+            gp = gold_positions[0]
+            new_alloc = round(gp.allocated_rupees + buy_shares * fill_px, 2)
+            new_shares = gp.shares + buy_shares
+            gp.entry_price = round(new_alloc / new_shares, 4)
+            gp.shares = new_shares
+            gp.orig_shares = int(gp.orig_shares or 0) + buy_shares
+            gp.allocated_rupees = new_alloc
+            gp.current_price = gold_px
+            gp.pnl_rupees = round((gold_px - gp.entry_price) * new_shares, 2)
+            gp.pnl_pct = round(((gold_px - gp.entry_price) / gp.entry_price) * 100.0, 2) if gp.entry_price > 0 else 0.0
+        else:
+            account.positions.append(
+                Position(
+                    ticker=self.GOLD_TICKER,
+                    name="GOLDBEES",
+                    shortlist_date=today_str,
+                    fill_date=f"{today_str} 15:20",
+                    entry_date=today_str,
+                    entry_price=fill_px,
+                    current_price=gold_px,
+                    target_price=0.0,
+                    stop_loss=0.0,
+                    breakeven_lock=0.0,
+                    shares=buy_shares,
+                    orig_shares=buy_shares,
+                    allocated_rupees=round(buy_shares * fill_px, 2),
+                    pattern=self.GOLD_PATTERN,
+                    sector="Gold ETF",
+                    status="IDLE_GOLD_ACTIVE",
+                    days_held=0,
+                )
+            )
+
+    def audit_pending(
+        self,
+        account: PortfolioAccount,
+        today_str: str,
+        today: date,
+        force_market_open: bool = False,
+        alert_callback: Optional[Callable[..., Any]] = None,
+    ) -> None:
+        ordered = sorted(
+            list(account.pending_confirmations),
+            key=lambda x: float(getattr(x, "s2_bal_score", 0.0)),
+            reverse=True,
+        )
+        still_pending: List[GTTOrder] = []
+        now_ist = get_ist_now()
+        regime_ok = True if force_market_open else self._resolve_entry_regime_ok(today_str=today_str)
+        in_late_window = force_market_open or (now_ist.time() >= self.late_confirm_time)
+
+        for pending in ordered:
+            ticker = pending.ticker
+            shortlist_d = pending.shortlist_date or pending.log_date or today_str
+            sched_d = pending.scheduled_date or shortlist_d
+
+            if self.stale_expiry_days > 0 and not force_market_open and shortlist_d:
+                try:
+                    if count_trading_days(shortlist_d, today) > self.stale_expiry_days:
+                        continue
+                except Exception:
+                    pass
+
+            if not force_market_open and sched_d and today_str < sched_d:
+                still_pending.append(pending)
+                continue
+
+            can_exec, fill_ts = can_trigger_breakout(shortlist_d, force_market_open)
+            if not (can_exec and in_late_window):
+                still_pending.append(pending)
+                continue
+
+            if not regime_ok:
+                pending.status = "PENDING_THRUST_GOLD_IDLE" if self.use_thrust else "PENDING_G4_GOLD_IDLE"
+                still_pending.append(pending)
+                continue
+
+            if len(self._get_equity_positions(account)) >= self.max_slots:
+                pending.status = "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+
+            quote = fetch_live_quote(ticker)
+            cur_px = float(quote.get("price") or 0.0)
+            if cur_px <= 0:
+                still_pending.append(pending)
+                continue
+
+            scan_px = float(pending.scan_price or 0.0)
+            if scan_px > 0 and self.max_entry_day_chg_pct is not None:
+                day_chg_pct = ((cur_px / scan_px) - 1.0) * 100.0
+                if day_chg_pct > self.max_entry_day_chg_pct:
+                    pending.status = "ABORTED_EXTENDED_CLOSE"
+                    d_abort = pending.to_dict()
+                    d_abort.update({
+                        "abort_date": today_str,
+                        "abort_price": cur_px,
+                        "abort_reason": f"ML close +{self.max_entry_day_chg_pct:.0f}% day-cap exceeded ({day_chg_pct:+.1f}%)",
+                    })
+                    account.aborted_trades.append(d_abort)
+                    continue
+
+            fill_price = round(cur_px * (1.0 + self.slippage_pct), 2)
+            # Match backtest sizing: total account equity (cash + equity MTM + gold MTM) / max_slots
+            target_slot_budget = self._total_account_equity(account) / max(1, self.max_slots)
+            if int(target_slot_budget // fill_price) <= 0:
+                pending.status = "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+            if account.get_free_cash() < target_slot_budget:
+                self._fund_cash_from_gold(account, target_slot_budget, today_str)
+
+            slot_budget = min(target_slot_budget, account.get_free_cash())
+            shares = int(slot_budget // fill_price)
+            if shares <= 0:
+                pending.status = "PENDING_SLOT_CAPACITY"
+                still_pending.append(pending)
+                continue
+
+            atr14 = float(getattr(pending, "atr14", 0.0))
+            stop_px = self._compute_atr_stop(fill_price, atr14, self.stop_loss_pct)
+            account.positions.append(
+                Position(
+                    ticker=ticker,
+                    name=pending.name,
+                    shortlist_date=shortlist_d,
+                    fill_date=fill_ts,
+                    entry_date=fill_ts[:10],
+                    entry_price=fill_price,
+                    current_price=cur_px,
+                    target_price=round(fill_price * 10.0, 2),
+                    stop_loss=stop_px,
+                    breakeven_lock=round(fill_price * 1.05, 2),
+                    shares=shares,
+                    allocated_rupees=round(shares * fill_price, 2),
+                    pattern=pending.pattern or "ML_BAG5_B40_MON40",
+                    sector=pending.sector or "General",
+                    status="TRIGGERED_ACTIVE",
+                    days_held=0,
+                )
+            )
+
+        account.pending_confirmations = still_pending
+
+    def audit_open_positions(
+        self,
+        account: PortfolioAccount,
+        today_str: str,
+        today: date,
+        alert_callback: Optional[Callable[..., Any]] = None,
+    ) -> None:
+        still_open: List[Position] = []
+        now_ist = get_ist_now()
+        is_close_check = (now_ist.time() >= dtime(15, 15)) or (today < now_ist.date())
+        regime_ok = self._resolve_entry_regime_ok(today_str=today_str)
+
+        for pos in account.positions:
+            stale_q, _quote, cur_px, _open_px, high_px, low_px = _fetch_fresh_position_quote(
+                pos.ticker, pos.entry_date, today
+            )
+            if stale_q or cur_px <= 0:
+                still_open.append(pos)
+                continue
+
+            pos.update_quote(cur_px, high_px, low_px, today)
+            if pos.pattern == self.GOLD_PATTERN:
+                still_open.append(pos)
+                continue
+
+            is_closed = False
+            exit_reason = ""
+            exit_px = round(cur_px * (1.0 - self.slippage_pct), 2)
+
+            if is_close_check:
+                if cur_px <= pos.stop_loss:
+                    is_closed = True
+                    exit_reason = "ATR_STOP_LOSS_HIT"
+                elif self.hard_max_hold_days > 0 and pos.days_held >= self.hard_max_hold_days:
+                    is_closed = True
+                    exit_reason = f"SWING_TIME_CAP ({self.hard_max_hold_days}D)"
+                else:
+                    df_hist = _get_live_history_series(pos.ticker, "1y", cur_px, today)
+                    if not df_hist.empty and "Close" in df_hist.columns:
+                        closes = df_hist["Close"].dropna()
+                        if (not regime_ok) and pos.days_held >= 3 and len(closes) >= 10:
+                            e10 = float(closes.ewm(span=10, adjust=False).mean().iloc[-1])
+                            if cur_px < e10:
+                                is_closed = True
+                                exit_reason = "BEAR_THRUST_EMA10_EXIT" if self.use_thrust else "DEEP_BEAR_EMA10_EXIT"
+                        if not is_closed and pos.days_held >= 5 and len(closes) >= 20:
+                            e20 = float(closes.ewm(span=20, adjust=False).mean().iloc[-1])
+                            if cur_px < e20:
+                                is_closed = True
+                                exit_reason = "DAILY_20EMA_TRAIL (Trend Exit)"
+
+            if is_closed:
+                account.closed_trades.append(
+                    pos.close(exit_px, exit_reason, exit_date=today_str, is_etf=False, slippage_pct=0.0)
+                )
+            else:
+                still_open.append(pos)
+
+        account.positions = still_open
+
+        if is_close_check:
+            self._rebalance_gold_sleeve(account, today_str, today)
+
+
+class MLBag5E20Strategy(MLBag5BaseStrategy):
+    """
+    Track 19 (Phase 10 ML Full-EQ): 5-Seed B40+Mon40 3-Slot + E20 + Real GOLDBEES Sleeve [Silent]
+    Scores FULL liquid NSE EQ universe (>= ₹2 Cr turnover), G4 regime gate, real GOLDBEES > EMA50 idle sleeve.
+    """
+    track_id: int = 30
+    key: str = "ml_b40_m40_e20_3slot"
+    name: str = "Track 19 (ML Bag5 Full-EQ): B40+Mon40 3S + G4 + Gold [Silent]"
+    description: str = (
+        "[Phase 10 Walk-Forward ML Full-EQ | Muted] 3 Equal Slots across full liquid NSE EQ (>=₹2 Cr/day), "
+        "5-seed bagged HistGBDT (50% Bull40 ranker + 50% clean-monster40 classifier), G4 shield, "
+        "2.5x ATR stop, 20-EMA trail, real GOLDBEES.NS > 50-EMA idle sleeve."
+    )
+    max_slots: int = 3
+    slot_capital: float = 6666.67
+    use_thrust: bool = False
+    hard_max_hold_days: int = 0
+
+
+class MLBag5ThrustStrategy(MLBag5BaseStrategy):
+    """
+    Track 20 (Phase 11B C1T): 5-Seed B40+Mon40 3-Slot + Zweig Breadth Thrust + Real GOLDBEES Sleeve [Silent]
+    Replaces retired Max20D Track 20 with Phase 11B C1T (G4 OR b50_chg5 >= +7% & b50 >= 30%), no pyramid.
+    """
+    track_id: int = 31
+    key: str = "ml_b40_m40_thrust_3slot"
+    name: str = "Track 20 (ML Bag5 C1T): B40+Mon40 3S + Thrust + Gold [Silent]"
+    description: str = (
+        "[Phase 11B C1T Walk-Forward ML Full-EQ | Muted] 3 Equal Slots across full liquid NSE EQ (>=₹2 Cr/day), "
+        "5-seed bagged HistGBDT (B40+Mon40) + Zweig Breadth Thrust (G4 OR b50_chg5 >= +7% & b50 >= 30%), "
+        "2.5x ATR stop, 20-EMA trail, real GOLDBEES.NS > 50-EMA idle sleeve."
+    )
+    max_slots: int = 3
+    slot_capital: float = 6666.67
+    use_thrust: bool = True
+    hard_max_hold_days: int = 0
 

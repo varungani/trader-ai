@@ -16,6 +16,8 @@ from engine.strategies.implementations import (
     Quick7PctRotateStrategy,
     Phase7EX1Strategy,
     Phase7_10WR12Strategy,
+    MLBag5E20Strategy,
+    MLBag5ThrustStrategy,
 )
 
 
@@ -58,6 +60,8 @@ class StrategyRegistry:
             Quick7PctRotateStrategy,
             Phase7EX1Strategy,
             Phase7_10WR12Strategy,
+            MLBag5E20Strategy,
+            MLBag5ThrustStrategy,
         ):
             reg.register(challenger_cls(legacy_mode=False))
 

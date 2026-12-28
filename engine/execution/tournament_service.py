@@ -46,7 +46,7 @@ class TournamentService:
         """Loads accounts from dictionary structure while preserving top-level metadata."""
         self.updated_at = data.get("updated_at", get_ist_now().strftime("%Y-%m-%d %H:%M:%S"))
         self.created_at = data.get("created_at", self.updated_at)
-        for meta_key in ("alerted_buy_signals", "daily_recap_sent_date", "phase7_regime"):
+        for meta_key in ("alerted_buy_signals", "daily_recap_sent_date", "phase7_regime", "ml_regime", "goldbees_signal"):
             if meta_key in data and data[meta_key] is not None:
                 val = data[meta_key]
                 if meta_key == "alerted_buy_signals" and isinstance(val, dict):
@@ -118,6 +118,9 @@ class TournamentService:
         dna_candidates: Optional[list[dict]] = None,
         phase7_shortlist: Optional[list[dict]] = None,
         phase7_regime: Optional[dict] = None,
+        ml_shortlist: Optional[list[dict]] = None,
+        goldbees_signal: Optional[dict] = None,
+        ml_regime: Optional[dict] = None,
     ) -> None:
         """Route shortlisted radar & picks to all registered strategies."""
         now = get_ist_now()
@@ -127,6 +130,10 @@ class TournamentService:
 
         if phase7_regime:
             self.extra_meta["phase7_regime"] = phase7_regime
+        if ml_regime:
+            self.extra_meta["ml_regime"] = ml_regime
+        if goldbees_signal:
+            self.extra_meta["goldbees_signal"] = goldbees_signal
 
         dna_radar = list(dna_candidates or []) + [
             r for r in tier2_radar
@@ -138,12 +145,17 @@ class TournamentService:
                 r for r in dna_radar
                 if r.get("is_s2_shortlist") or r.get("is_s2_clean_brk") or r.get("is_s2_ep")
             ]
+        ml_pool = list(ml_shortlist or [])
 
         for strat in self.registry.all():
             account = self.accounts.get(strat.key)
             if account:
                 smode = getattr(strat, "shortlist_mode", "")
-                if smode == "phase7":
+                if smode == "ml_bag5":
+                    # Only route genuine ML-scored candidates; never pollute ML tracks with non-ML fallback!
+                    t1_input = []
+                    t2_input = ml_pool
+                elif smode == "phase7":
                     t1_input = [] if p7_pool else tier1_picks
                     t2_input = p7_pool if p7_pool else tier2_radar
                 elif dna_candidates and smode == "dna":
@@ -190,6 +202,11 @@ class TournamentService:
             pf = round(gross_profit / gross_loss, 2) if gross_loss > 0 else (99.0 if gross_profit > 0 else 1.0)
 
             deployed = sum(p.allocated_rupees for p in account.positions)
+            eq_open_count = sum(1 for p in account.positions if p.pattern != "IDLE_GOLD_SLEEVE")
+            gold_deployed = round(
+                sum(p.allocated_rupees for p in account.positions if p.pattern == "IDLE_GOLD_SLEEVE"),
+                2,
+            )
             roc_deployed = round(total_pnl / deployed * 100.0, 2) if deployed > 0 else 0.0
 
             return {
@@ -198,6 +215,8 @@ class TournamentService:
                 "max_slots": account.max_slots,
                 "effective_capital": account.get_effective_capital(),
                 "open_count": len(opens),
+                "equity_open_count": eq_open_count,
+                "gold_deployed": gold_deployed,
                 "closed_count": len(closed),
                 "pending_count": total_pending,
                 "aborted_count": len(aborted),
@@ -258,5 +277,9 @@ class TournamentService:
             "track_16": track_stats.get("quick_7pct_2slot", {}),
             "track_17": track_stats.get("phase7_ex1_3slot", {}),
             "track_18": track_stats.get("phase7_2slot_r12", {}),
+            "track_19": track_stats.get("ml_b40_m40_e20_3slot", {}),
+            "track_20": track_stats.get("ml_b40_m40_thrust_3slot", {}),
             "phase7_regime": self.extra_meta.get("phase7_regime", {}),
+            "ml_regime": self.extra_meta.get("ml_regime", {}),
+            "goldbees_signal": self.extra_meta.get("goldbees_signal", {}),
         }
