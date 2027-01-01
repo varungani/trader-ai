@@ -195,3 +195,7 @@ date,track_id,track_key,track_name,available_cash,capital_deployed,floating_mtm_
 2026-12-31,29,phase7_2slot_r12,Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12->5% [34.5% on 20k | Silent],20000.0,0,0,0,0,0.0,0.0,0,5,0,0.0,1.0
 2026-12-31,30,ml_b40_m40_e20_3slot,Track 19 (ML Bag5 Full-EQ): B40+Mon40 3S + G4 + Gold [Silent],20000.0,0,0,0,0,0.0,0.0,0,18,0,0.0,1.0
 2026-12-31,31,ml_b40_m40_thrust_3slot,Track 20 (ML Bag5 C1T): B40+Mon40 3S + Thrust + Gold [Silent],20000.0,0,0,0,0,0.0,0.0,0,18,0,0.0,1.0
+2027-01-01,28,phase7_ex1_3slot,Track 17 (Phase 7 EX1): S2+R1 3S Late9 + 20EMA [42.8% CAGR | Silent],20000.0,0,0,0,0,0.0,0.0,0,4,0,0.0,1.0
+2027-01-01,29,phase7_2slot_r12,Track 18 (Phase 7 R12): S2+R1 2S Late9 + 10W +12->5% [34.5% on 20k | Silent],20000.0,0,0,0,0,0.0,0.0,0,4,0,0.0,1.0
+2027-01-01,30,ml_b40_m40_e20_3slot,Track 19 (ML Bag5 Full-EQ): B40+Mon40 3S + G4 + Gold [Silent],20000.0,0,0,0,0,0.0,0.0,0,18,0,0.0,1.0
+2027-01-01,31,ml_b40_m40_thrust_3slot,Track 20 (ML Bag5 C1T): B40+Mon40 3S + Thrust + Gold [Silent],20000.0,0,0,0,0,0.0,0.0,0,18,0,0.0,1.0
